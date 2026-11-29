@@ -1,0 +1,50 @@
+{
+    "repository": "zoho/embeddedApp-js-sdk",
+    "tag": "1.5",
+    "docsPages": [
+        "ZOHO_CRM_API",
+        "ZOHO_CRM_FUNCTIONS",
+        "ZOHO_CRM_CONFIG",
+        "ZOHO_CRM_META",
+        "ZOHO_CRM_UI",
+        "ZOHO_CRM_UI_Dialer",
+        "ZOHO_CRM_UI_Record",
+        "ZOHO_CRM_UI_Popup",
+        "ZOHO_CRM_UI_Widget",
+        "ZOHO_CRM_HTTP",
+        "ZOHO_CRM_CONNECTOR",
+        "ZOHO_CRM_CONNECTION",
+        "ZOHO_CRM_WIZARD",
+        "ZOHO_CRM_BLUEPRINT",
+        "ZDK_Client",
+        "zrc"
+    ],
+    "methods": {
+        "ZOHO.CRM.API.getOrgVariable": {
+            "note": {
+                "en": "Reads organization variables only: the SDK has no method that creates or updates one. Write through the REST API (`POST /crm/v8/settings/variables`), e.g. with `zrc` and a relative path, into a variable group with `source: crm` — groups of plugins refuse new variables.",
+                "ua": "Лише читає змінні організації: у SDK немає методу, що створює чи змінює змінну. Записуй через REST API (`POST /crm/v8/settings/variables`), наприклад `zrc` з відносним шляхом, у групу змінних із `source: crm` — групи плагінів нових змінних не приймають."
+            }
+        },
+        "ZOHO.CRM.CONNECTION.invoke": {
+            "note": {
+                "en": "In Zoho CRM the promise resolves with `{ code, details: { statusMessage } }`, the service's body in `statusMessage` — unwrap it, and accept both a JSON string and an object there. One connection holds the scopes of one service.",
+                "ua": "У Zoho CRM проміс повертає `{ code, details: { statusMessage } }`, тіло відповіді сервісу — у `statusMessage`: розгортай його і приймай там і JSON-рядок, і об'єкт. Один конекшен має scope лише одного сервісу."
+            }
+        },
+        "zrc.request": {
+            "note": {
+                "en": "A relative path starting with `/crm/` (API v7 or later) calls the CRM as the signed-in user, without a connection and without its scopes. Read a `File` into memory (`await file.arrayBuffer()`) before sending it: a `File` from the picker fails with `net::ERR_ACCESS_DENIED`. The same holds for `zrc.get`, `post` and the other methods.",
+                "ua": "Відносний шлях, що починається з `/crm/` (API v7 і новіші), викликає CRM від імені користувача, без конекшена і його scope. `File` спершу читай у пам'ять (`await file.arrayBuffer()`): `File` з вибору файлу падає з `net::ERR_ACCESS_DENIED`. Те саме стосується `zrc.get`, `post` та інших методів."
+            }
+        },
+        "ZOHO.embeddedApp.init": {
+            "status": "documented",
+            "docs": "https://www.zohocrm.dev/explore/widgets/v1.5/jssdk#init"
+        },
+        "ZOHO.embeddedApp.on": {
+            "status": "documented",
+            "docs": "https://www.zohocrm.dev/explore/widgets/v1.5/jssdk#init"
+        }
+    }
+}
