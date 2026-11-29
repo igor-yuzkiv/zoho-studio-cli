@@ -104,6 +104,56 @@ describe('widget emulator', () => {
         })
     })
 
+    test('wraps the mocked answer of CONNECTION.invoke as Zoho does, in details.statusMessage', async () => {
+        const { id } = await emulator.createSession('card', undefined, {
+            mocks: {
+                'CONNECTION.invoke': { files: [] },
+            },
+        })
+
+        expect((await sdk(id, { category: 'CRM_CONNECTION', connectionName: 'drive' })).data).toEqual({
+            code: 'SUCCESS',
+            details: { statusMessage: { files: [] } },
+        })
+    })
+
+    test('answers the CRM page address zrc asks for, from the scenario or crm.zoho.com', async () => {
+        await write('widgets/card/testing/scenarios/eu.ts', `export default { crmUrl: 'https://crm.zoho.eu/crm/org1/' }`)
+        const usual = await emulator.createSession('card')
+        const eu = await emulator.createSession('card', 'eu')
+
+        expect((await sdk(usual.id, { category: 'GET_PARENT_URL' })).data).toBe('https://crm.zoho.com/crm/')
+        expect((await sdk(eu.id, { category: 'GET_PARENT_URL' })).data).toBe('https://crm.zoho.eu/crm/org1/')
+    })
+
+    test('answers a zrc request from the mock of its HTTP method, as a zrc response', async () => {
+        const { id } = await emulator.createSession('card', undefined, {
+            mocks: {
+                'ZRC.post': { variables: [{ code: 'SUCCESS' }] },
+                'ZRC.get': { $response: { status: 204, headers: { 'x-a': '1' }, data: null } },
+            },
+        })
+        const request = {
+            category: 'ZRC_REQUEST',
+            url: 'https://crm.zoho.com/crm/v8/settings/variables',
+            options: {},
+            requestConfig: { method: 'POST', body: { variables: [] } },
+        }
+
+        expect((await sdk(id, request)).data).toEqual({
+            status: 200,
+            headers: {},
+            data: { variables: [{ code: 'SUCCESS' }] },
+        })
+        expect((await sdk(id, { ...request, requestConfig: {} })).data).toEqual({
+            status: 204,
+            headers: { 'x-a': '1' },
+            data: null,
+        })
+        const log = (await (await fetch(`${emulator.origin}/api/sessions/${id}/calls`)).json()) as { method: string; args: unknown }[]
+        expect(log[0]).toMatchObject({ method: 'ZRC.post', args: { url: request.url, requestConfig: request.requestConfig } })
+    })
+
     test('tells a missing mock apart from an unsupported method', async () => {
         const { id } = await emulator.createSession('card')
 

@@ -31,7 +31,7 @@ Created playwright.config.ts
 - `testing/scenarios/default.ts` — `PageLoad` для запису `1000000000001` модуля, що використовує моки `record`.
 - `testing/mocks/record.ts` — мок `API.getRecord`, що відповідає цим записом.
 - `testing/tests/<name>.spec.ts` — відкриває віджет і зберігає скріншот.
-- `playwright.config.ts` у корені проєкту — лише коли його ще немає: тести в `widgets/**/testing/tests/`, HTML-звіт у `widgets/.report/` і `webServer`, що запускає `zoho-studio z-crm:widgets:serve --port=4610` і зупиняє його через `SIGTERM`, тож зупиняються й запущені ним віджети.
+- `playwright.config.ts` у корені проєкту — лише коли його ще немає: тести в `widgets/**/testing/tests/`, HTML-звіт у `widgets/.report/`, відео кожного тесту, що впав, у `test-results/` і `webServer`, що запускає `zoho-studio z-crm:widgets:serve --port=4610` і зупиняє його через `SIGTERM`, тож зупиняються й запущені ним віджети.
 
 Вона не створює `src/`: покладіть туди код віджета або вкажіть на нього через `--source`.
 

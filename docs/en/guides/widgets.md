@@ -65,7 +65,7 @@ export default defineWidgetScenario({
 A test can change an answer for itself without a new scenario: `widgetPage.open({ widget: 'deal-card', use: ['empty-search'] })` or `mocks: { 'API.searchRecord': { data: [] } }`; `{ $reject: { … } }` as the answer makes the call fail, the way an error from Zoho does.
 
 When the widget calls something the scenario does not answer, the widget gets an error saying which method to add and where. Some SDK features — Deluge functions
-(`FUNCTIONS.execute`), Blueprint, Wizard, ZRC — answer with an error saying Zoho Studio does not run
+(`FUNCTIONS.execute`), Blueprint, Wizard — answer with an error saying Zoho Studio does not run
 them.
 
 ## Test it
@@ -89,7 +89,7 @@ the list of SDK calls (`calls.json`) in `widgets/<name>/results/<test>/`; the HT
 
 ## For AI agents
 
-The `widget-add` skill of the [Claude Code plugin](claude-code-plugin.md) adds a widget to the project or creates a new one on Vue, React or plain HTML that runs here and packs with Zoho's `zet`: ask the agent to add or create a widget, or run `/zoho-studio:widget-add`. The `widget-testing` skill teaches an agent to write scenarios and tests and to report results with screenshots: ask the agent to test a widget, or run `/zoho-studio:widget-testing`. A project created by an older `zoho-studio init` has its own copy of that skill in `.claude/skills/zoho-crm-widget-testing/`; it no longer matches the CLI, so delete the folder. In a project created before widget testing existed, add these lines to `.gitignore`:
+The `widget-add` skill of the [Claude Code plugin](claude-code-plugin.md) adds a widget to the project or creates a new one on Vue, React or plain HTML that runs here and packs with Zoho's `zet`: ask the agent to add or create a widget, or run `/zoho-studio:widget-add`. The `widget-testing` skill teaches an agent to write scenarios and tests and to report results with screenshots: ask the agent to test a widget, or run `/zoho-studio:widget-testing`. The `widget-develop` skill writes a widget's logic with a reference of every SDK method — which of them Zoho's docs leave out, and how they behave in a real CRM — and prepares the package and a deploy instruction; the deploy itself stays with you: ask the agent to change what a widget does, or run `/zoho-studio:widget-develop`. A project created by an older `zoho-studio init` has its own copy of that skill in `.claude/skills/zoho-crm-widget-testing/`; it no longer matches the CLI, so delete the folder. In a project created before widget testing existed, add these lines to `.gitignore`:
 
 ```text
 widgets/*/results/

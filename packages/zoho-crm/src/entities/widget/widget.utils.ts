@@ -197,7 +197,9 @@ export function resolveWidgetSdkCall(data: WidgetSdkPayload): WidgetSdkCall {
         case 'ACTION':
             return unsupported(`ACTION.${type}`)
         case 'ZRC_REQUEST':
-            return unsupported('zrc')
+            return supported(`ZRC.${String(data.requestConfig?.method ?? 'GET').toLowerCase()}`)
+        case 'GET_PARENT_URL':
+            return supported('GET_PARENT_URL')
         default:
             return unsupported(String(category))
     }

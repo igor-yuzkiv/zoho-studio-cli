@@ -72,6 +72,9 @@ describe('initializeProject', () => {
             dependencies: { '@zoho-studio/core': 'link:@zoho-studio/core' },
         })
         expect(await Bun.file(join(workingPath, 'tsconfig.json')).exists()).toBe(true)
+        expect(await readTemplateFile(workingPath, 'CLAUDE.md')).toContain('/zoho-studio:basics')
+        expect(await readTemplateFile(workingPath, 'findings/README.md')).toContain('/findings')
+        expect(await readTemplateFile(workingPath, '.claude/skills/findings/SKILL.md')).toContain('name: findings')
         expect(await Bun.file(join(workingPath, 'scripts/example.ts')).exists()).toBe(true)
         expect(await Bun.file(join(workingPath, 'scripts/migrate.ts')).exists()).toBe(true)
         expect(await Bun.file(join(workingPath, 'migrations/zoho-crm/.gitkeep')).exists()).toBe(true)

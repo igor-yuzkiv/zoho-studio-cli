@@ -27,6 +27,9 @@ Initialized Zoho Studio project in my-project
   migrations/zoho-crm/.gitkeep — created
   widgets/.gitkeep — created
   .claude/settings.json — created
+  CLAUDE.md — created
+  findings/README.md — created
+  .claude/skills/findings/SKILL.md — created
   .git — initialized
 
 Next steps:
@@ -44,10 +47,14 @@ my-project/
   .git/                  # the repository init created, see below
   .claude/
     settings.json        # Claude Code permissions: instructions run freely, scripts ask first, file tools skip secrets
+    skills/findings/     # the project's skill that keeps findings/
   .gitignore             # keeps node_modules, widget test results, and data/.removed out of git
   .zoho-studio/
     .gitignore           # keeps settings.json, org.json and migrations.json out of git
     settings.json        # project settings, chmod 0600
+  CLAUDE.md              # what an agent reads first: where to start, the layout, and a section for the team
+  findings/
+    README.md            # the project's findings about Zoho and zoho-studio, kept by the project's findings skill
   logs/
     .gitignore           # keeps *.log out of git
   migrations/
@@ -64,7 +71,7 @@ my-project/
 ```
 
 `data/` is where every pull writes: `data/zoho-crm/functions`, `data/zoho-crm/modules`, `data/zoho-crm/workflows`. Those paths are
-fixed and no setting moves them. Each folder appears on the first pull that fills it.
+fixed and no setting moves them. Each folder appears on the first pull that fills it. Artifacts of another Zoho service that the CLI does not pull go to `data/zoho-<service>/`, such as `data/zoho-workdrive/`: no command touches them.
 
 Everything except `settings.json` comes from the template, and **an existing file is never
 overwritten** — with or without `--force`. Edit the files you were given; a later `init` only fills

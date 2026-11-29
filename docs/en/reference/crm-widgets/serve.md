@@ -69,7 +69,8 @@ widget in an iframe with `serviceOrigin` set to itself, then:
 
 1. answers the SDK's `REGISTER` with `SET_CONTEXT`, which resolves `ZOHO.embeddedApp.init()`;
 2. sends `PageLoad` with the scenario's `pageLoad`, exactly as written;
-3. answers every `ZOHO.CRM.*` call — from the scenario's mock or with an error — and logs it.
+3. answers every `ZOHO.CRM.*` and `zrc` call — from the scenario's mock or with an error — and logs it;
+4. answers the address of the CRM page, which `zrc` asks for, with the scenario's `crmUrl` or `https://crm.zoho.com/crm/`.
 
 If the widget does not register within 10 seconds, the page says so: the widget is not running at
 its `url`, does not load the SDK, or never calls `ZOHO.embeddedApp.init()`.
@@ -136,6 +137,15 @@ Two cases rest on the arguments rather than on `category` and `type`:
 
 The call log shows the key each call got.
 
+### Answers Zoho wraps
+
+A mock holds the body a service answers with; the emulator wraps it the way Zoho does, so a test also checks that the widget unwraps it:
+
+- `CONNECTION.invoke` resolves with `{ code: 'SUCCESS', details: { statusMessage: <mock> } }`. A string mock reaches `statusMessage` as a string, as a JSON body sometimes does in Zoho. The call arrives as `{ connectionName, data: { data: { url, method, param_type, parameters, headers } } }`, with `parameters` and `headers` as JSON strings.
+- A `zrc` call — `zrc.get`, `zrc.post`, `zrc.request` and the rest — is keyed by its HTTP method: `ZRC.get`, `ZRC.post`, `ZRC.put`, `ZRC.patch`, `ZRC.delete`, `ZRC.options`, `ZRC.head`. It arrives as `{ url, options, requestConfig }`, with `url` already absolute, and resolves with `{ status: 200, headers: {}, data: <mock> }`; mock `{ $response: { status, headers, data } }` to set the status or headers.
+- A relative `zrc` path is resolved against the CRM page's address: set `crmUrl` in the scenario, such as `https://crm.zoho.eu/crm/`, to play an organization in another data center.
+- A `File` in a `zrc` body reaches the mock as `{}`, because the call travels to the emulator as JSON.
+
 Under the compiled `zoho-studio`, scenario and mocks files can import only `defineWidgetScenario` and `defineWidgetMocks` from `@zoho-studio/zoho-crm/widget`: the executable does not load packages from the project's `node_modules`, so it provides those two functions itself.
 
 ## Without a mock
@@ -146,7 +156,7 @@ with `{ code: 'ZOHO_STUDIO_NO_MOCK', message }`, where the message names the met
 
 These are rejected with `ZOHO_STUDIO_UNSUPPORTED`, whatever the scenario says: `FUNCTIONS.execute`,
 `EVENTS.dispatch`, `WIZARD.post`, `BLUEPRINT.proceed`, `API.getBluePrint`, `API.updateBluePrint`,
-the approval methods, `API.uploadFile`, `API.getFile`, `ACTION.*`, `zrc.*` and `ZDK.Client.*`.
+the approval methods, `API.uploadFile`, `API.getFile`, `ACTION.*` and `ZDK.Client.*`.
 
 ## Events
 

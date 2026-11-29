@@ -39,7 +39,7 @@ No folder yet: `zoho-studio z-crm:widgets:make --name=<name> --url=<address> [--
 
 - **Not emulated, whatever the scenario says** — these always reject with `ZOHO_STUDIO_UNSUPPORTED`:
   `FUNCTIONS.execute`, `EVENTS.dispatch`, `WIZARD.post`, `BLUEPRINT.proceed`, `API.getBluePrint`,
-  `API.updateBluePrint`, approvals, `API.uploadFile`, `API.getFile`, `ACTION.*`, `zrc.*`,
+  `API.updateBluePrint`, approvals, `API.uploadFile`, `API.getFile`, `ACTION.*`,
   `ZDK.Client.*`. A flow that depends on them cannot be tested locally.
 - **Everything else answers only from a mock**: records, `META.*`, `CONFIG.*`, even `UI.*` reject
   with `ZOHO_STUDIO_NO_MOCK` until a scenario or a test mocks them. The emulator invents nothing.

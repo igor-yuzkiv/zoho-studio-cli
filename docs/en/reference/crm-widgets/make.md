@@ -31,7 +31,7 @@ Created playwright.config.ts
 - `testing/scenarios/default.ts` — `PageLoad` for record `1000000000001` of the module, using the mocks of `record`.
 - `testing/mocks/record.ts` — a mock of `API.getRecord` that answers with that record.
 - `testing/tests/<name>.spec.ts` — opens the widget and saves a screenshot.
-- `playwright.config.ts` at the project root — only when the project has none: tests under `widgets/**/testing/tests/`, the HTML report in `widgets/.report/`, and `webServer` starting `zoho-studio z-crm:widgets:serve --port=4610` and stopping it with `SIGTERM`, so the widgets it started stop too.
+- `playwright.config.ts` at the project root — only when the project has none: tests under `widgets/**/testing/tests/`, the HTML report in `widgets/.report/`, a video of every failed test in `test-results/`, and `webServer` starting `zoho-studio z-crm:widgets:serve --port=4610` and stopping it with `SIGTERM`, so the widgets it started stop too.
 
 It does not create `src/`: put the widget's code there, or point `--source` at it.
 
