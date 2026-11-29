@@ -11,6 +11,7 @@ This folder is a zoho-studio project: Zoho CRM represented as local files and ch
 - `scripts/` — scripts on the `@zoho-studio/*` packages; they only read from Zoho until they call `allowCrmWrites()`.
 - `.zoho-studio/` — project settings; no secrets.
 - `logs/` — the CLI's log.
+- `findings/` — what the project learned that the sources do not say, about Zoho and about zoho-studio; kept with the project's `/findings` skill.
 
 Details of each folder: `zoho-studio instructions`. The rest of the project is the team's to organize.
 
