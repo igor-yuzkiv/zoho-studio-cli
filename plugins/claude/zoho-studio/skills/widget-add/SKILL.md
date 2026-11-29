@@ -1,11 +1,11 @@
 ---
 name: widget-add
-description: Adds a Zoho CRM widget to a zoho-studio project — registers an existing widget (in the project or an external folder) so the emulator can run and test it, or creates a new one on Vue, React or plain HTML that runs in the emulator and packs with Zoho's zet. Use when the person asks to add, create, set up, scaffold or connect a widget, or to start a widget on Vue or React.
+description: Adds a Zoho CRM widget to a zoho-studio project — registers an existing widget (in the project or an external folder) so the emulator can run and test it, or creates a new one on Vue, React or plain HTML that runs in the emulator and packs with Zoho's zet. Use when the person asks to add, create, set up, scaffold or connect a widget, or to start a widget on Vue or React. Writing what the widget does is widget-develop.
 ---
 
 # Widget add
 
-Brings a widget into a project so that `z-crm:widgets:serve` runs it and its tests work, and for a new widget, so that `zet pack` builds what Zoho takes. The widget folder and `widget.json` are described by `zoho-studio instructions z-crm:widgets` — read it first. What `zet` expects and how a Vite project meets it is in [references/zet-project.md](references/zet-project.md); read it before creating a widget. Testing the widget afterwards is `/zoho-studio:widget-testing`.
+Brings a widget into a project so that `z-crm:widgets:serve` runs it and its tests work, and for a new widget, so that `zet pack` builds what Zoho takes. The widget folder and `widget.json` are described by `zoho-studio instructions z-crm:widgets` — read it first. What `zet` expects and how a Vite project meets it is in [references/zet-project.md](references/zet-project.md); read it before creating a widget. Testing the widget afterwards is `/zoho-studio:widget-testing`; writing its logic and preparing the deploy is `/zoho-studio:widget-develop`.
 
 ## Goal
 
