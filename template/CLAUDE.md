@@ -1,0 +1,19 @@
+# Zoho Studio project
+
+This folder is a zoho-studio project: Zoho CRM represented as local files and changed through the `zoho-studio` CLI. Before working here, use the `/zoho-studio:basics` skill of the zoho-studio Claude Code plugin; before running a command for the first time, read `zoho-studio instructions <command>`.
+
+## Layout
+
+- `data/<service>/` — Zoho artifacts by service. `data/zoho-crm/` is written by pulls: never edit it by hand. Artifacts of another Zoho service that the CLI does not pull go to `data/zoho-<service>/`, such as `data/zoho-workdrive/`.
+- `src/zoho-crm/functions/` — functions developed locally and deployed from here.
+- `migrations/zoho-crm/` — migrations of modules and fields, run with `bun run migrate`.
+- `widgets/` — widgets with their tests for the local emulator.
+- `scripts/` — scripts on the `@zoho-studio/*` packages; they only read from Zoho until they call `allowCrmWrites()`.
+- `.zoho-studio/` — project settings; no secrets.
+- `logs/` — the CLI's log.
+
+Details of each folder: `zoho-studio instructions`. The rest of the project is the team's to organize.
+
+## About this project
+
+<!-- For the team: the client, the organizations (production, sandbox), agreements and conventions an agent should know. -->

@@ -10,8 +10,10 @@ A project is a folder with `.zoho-studio/settings.json`. Commands find it by wal
 current folder, so they work from any subfolder; outside a project they stop and point at
 `zoho-studio init`.
 
-- `data/` — what pulls downloaded from Zoho, at fixed paths (`data/zoho-crm/functions`,
-  `data/zoho-crm/modules`, …). A pull rewrites it: never edit files there by hand.
+- `data/<service>/` — Zoho artifacts by service. `data/zoho-crm/` is what pulls downloaded, at
+  fixed paths (`data/zoho-crm/functions`, `data/zoho-crm/modules`, …); a pull rewrites it: never
+  edit files there by hand. Artifacts of another Zoho service the CLI does not pull go to
+  `data/zoho-<service>/`, which no command touches.
 - `data/.removed/<date-time>/` — what a pull found deleted in Zoho, moved here instead of erased.
   Out of git.
 - `src/zoho-crm/functions/` — functions developed locally and deployed from here.
@@ -23,6 +25,8 @@ current folder, so they work from any subfolder; outside a project they stop and
 - `.zoho-studio/settings.json` — data center, scopes, presets, naming. No secrets: tokens and client
   secrets live in `~/.zoho-studio`, outside the project.
 - `logs/zoho-studio-cli.log` — structured JSON log of every command; details of a failure are there.
+- `CLAUDE.md` — what an agent reads first in the project; `init` writes a short one, and the team
+  adds what the project's agents should know.
 
 ## Where to start
 

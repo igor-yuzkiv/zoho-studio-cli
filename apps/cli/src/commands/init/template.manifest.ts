@@ -11,6 +11,7 @@ import exampleMigration from '../../../../../template/scripts/example-migration.
 import migrationsKeep from '../../../../../template/migrations/zoho-crm/.gitkeep' with { type: 'file' }
 import widgetsKeep from '../../../../../template/widgets/.gitkeep' with { type: 'file' }
 import claudeSettings from '../../../../../template/.claude/settings.json.tmpl' with { type: 'file' }
+import claudeInstructions from '../../../../../template/CLAUDE.md' with { type: 'file' }
 
 import {
     logsDirName,
@@ -56,4 +57,5 @@ export const templateFiles: TemplateFile[] = [
     { embeddedPath: migrationsKeep, destination: `${migrationsDirName}/${zohoCrmDirName}/.gitkeep` },
     { embeddedPath: widgetsKeep, destination: `${widgetsDirName}/.gitkeep` },
     { embeddedPath: claudeSettings, destination: '.claude/settings.json' },
+    { embeddedPath: claudeInstructions, destination: 'CLAUDE.md' },
 ]
