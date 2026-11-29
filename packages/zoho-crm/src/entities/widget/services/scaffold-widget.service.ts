@@ -126,6 +126,7 @@ export default defineConfig({
     testDir: 'widgets',
     testMatch: '**/testing/tests/**/*.spec.ts',
     reporter: [['list'], ['html', { outputFolder: 'widgets/.report', open: 'never' }]],
+    use: { video: 'retain-on-failure' },
     webServer: {
         command: 'zoho-studio z-crm:widgets:serve --port=4610',
         url: 'http://127.0.0.1:4610/api/widgets',

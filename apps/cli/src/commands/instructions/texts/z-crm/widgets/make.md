@@ -3,7 +3,7 @@
 Creates `widgets/<name>/`: `widget.json`, `testing/scenarios/default.ts` (PageLoad for one record,
 `use: ['record']`), `testing/mocks/record.ts` (a mock of `API.getRecord`),
 `testing/tests/<name>.spec.ts` (opens the widget, takes a screenshot), and `playwright.config.ts`
-at the project root when there is none. It does not create `src/`.
+at the project root when there is none (a failed test leaves a video in `test-results/`). It does not create `src/`.
 
 - **Writes to Zoho:** no. **Needs login:** no. **Needs a terminal:** no — it asks nothing.
 
