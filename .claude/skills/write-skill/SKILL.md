@@ -25,6 +25,7 @@ The skill follows `.claude/rules/skills.md`, lives in the right place, and the u
 - Do not change `version` in `plugin.json` — it changes only through `/release`.
 - The mirror in `plugins-ua/` is updated in the same change as the English skill; when the user deliberately reviews one language first, say that the other is not synced yet.
 - A rule shared by several skills is not copied into a skill — link to where it lives.
+- Before handing the skill for review, check it describes only the current state (principle 8 of the rule): no earlier versions of the studio, old names or "no longer", unless the skill exists for a migration.
 
 ## Output
 

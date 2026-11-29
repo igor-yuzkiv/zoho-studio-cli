@@ -64,6 +64,7 @@ A skill with several modes (by argument) splits `Workflow` into `### <mode>` sub
 5. **Do not copy the reference.** Options, `--help`, folder layouts go by a link to their source: a copy goes stale.
 6. **One value — one place.** A rule shared by several skills lives in one place (a rule, a document, another skill); the others link to it.
 7. **Short.** `SKILL.md` up to ~500 lines. More goes to `references/` with a pointer saying when to read it. Delete a sentence the agent would follow without it.
+8. **The current state only.** A skill describes how zoho-studio works now: no earlier versions, old names, renamings or "no longer". A person runs one version, and the history of the studio only makes an agent look for things that are not there. Moving a project from an older version belongs to the change log's `How to update`, or to a skill or an instruction made for that migration — the one exception.
 
 ## Skills and `zoho-studio instructions`
 
