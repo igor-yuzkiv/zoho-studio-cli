@@ -65,7 +65,7 @@ export default defineWidgetScenario({
 Тест може змінити відповідь лише для себе, без нового сценарію: `widgetPage.open({ widget: 'deal-card', use: ['empty-search'] })` або `mocks: { 'API.searchRecord': { data: [] } }`; відповідь `{ $reject: { … } }` змушує виклик завершитися помилкою, як помилка від Zoho.
 
 Коли віджет викликає те, на що сценарій не відповідає, віджет отримує помилку з назвою методу й місцем, куди його додати. Деякі можливості SDK —
-функції Deluge (`FUNCTIONS.execute`), Blueprint, Wizard, ZRC — відповідають помилкою, що Zoho Studio
+функції Deluge (`FUNCTIONS.execute`), Blueprint, Wizard — відповідають помилкою, що Zoho Studio
 їх не виконує.
 
 ## Протестувати

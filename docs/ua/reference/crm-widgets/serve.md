@@ -69,8 +69,9 @@ SDK спілкується зі сторінкою CRM навколо себе �
 
 1. на `REGISTER` від SDK відповідає `SET_CONTEXT`, після чого `ZOHO.embeddedApp.init()` завершується;
 2. надсилає `PageLoad` з `pageLoad` сценарію точно так, як його записано;
-3. відповідає на кожен виклик `ZOHO.CRM.*` — моком сценарію або помилкою — і
-   пише його в журнал.
+3. відповідає на кожен виклик `ZOHO.CRM.*` і `zrc` — моком сценарію або помилкою — і
+   пише його в журнал;
+4. на запит адреси сторінки CRM, який робить `zrc`, відповідає `crmUrl` сценарію або `https://crm.zoho.com/crm/`.
 
 Якщо віджет не зареєструвався за 10 секунд, сторінка про це скаже: віджет не працює за своїм `url`,
 не підключає SDK або не викликає `ZOHO.embeddedApp.init()`.
@@ -137,6 +138,15 @@ APIData }`, — і емулятор перетворює цю пару наза�
 
 Журнал викликів показує, який ключ отримав кожен виклик.
 
+### Відповіді, які загортає Zoho
+
+Мок містить тіло, яким відповідає сервіс; емулятор загортає його так, як це робить Zoho, тож тест перевіряє і те, що віджет його розгортає:
+
+- `CONNECTION.invoke` повертає `{ code: 'SUCCESS', details: { statusMessage: <мок> } }`. Мок-рядок потрапляє в `statusMessage` рядком, як у Zoho іноді приходить JSON-тіло. Виклик приходить як `{ connectionName, data: { data: { url, method, param_type, parameters, headers } } }`, де `parameters` і `headers` — JSON-рядки.
+- Виклик `zrc` — `zrc.get`, `zrc.post`, `zrc.request` та інші — має ключ за HTTP-методом: `ZRC.get`, `ZRC.post`, `ZRC.put`, `ZRC.patch`, `ZRC.delete`, `ZRC.options`, `ZRC.head`. Він приходить як `{ url, options, requestConfig }`, де `url` уже абсолютний, і повертає `{ status: 200, headers: {}, data: <мок> }`; щоб задати статус чи заголовки, мокай `{ $response: { status, headers, data } }`.
+- Відносний шлях `zrc` розгортається від адреси сторінки CRM: задай у сценарії `crmUrl`, наприклад `https://crm.zoho.eu/crm/`, щоб зіграти організацію в іншому дата-центрі.
+- `File` у тілі `zrc` доходить до мока як `{}`, бо виклик іде до емулятора як JSON.
+
 Під скомпільованим `zoho-studio` файли сценаріїв і моків можуть імпортувати з `@zoho-studio/zoho-crm/widget` лише `defineWidgetScenario` і `defineWidgetMocks`: виконуваний файл не завантажує пакети з `node_modules` проєкту, тож ці дві функції надає сам.
 
 ## Без моку
@@ -147,7 +157,7 @@ Zoho Studio нічого не відповідає сам. Кожен метод
 
 Ці методи відхиляються з `ZOHO_STUDIO_UNSUPPORTED`, хоч би що казав сценарій: `FUNCTIONS.execute`,
 `EVENTS.dispatch`, `WIZARD.post`, `BLUEPRINT.proceed`, `API.getBluePrint`, `API.updateBluePrint`,
-методи погоджень, `API.uploadFile`, `API.getFile`, `ACTION.*`, `zrc.*` і `ZDK.Client.*`.
+методи погоджень, `API.uploadFile`, `API.getFile`, `ACTION.*` і `ZDK.Client.*`.
 
 ## Події
 

@@ -65,6 +65,10 @@ describe('resolveWidgetSdkCall', () => {
         [{ category: 'UI', action: { record: 'OPEN' } }, 'UI.Record.open'],
         [{ category: 'CONNECTOR', nameSpace: 'wget.post' }, 'HTTP.post'],
         [{ category: 'CRM_CONNECTION', connectionName: 'erp' }, 'CONNECTION.invoke'],
+        [{ category: 'ZRC_REQUEST', url: 'https://crm.zoho.com/crm/v8/org', requestConfig: {} }, 'ZRC.get'],
+        [{ category: 'ZRC_REQUEST', url: 'https://x', requestConfig: { method: 'POST' } }, 'ZRC.post'],
+        [{ category: 'ZRC_REQUEST', url: 'https://x', requestConfig: { method: 'delete' } }, 'ZRC.delete'],
+        [{ category: 'GET_PARENT_URL' }, 'GET_PARENT_URL'],
     ])('%o is %s', (data, method) => {
         expect(resolveWidgetSdkCall(data)).toEqual({ method, supported: true })
     })
@@ -74,6 +78,5 @@ describe('resolveWidgetSdkCall', () => {
             method: 'FUNCTIONS.execute',
             supported: false,
         })
-        expect(resolveWidgetSdkCall({ category: 'ZRC_REQUEST' })).toEqual({ method: 'zrc', supported: false })
     })
 })

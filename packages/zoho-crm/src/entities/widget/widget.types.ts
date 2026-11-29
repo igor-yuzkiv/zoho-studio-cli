@@ -42,6 +42,8 @@ export type WidgetMocks = Record<string, WidgetMockHandler>
  */
 export interface WidgetScenario {
     pageLoad?: Record<string, unknown>
+    /** The address of the CRM page the widget is opened in; zrc builds a relative path's address from it. */
+    crmUrl?: string
     use?: string[]
     mocks?: WidgetMocks
 }
