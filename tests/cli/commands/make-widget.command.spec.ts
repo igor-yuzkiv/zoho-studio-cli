@@ -55,9 +55,17 @@ describe('z-crm:widgets:make', () => {
         expect(await readFile(join(projectPath, 'widgets/card/testing/mocks/record.ts'), 'utf8')).toContain(
             "'API.getRecord': { data: [{ id: '1000000000001' }] }"
         )
-        expect(await readFile(join(projectPath, 'playwright.config.ts'), 'utf8')).toContain(
-            "testMatch: '**/testing/tests/**/*.spec.ts'"
-        )
+        const config = await readFile(join(projectPath, 'playwright.config.ts'), 'utf8')
+        expect(config).toContain("testMatch: '**/testing/tests/**/*.spec.ts'")
+        expect(config).toContain("video: 'retain-on-failure'")
+    })
+
+    test('lists every location in its help', () => {
+        const help = makeWidgetCommand.helpInformation()
+
+        for (const location of ['Dashboard', 'Web Tab', 'Custom Related List', 'Blueprint']) {
+            expect(help).toContain(location)
+        }
     })
 
     test('refuses a name that is taken and keeps an existing Playwright config', async () => {
