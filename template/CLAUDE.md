@@ -4,7 +4,7 @@ This folder is a zoho-studio project: Zoho CRM represented as local files and ch
 
 ## Layout
 
-- `data/<service>/` — Zoho artifacts by service. `data/zoho-crm/` is written by pulls: never edit it by hand. Artifacts of another Zoho service that the CLI does not pull go to `data/zoho-<service>/`, such as `data/zoho-workdrive/`.
+- `data/zoho-<service>/` — Zoho artifacts by service. `data/zoho-crm/` is written by pulls: never edit it by hand. Artifacts of another Zoho service that the CLI does not pull go to `data/zoho-<service>/`, such as `data/zoho-workdrive/`.
 - `src/zoho-crm/functions/` — functions developed locally and deployed from here.
 - `migrations/zoho-crm/` — migrations of modules and fields, run with `bun run migrate`.
 - `widgets/` — widgets with their tests for the local emulator.

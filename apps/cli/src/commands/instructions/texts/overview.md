@@ -10,7 +10,7 @@ A project is a folder with `.zoho-studio/settings.json`. Commands find it by wal
 current folder, so they work from any subfolder; outside a project they stop and point at
 `zoho-studio init`.
 
-- `data/<service>/` — Zoho artifacts by service. `data/zoho-crm/` is what pulls downloaded, at
+- `data/zoho-<service>/` — Zoho artifacts by service. `data/zoho-crm/` is what pulls downloaded, at
   fixed paths (`data/zoho-crm/functions`, `data/zoho-crm/modules`, …); a pull rewrites it: never
   edit files there by hand. Artifacts of another Zoho service the CLI does not pull go to
   `data/zoho-<service>/`, which no command touches.
