@@ -51,3 +51,68 @@
   stores a handler that is never attached
 - **In our code:** the emulator sends `PageLoad` right after `SET_CONTEXT`; the widget skill states
   the rule
+
+## A widget is served from `*.zappsusercontent.<dc>`; the API domain follows the data center
+
+- **Observed:** 2026-11-28, EU sandbox org, the first deploy of a widget packed with `zet` (ZO-TL-2)
+- **Spec says:** not documented; the widget docs give API examples on `www.zohoapis.com`
+- **Actually:** Zoho CRM opens the widget from `https://<uuid>.zappsusercontent.<dc>/…` (`.eu` for
+  an EU org; client script files of the same org are served from `*.zappsusercontent.eu` as well).
+  A widget that called `https://www.zohoapis.com` through a connection in that org got
+  `invalid oauth token`; with the domain taken from its own host (`zappsusercontent.eu` →
+  `www.zohoapis.eu`) the same call worked
+- **Assumed:** the suffix after `zappsusercontent.` is the data center's domain for every data
+  center (`com`, `eu`, `in`, `com.au`, …)
+- **In our code:** nothing yet; ZO-23 lets a scenario serve the widget from such a host
+
+## `CONNECTION.invoke` wraps the service's answer in `details.statusMessage`
+
+- **Observed:** 2026-11-28, EU sandbox org, a widget calling WorkDrive and CRM through
+  connections (ZO-TL-2)
+- **Spec says:** the SDK docs show `ZOHO.CRM.CONNECTION.invoke(name, data)` resolving with the
+  answer, without its shape
+- **Actually:** the promise resolves with `{ code, details: { statusMessage } }`, where
+  `statusMessage` holds the external service's body. A widget that read the body at the top level
+  found nothing; unwrapping `details.statusMessage` worked
+- **Assumed:** whether `statusMessage` is a JSON string or a parsed object (the widget accepted
+  both and nobody recorded which came), the value of `code` (`SUCCESS` assumed), and the shape when
+  the service answers with an error status
+- **In our code:** the emulator returns the mocked body unwrapped until ZO-23 changes it
+
+## `zrc` with a relative `/crm/` path calls the CRM as the user, without a connection
+
+- **Observed:** 2026-11-28, EU sandbox org: creating a variable failed through the CRM connection
+  (`invalid oauth scope`) and worked with `zrc.request({ path: '/crm/v8/settings/variables', … })`
+  without `connection` (ZO-TL-2)
+- **Spec says:** the SDK docs do not describe `zrc`; its JSDoc (`lib/ZohoCrmHelper.js` at tag
+  `1.5`, `@callback zrc.*`) does not say how a relative path is authorized
+- **Actually:** a relative path starting with `/crm/` goes to the CRM page's own origin with the
+  signed-in user's credentials, so it needs no connection and no scope in one; the user's own
+  permissions apply
+- **Assumed:** from the `zrc` code the CRM serves to client scripts (`ZRC-1.0` static resource):
+  `/crm/` paths below `v7` are refused, and a request with `connection` goes through
+  `/crm/v9/__tunnel` with the target in `x-zohocrm-tunnel-url`. The widget SDK is assumed to
+  behave the same
+- **In our code:** nothing yet; ZO-23 adds mock keys for `zrc`
+
+## A `File` sent through `zrc` fails with `net::ERR_ACCESS_DENIED`
+
+- **Observed:** 2026-11-28, EU sandbox org, uploading a file chosen in an `<input type="file">`
+  through `zrc` with a connection (ZO-TL-2)
+- **Spec says:** not documented
+- **Actually:** the request failed in the browser with `net::ERR_ACCESS_DENIED` on `…/__tunnel`.
+  Reading the file into memory first (`await file.arrayBuffer()`, sent as a `Blob`) made the
+  upload work
+- **Assumed:** `zrc` hands the body to the CRM page, which cannot read a `File` backed by the
+  widget frame's file picker
+- **In our code:** nothing yet
+
+## SDK 1.5 reads organization variables but cannot write them
+
+- **Observed:** 2026-11-28, reading `lib/ZohoCrmHelper.js` at tag `1.5`; a widget that had to
+  create a variable (ZO-TL-2)
+- **Spec says:** the SDK docs do not list `getOrgVariable` at all
+- **Actually:** the SDK has `ZOHO.CRM.API.getOrgVariable(nameSpace)` (`ZohoCrmHelper.js:5005`) and
+  no method that creates or updates a variable. Writing goes through the REST API
+  (`POST /crm/v8/settings/variables`), e.g. with `zrc` and a relative path
+- **In our code:** nothing yet
