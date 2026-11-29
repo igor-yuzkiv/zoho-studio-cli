@@ -65,7 +65,7 @@ export default defineWidgetScenario({
 A test can change an answer for itself without a new scenario: `widgetPage.open({ widget: 'deal-card', use: ['empty-search'] })` or `mocks: { 'API.searchRecord': { data: [] } }`; `{ $reject: { … } }` as the answer makes the call fail, the way an error from Zoho does.
 
 When the widget calls something the scenario does not answer, the widget gets an error saying which method to add and where. Some SDK features — Deluge functions
-(`FUNCTIONS.execute`), Blueprint, Wizard, ZRC — answer with an error saying Zoho Studio does not run
+(`FUNCTIONS.execute`), Blueprint, Wizard — answer with an error saying Zoho Studio does not run
 them.
 
 ## Test it

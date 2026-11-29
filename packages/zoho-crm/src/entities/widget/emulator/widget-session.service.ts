@@ -106,6 +106,10 @@ export async function createWidgetSession(
             }
         }
 
+        if (method === 'GET_PARENT_URL') {
+            return scenario.crmUrl ?? defaultCrmUrl
+        }
+
         const mock = scenario.mocks?.[method]
 
         if (mock !== undefined) {
@@ -115,7 +119,7 @@ export async function createWidgetSession(
                 throw answer.$reject
             }
 
-            return answer
+            return asZohoAnswer(method, answer)
         }
 
         throw {
@@ -138,6 +142,27 @@ export async function createWidgetSession(
             return () => listeners.delete(listener)
         },
     }
+}
+
+const defaultCrmUrl = 'https://crm.zoho.com/crm/'
+
+/**
+ * A mock holds the body a service or the CRM answers with; Zoho wraps it before it reaches the
+ * widget, so the emulator does the same and the widget's unwrapping is tested too.
+ */
+function asZohoAnswer(method: string, answer: unknown): unknown {
+    if (method === 'CONNECTION.invoke') {
+        return { code: 'SUCCESS', details: { statusMessage: answer } }
+    }
+    if (method.startsWith('ZRC.')) {
+        return isFullZrcResponse(answer) ? answer.$response : { status: 200, headers: {}, data: answer }
+    }
+
+    return answer
+}
+
+function isFullZrcResponse(value: unknown): value is { $response: unknown } {
+    return typeof value === 'object' && value !== null && '$response' in value
 }
 
 function isRejection(value: unknown): value is { $reject: unknown } {

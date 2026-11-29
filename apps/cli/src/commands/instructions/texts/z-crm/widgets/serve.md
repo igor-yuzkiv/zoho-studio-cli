@@ -44,6 +44,9 @@ export default defineWidgetScenario({
 
 - `pageLoad` is sent as written, once, after the widget registers — give it what the widget reads
   (`Entity`, `EntityId`, `ButtonPosition`, …).
+- `crmUrl` — the address of the CRM page the widget is opened in, `https://crm.zoho.com/crm/` when
+  left out. `zrc` builds the address of a relative path such as `/crm/v8/org` from it; set
+  `https://crm.zoho.eu/crm/` to play an EU organization.
 - A mock value resolves the call; `{ $reject: value }` rejects it; a function receives the call's
   arguments and its return value is treated the same way, what it throws rejects. An `Error` is
   sent as `{ code: 'ZOHO_STUDIO_ERROR', message }`.
@@ -98,14 +101,29 @@ Zoho's widget SDK reference for each method.
 | `UI.Record.open` / `.edit` / `.create` / `.populate` | `Record.open({ Entity, RecordID })` |
 | `UI.Widget.open` | `Widget.open({ Entity, Message })` |
 | `HTTP.get` / `.post` / `.put` / `.patch` / `.delete` | `HTTP.get({ url, params?, headers? })` |
-| `CONNECTION.invoke` | `CONNECTION.invoke(name, { url, method, parameters?, headers? })` |
+| `CONNECTION.invoke` | `CONNECTION.invoke(name, { url, method, param_type?, parameters?, headers? })` |
+| `ZRC.get` / `.post` / `.put` / `.patch` / `.delete` / `.options` / `.head` | `zrc.get(path, config?)`, `zrc.post(path, body?, config?)`, …; `zrc.request({ method, url, … })` — the key follows the HTTP method |
 | `CONNECTOR.invokeAPI` / `.authorize` | `CONNECTOR.invokeAPI(nameSpace, data)` |
 
 The `args` a mock receives — and that `calls.json` shows — are what the SDK sends for the call,
 which is close to but not always the same as what the widget passed: `getRecord` arrives as
 `{ APIData: { Entity, RecordID } }`, `updateRecord` as `{ type, Entity, APIData }`, `searchRecord`
 as `{ Entity, Type, Query, ... }`, `addNotes` as `{ Entity, RelatedID, APIData: { data: [{ Note_Title,
-Note_Content }] } }`, `UI.Record.open` as `{ action, data: { Entity, RecordID } }`. Check `calls.json` once and match on what is there.
+Note_Content }] } }`, `UI.Record.open` as `{ action, data: { Entity, RecordID } }`, `CONNECTION.invoke` as
+`{ connectionName, data: { data: { url, method, param_type, parameters, headers } } }` with
+`parameters` and `headers` as JSON strings, a `zrc` call as `{ url, options, requestConfig: { method,
+headers, body, connection, params, … } }` with `url` already absolute. Check `calls.json` once and match on what is there.
+
+## Answers Zoho wraps
+
+A mock holds the body; the emulator wraps it the way Zoho does, so the widget's unwrapping is tested
+too:
+
+- `CONNECTION.invoke` resolves with `{ code: 'SUCCESS', details: { statusMessage: <mock> } }`. A
+  string mock reaches `statusMessage` as a string, as a JSON body sometimes does in Zoho.
+- A `zrc` call resolves with `{ status: 200, headers: {}, data: <mock> }`. To set the status or
+  headers, mock `{ $response: { status, headers, data } }`.
+- A `File` in a `zrc` body reaches the mock as `{}`: the call travels to the emulator as JSON.
 
 ## Rejections
 

@@ -77,7 +77,7 @@
 - **Assumed:** whether `statusMessage` is a JSON string or a parsed object (the widget accepted
   both and nobody recorded which came), the value of `code` (`SUCCESS` assumed), and the shape when
   the service answers with an error status
-- **In our code:** the emulator returns the mocked body unwrapped until ZO-23 changes it
+- **In our code:** the emulator wraps a mock of `CONNECTION.invoke` the same way (ZO-23)
 
 ## `zrc` with a relative `/crm/` path calls the CRM as the user, without a connection
 
@@ -93,7 +93,7 @@
   `/crm/` paths below `v7` are refused, and a request with `connection` goes through
   `/crm/v9/__tunnel` with the target in `x-zohocrm-tunnel-url`. The widget SDK is assumed to
   behave the same
-- **In our code:** nothing yet; ZO-23 adds mock keys for `zrc`
+- **In our code:** the emulator answers `zrc` calls from the mock keys `ZRC.<method>` (ZO-23)
 
 ## A `File` sent through `zrc` fails with `net::ERR_ACCESS_DENIED`
 
@@ -116,3 +116,14 @@
   no method that creates or updates a variable. Writing goes through the REST API
   (`POST /crm/v8/settings/variables`), e.g. with `zrc` and a relative path
 - **In our code:** nothing yet
+
+## A `zrc` call asks the CRM page for its address first
+
+- **Observed:** 2026-11-29, reading `lib/ZohoCrmHelper.js` at tag `1.5` (ZO-23)
+- **Spec says:** not documented
+- **Actually:** before a `zrc` request the SDK sends `{ category: 'GET_PARENT_URL' }` and resolves
+  a relative path against the origin of the address it gets back (`ZohoCrmHelper.js:5990`). The
+  request itself goes as `{ category: 'ZRC_REQUEST', url, options, requestConfig }`, with `url`
+  absolute, and resolves with `{ status, headers, data }` (`ZrcResponse`)
+- **In our code:** the emulator answers `GET_PARENT_URL` with the scenario's `crmUrl` or
+  `https://crm.zoho.com/crm/`

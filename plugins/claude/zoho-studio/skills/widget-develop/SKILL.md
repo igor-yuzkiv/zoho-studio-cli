@@ -19,8 +19,8 @@ The widget does what the person asked, the changed behavior is checked in the em
 ## Workflow
 
 1. **Read the widget** — `widget.json`, the code at `source`, and `zoho-studio instructions z-crm:widgets`. No widget yet — `/zoho-studio:widget-add` first.
-2. **Find every SDK method** you are about to call in the reference before using it. A method marked `source-only` is not in Zoho's docs — tell the person you rely on the SDK's code.
-3. **A call to a Zoho API** — the CRM's REST API or another service's — find out first through `/zoho-studio:sources` how to make it from a widget: the way to call, the domain, the connection and its scopes. Name to the person the connections the code expects: the service, the scopes, the name.
+2. **Prefer the SDK's own methods.** When a `ZOHO.CRM.*` method covers what the widget needs — a record, related records, users, metadata, a file — call it rather than the REST API through `zrc` or a connection: it needs no connection or scopes, and the emulator mocks it by name. Find every method you are about to call in the reference before using it. A method marked `source-only` is not in Zoho's docs — tell the person you rely on the SDK's code.
+3. **A call to a Zoho API** that no SDK method covers — the CRM's REST API or another service's — find out first through `/zoho-studio:sources` how to make it from a widget: the way to call, the domain, the connection and its scopes. Name to the person the connections the code expects: the service, the scopes, the name.
 4. **Check the behavior** with `/zoho-studio:widget-testing`: every changed behavior has a passing test.
 5. **Build the package** — `zet pack` (or the project's `pack` script) — and check the zip holds everything the widget needs.
 6. **Write the person a deploy instruction:** what to upload, which connections to create, what to check after the deploy.
