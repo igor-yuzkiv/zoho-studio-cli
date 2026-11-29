@@ -1,11 +1,11 @@
 ---
 name: widget-testing
-description: Tests Zoho CRM widgets of a zoho-studio project locally — finds the SDK calls a widget makes, mocks them in scenarios, writes and runs Playwright e2e tests against the emulated Zoho CRM, and reports with screenshots and the SDK call log. Use when the person asks to test, run, check or debug a widget without Zoho, and on your own before saying a change to a widget's code is done.
+description: Tests Zoho CRM widgets of a zoho-studio project locally — finds the SDK calls a widget makes, mocks them in scenarios, writes and runs Playwright e2e tests against the emulated Zoho CRM, and reports with screenshots and the SDK call log. Use when the person asks to test, run, check or debug a widget without Zoho, and on your own before saying a change to a widget's code is done. Writing the widget's logic and its deploy is widget-develop.
 ---
 
 # Widget testing
 
-Runs a widget that is already served somewhere inside zoho-studio's emulated Zoho CRM and checks its behavior with Playwright tests. The emulator, the scenario format, the mock keys and the test fixture are described by `zoho-studio instructions z-crm:widgets` and `zoho-studio instructions z-crm:widgets:serve` — read both before the first step; this skill is the order of work and what to agree with the person. How the Zoho widget SDK itself behaves (what a method answers in Zoho, its errors, the `PageLoad` data of a location) is in `/zoho-studio:sources`.
+Runs a widget that is already served somewhere inside zoho-studio's emulated Zoho CRM and checks its behavior with Playwright tests. The emulator, the scenario format, the mock keys and the test fixture are described by `zoho-studio instructions z-crm:widgets` and `zoho-studio instructions z-crm:widgets:serve` — read both before the first step; this skill is the order of work and what to agree with the person. How the Zoho widget SDK itself behaves (its methods, what a method answers in Zoho) is in the reference of `/zoho-studio:widget-develop`; other Zoho facts are in `/zoho-studio:sources`.
 
 ## Goal
 
