@@ -27,6 +27,7 @@ Initialized Zoho Studio project in my-project
   migrations/zoho-crm/.gitkeep — created
   widgets/.gitkeep — created
   .claude/settings.json — created
+  CLAUDE.md — created
   .git — initialized
 
 Next steps:
@@ -48,6 +49,7 @@ my-project/
   .zoho-studio/
     .gitignore           # keeps settings.json, org.json and migrations.json out of git
     settings.json        # project settings, chmod 0600
+  CLAUDE.md              # what an agent reads first: where to start, the layout, and a section for the team
   logs/
     .gitignore           # keeps *.log out of git
   migrations/
@@ -65,7 +67,7 @@ my-project/
 
 `data/` — це місце, куди пише кожне завантаження: `data/zoho-crm/functions`, `data/zoho-crm/modules`, `data/zoho-crm/workflows`. Ці шляхи
 фіксовані, і жодне налаштування їх не змінює. Кожна папка з'являється під час першого
-завантаження, яке її наповнює.
+завантаження, яке її наповнює. Артефакти іншого сервісу Zoho, яких CLI не завантажує, кладіть у `data/zoho-<service>/`, наприклад `data/zoho-workdrive/`: жодна команда їх не чіпає.
 
 Усе, крім `settings.json`, береться з шаблону, і **наявний файл ніколи не перезаписується** — ні з
 `--force`, ні без нього. Редагуйте отримані файли; пізніший `init` лише додає те, чого бракує.
