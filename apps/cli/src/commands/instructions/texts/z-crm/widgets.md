@@ -62,10 +62,10 @@ file); screenshots are next to it.
 ## Tests
 
 ```ts
-import { test as base, expect } from '@playwright/test'
-import { createWidgetFixtures } from '@zoho-studio/zoho-crm/widget-testing'
+import { test as base, expect, type FrameLocator } from '@playwright/test'
+import { widgetFixtures, type WidgetFixtures } from '@zoho-studio/zoho-crm/widget-testing'
 
-const test = createWidgetFixtures(base)
+const test = base.extend<WidgetFixtures<FrameLocator>>(widgetFixtures())
 
 test('shows the deal', async ({ widgetPage }) => {
     await widgetPage.open({ widget: 'deal-card' })
@@ -88,7 +88,9 @@ test('shows Zoho rejecting the save', async ({ widgetPage }) => {
 - `open({ widget, scenario?, use?, mocks? })` — a new session; waits until the widget registers.
   `use` names files of `testing/mocks/`, `mocks` are inline data (not functions — they cross from
   the test process); both replace the scenario's mocks of the same key for this test only.
-- `frame` — the widget as a Playwright `FrameLocator`.
+- `frame` — the widget as a Playwright `FrameLocator`. Pass `FrameLocator` of the project's own
+  `@playwright/test` to `WidgetFixtures<…>`, as above: then `expect` of that version takes its
+  locators, whatever Playwright version the project has.
 - `calls()`, `waitForCall(key, { timeout? })` — the session's call log.
 - `emit(name, data?)` — sends `Notify`, `NotifyAndWait`, `ContextUpdate`, `DialerActive` or `Dial`.
 - `screenshot(name)` — saves `widgets/<widget>/results/<test>/<name>.png`.

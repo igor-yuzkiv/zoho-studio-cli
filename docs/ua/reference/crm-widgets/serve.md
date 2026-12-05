@@ -179,13 +179,13 @@ Zoho Studio нічого не відповідає сам. Кожен метод
 ## E2E-тести
 
 `@zoho-studio/zoho-crm/widget-testing` додає фікстуру `widgetPage` до власного `test` Playwright у
-проєкті. Сама вона Playwright не імпортує, тож у проєкті лишається одна його копія:
+проєкті. Сама вона Playwright не імпортує, тож у проєкті лишається одна його копія. Фікстуру типізує `extend` власного Playwright проєкту, а `widgetPage.frame` — `FrameLocator` того самого Playwright, тож вона працює з будь-якою версією Playwright, яку встановив проєкт:
 
 ```ts
-import { test as base, expect } from '@playwright/test'
-import { createWidgetFixtures } from '@zoho-studio/zoho-crm/widget-testing'
+import { test as base, expect, type FrameLocator } from '@playwright/test'
+import { widgetFixtures, type WidgetFixtures } from '@zoho-studio/zoho-crm/widget-testing'
 
-const test = createWidgetFixtures(base)
+const test = base.extend<WidgetFixtures<FrameLocator>>(widgetFixtures())
 
 test('saves the review', async ({ widgetPage }) => {
     await widgetPage.open({ widget: 'deal-card', scenario: 'saves' })
@@ -216,7 +216,7 @@ test('saves the review', async ({ widgetPage }) => {
 тест має свою сесію, тож паралельні тести не бачать викликів одне одного.
 
 Фікстура звертається до вже запущеного емулятора, за замовчуванням `http://127.0.0.1:4610`
-(змінити — `createWidgetFixtures(base, { emulatorUrl })` або `ZOHO_STUDIO_WIDGETS_URL`). Playwright
+(змінити — `widgetFixtures({ emulatorUrl })` або `ZOHO_STUDIO_WIDGETS_URL`). Playwright
 запускає його через `webServer`, як у конфігу, який пише `z-crm:widgets:make`:
 
 ```ts

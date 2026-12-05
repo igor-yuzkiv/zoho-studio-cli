@@ -178,13 +178,13 @@ e2e fixture (`widgetPage.emit`), from `browser`, or with `POST /api/sessions/:id
 ## E2E tests
 
 `@zoho-studio/zoho-crm/widget-testing` adds a `widgetPage` fixture to the project's own Playwright
-`test`. It imports no Playwright itself, so the project keeps one copy:
+`test`. It imports no Playwright itself, so the project keeps one copy. `extend` of the project's own Playwright types the fixture, and `FrameLocator` of the same Playwright types `widgetPage.frame`, so it works with any Playwright version the project installs:
 
 ```ts
-import { test as base, expect } from '@playwright/test'
-import { createWidgetFixtures } from '@zoho-studio/zoho-crm/widget-testing'
+import { test as base, expect, type FrameLocator } from '@playwright/test'
+import { widgetFixtures, type WidgetFixtures } from '@zoho-studio/zoho-crm/widget-testing'
 
-const test = createWidgetFixtures(base)
+const test = base.extend<WidgetFixtures<FrameLocator>>(widgetFixtures())
 
 test('saves the review', async ({ widgetPage }) => {
     await widgetPage.open({ widget: 'deal-card', scenario: 'saves' })
@@ -215,7 +215,7 @@ After each test the fixture writes `calls.json` and `final.png` to the same fold
 session. Each test has its own session, so tests running in parallel do not see each other's calls.
 
 The fixture talks to an emulator that is already running, `http://127.0.0.1:4610` by default
-(`createWidgetFixtures(base, { emulatorUrl })` or `ZOHO_STUDIO_WIDGETS_URL` to change it). Playwright
+(`widgetFixtures({ emulatorUrl })` or `ZOHO_STUDIO_WIDGETS_URL` to change it). Playwright
 starts it through `webServer`, as the config `z-crm:widgets:make` writes does:
 
 ```ts

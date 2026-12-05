@@ -56,6 +56,9 @@ describe('z-crm:widgets:make', () => {
         expect(mocks).toContain("'API.getRecord': { data: [{ id: '1000000000001' }] }")
         expect(mocks).toContain("// 'ZRC.get': { $response: { status: 204, headers: {}, data: null } },")
         expect(mocks).toContain("// 'ZRC.post': { $reject: { error: {}, request: {}, response: { status: 400")
+        expect(await readFile(join(projectPath, 'widgets/card/testing/tests/card.spec.ts'), 'utf8')).toContain(
+            'const test = base.extend<WidgetFixtures<FrameLocator>>(widgetFixtures())'
+        )
         const config = await readFile(join(projectPath, 'playwright.config.ts'), 'utf8')
         expect(config).toContain("testMatch: '**/testing/tests/**/*.spec.ts'")
         expect(config).toContain("video: 'retain-on-failure'")

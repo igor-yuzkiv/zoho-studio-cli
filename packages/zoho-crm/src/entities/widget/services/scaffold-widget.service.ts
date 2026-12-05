@@ -110,10 +110,10 @@ export default defineWidgetMocks({
 }
 
 function testTemplate(widgetName: string): string {
-    return `import { test as base, expect } from '@playwright/test'
-import { createWidgetFixtures } from '@zoho-studio/zoho-crm/widget-testing'
+    return `import { test as base, expect, type FrameLocator } from '@playwright/test'
+import { widgetFixtures, type WidgetFixtures } from '@zoho-studio/zoho-crm/widget-testing'
 
-const test = createWidgetFixtures(base)
+const test = base.extend<WidgetFixtures<FrameLocator>>(widgetFixtures())
 
 test('${widgetName} opens on a record', async ({ widgetPage }) => {
     await widgetPage.open({ widget: '${widgetName}', scenario: 'default' })

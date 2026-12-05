@@ -71,7 +71,7 @@ describe('initializeProject', () => {
         expect(await Bun.file(join(workingPath, 'package.json')).json()).toMatchObject({
             dependencies: { '@zoho-studio/core': 'link:@zoho-studio/core' },
         })
-        expect(await Bun.file(join(workingPath, 'tsconfig.json')).exists()).toBe(true)
+        expect(await Bun.file(join(workingPath, 'tsconfig.json')).json()).toMatchObject({ exclude: ['widgets/*/src'] })
         expect(await readTemplateFile(workingPath, 'CLAUDE.md')).toContain('/zoho-studio:basics')
         expect(await readTemplateFile(workingPath, 'findings/README.md')).toContain('/zoho-studio:findings')
         expect(await Bun.file(join(workingPath, '.claude/skills/findings/SKILL.md')).exists()).toBe(false)
