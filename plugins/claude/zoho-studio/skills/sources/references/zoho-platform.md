@@ -58,6 +58,7 @@ The widget SDK's methods and how they behave are in the reference of `/zoho-stud
 ## Answer formats
 
 - An API of a Zoho service other than the CRM answers in its own format (WorkDrive answers errors as JSON:API, an `errors` array); read the format in that service's docs before parsing.
+- A service may answer unlike its docs. WorkDrive answered `201` to `POST /api/v1/files` both times a folder with the same name was created in the same parent, where its spec promises `200` and `409` `R801` on a name conflict: look for an item with that name before creating one instead of relying on the conflict.
 
 ## Services
 

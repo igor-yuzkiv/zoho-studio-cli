@@ -154,6 +154,24 @@ describe('widget emulator', () => {
         expect(log[0]).toMatchObject({ method: 'ZRC.post', args: { url: request.url, requestConfig: request.requestConfig } })
     })
 
+    test('rejects a zrc request with the $reject value as it is, in the shape real zrc rejects with', async () => {
+        const rejection = {
+            error: {},
+            request: {},
+            response: { status: 400, data: { code: 'NOT_SUPPORTED', message: 'Field creation not supported', status: 'error' } },
+        }
+        const { id } = await emulator.createSession('card', undefined, { mocks: { 'ZRC.post': { $reject: rejection } } })
+
+        expect(
+            await sdk(id, {
+                category: 'ZRC_REQUEST',
+                url: 'https://crm.zoho.com/crm/v8/settings/fields?module=Attachments',
+                options: {},
+                requestConfig: { method: 'POST', body: { fields: [] } },
+            })
+        ).toMatchObject({ ok: false, data: rejection })
+    })
+
     test('tells a missing mock apart from an unsupported method', async () => {
         const { id } = await emulator.createSession('card')
 

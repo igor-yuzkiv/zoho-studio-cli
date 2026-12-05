@@ -52,8 +52,12 @@ describe('z-crm:widgets:make', () => {
         const scenario = await readFile(join(projectPath, 'widgets/card/testing/scenarios/default.ts'), 'utf8')
         expect(scenario).toContain("pageLoad: { Entity: 'Deals', EntityId: '1000000000001' }")
         expect(scenario).toContain("use: ['record']")
-        expect(await readFile(join(projectPath, 'widgets/card/testing/mocks/record.ts'), 'utf8')).toContain(
-            "'API.getRecord': { data: [{ id: '1000000000001' }] }"
+        const mocks = await readFile(join(projectPath, 'widgets/card/testing/mocks/record.ts'), 'utf8')
+        expect(mocks).toContain("'API.getRecord': { data: [{ id: '1000000000001' }] }")
+        expect(mocks).toContain("// 'ZRC.get': { $response: { status: 204, headers: {}, data: null } },")
+        expect(mocks).toContain("// 'ZRC.post': { $reject: { error: {}, request: {}, response: { status: 400")
+        expect(await readFile(join(projectPath, 'widgets/card/testing/tests/card.spec.ts'), 'utf8')).toContain(
+            'const test = base.extend<WidgetFixtures<FrameLocator>>(widgetFixtures())'
         )
         const config = await readFile(join(projectPath, 'playwright.config.ts'), 'utf8')
         expect(config).toContain("testMatch: '**/testing/tests/**/*.spec.ts'")

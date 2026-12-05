@@ -32,7 +32,7 @@ The Vite project is the zet project: `widgets/<name>/src/` (or the external fold
   })
   ```
 
-  A second widget takes another port.
+  A second widget takes another port. A build setting the code reads goes into `define` here, such as `define: { __API_VERSION__: JSON.stringify('v8') }`, not into `.env`.
 - `index.html` — the SDK script in `<head>`, before the app's module script.
 - The entry (`src/main.ts`, `src/main.tsx`) — mount the app inside `PageLoad`, and register it before `init()`; keep the template's style import:
 

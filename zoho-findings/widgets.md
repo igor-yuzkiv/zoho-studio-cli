@@ -127,3 +127,17 @@
   absolute, and resolves with `{ status, headers, data }` (`ZrcResponse`)
 - **In our code:** the emulator answers `GET_PARENT_URL` with the scenario's `crmUrl` or
   `https://crm.zoho.com/crm/`
+
+## `zrc` rejects with `{ error, request, response }`, not with `details`
+
+- **Observed:** 2026-11-29, EU sandbox org, a failing `POST /crm/v8/settings/fields` through `zrc`
+  in a test of a WorkDrive widget
+- **Spec says:** the SDK docs describe an error as `{ name, message, status, details }`
+- **Actually:** the promise rejected with an object without `details`; `JSON.stringify` of it gave
+  `{"error":{},"request":{},"response":{}}`, so the widget showed "Unknown error". Reading the
+  status from `response.status` and Zoho's error from `response.data` (falling back to `data`)
+  showed the real answer — `400 NOT_SUPPORTED`
+- **Assumed:** the same shape for every `zrc` method and for a request through a connection;
+  `error`, `request` and `response` hold more than `JSON.stringify` showed (non-enumerable
+  properties)
+- **In our code:** nothing yet; the emulator rejects with exactly what a mock gives in `$reject`

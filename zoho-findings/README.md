@@ -10,4 +10,5 @@ How Zoho actually behaves where its docs and spec are silent or wrong. See
 - [widgets.md](widgets.md) — the JS SDK 1.5 protocol between a widget and the CRM page; hosting, `invoke`, `zrc`, variables in a deployed widget
 - [connections.md](connections.md) — connections used by widgets and functions
 - [variables.md](variables.md) — organization variables and their groups
+- [workdrive.md](workdrive.md) — WorkDrive API answers that differ from its spec
 - [organization.md](organization.md) — the organization record: type, domain, no data center
