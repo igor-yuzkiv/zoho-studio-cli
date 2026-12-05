@@ -24,6 +24,7 @@ zoho-studio 1.0.1 is installed.
 |---|---|
 | `--bin-dir <path>` | Покласти посилання в іншу папку замість `~/.local/bin`. |
 | `--force` | Замінити те, що вже лежить у `<bin-dir>/zoho-studio`, — посилання на інший клон або файл. |
+| `--skip-docs` | Не ставити й не оновлювати довідку для агентів (див. нижче). |
 
 Без `--force` setup зупиняється, якщо `<bin-dir>/zoho-studio` — щось інше, ніж посилання на цей клон, і каже, що там лежить.
 
@@ -45,13 +46,9 @@ bun run setup
 
 Setup ніколи не підтягує зміни сам: він збирає те, що зараз у клоні. Повторний запуск безпечний — посилання, яке вже вказує на цей клон, лишається як є.
 
-## Специфікації API Zoho
+## Довідка для агентів
 
-```bash
-bun run api-specs
-```
-
-`bun run api-specs` ставить OpenAPI-специфікації Zoho CRM, Desk, WorkDrive, Books та Inventory у `~/.zoho-studio/references/`, де [`zoho-studio docs:api:search`](../reference/api-docs/search.md) шукає операції їхніх API. Йому потрібні `git` і `unzip`, і він необов'язковий: решта CLI працює й без нього. Щоб оновити специфікації, запустіть його ще раз. Що він ставить і яких сервісів немає — у [Специфікаціях API](../reference/api-docs/specs.md).
+Наприкінці setup ставить довідку для агентів: OpenAPI-специфікації Zoho CRM, Desk, WorkDrive, Books та Inventory і дані, в яких [`zoho-studio docs:api:search`](../reference/docs/api-search.md) шукає операції. Їй потрібні мережа, `git` і `unzip`, уперше крок займає близько 5 секунд. Збій тут не скасовує встановлення CLI: setup називає сервіси й виходить з кодом `1`, а наступний запуск пробує знову. `bun run setup --skip-docs` пропускає довідку. Для чого довідка — у [Довідці для агентів](agent-docs.md); що встановлюється і яких сервісів немає — у [Специфікаціях API](../reference/docs/api-docs.md).
 
 ## Далі
 

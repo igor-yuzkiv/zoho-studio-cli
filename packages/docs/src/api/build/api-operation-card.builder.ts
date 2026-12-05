@@ -2,8 +2,7 @@ import { existsSync } from 'node:fs'
 import { dirname, join, normalize } from 'node:path'
 
 import { asList, asNode, asText, loadSpecDocument, resolveSpecNode } from './api-spec-document.loader'
-import { findApiSpecService, resolveApiSpecPath, resolveApiSpecsPath } from './api-specs.config'
-import type { ApiOperationCard, ApiOperationEntry, ApiOperationField, ApiOperationResponse } from './api-specs.types'
+import type { ApiOperationCard, ApiOperationEntry, ApiOperationField, ApiOperationResponse } from '../api-docs.types'
 
 /** Request bodies go two levels deep: the top fields and the fields inside them — enough to write the call, short enough to read at once. */
 const bodyDepth = 1
@@ -108,11 +107,8 @@ async function responseOf(status: string, value: unknown, file: string): Promise
     return { status, description: short(asText(response.description)), codes: [...codes] }
 }
 
-export async function buildApiOperationCard(entry: ApiOperationEntry, specsPath = resolveApiSpecsPath()): Promise<ApiOperationCard> {
-    const service = findApiSpecService(entry.service)
-    if (!service) throw new Error(`Unknown service "${entry.service}".`)
-
-    const specPath = resolveApiSpecPath(service, specsPath)
+/** The operation as the commands print it, read from the spec files under `specPath`. */
+export async function buildApiOperationCard(entry: ApiOperationEntry, specPath: string): Promise<ApiOperationCard> {
     const filePath = join(specPath, entry.file)
     const document = asNode(await loadSpecDocument(filePath))
     const { node: pathItem, file: pathFile } = await resolveSpecNode(asNode(document.paths)[entry.path], filePath)
@@ -143,43 +139,4 @@ export async function buildApiOperationCard(entry: ApiOperationEntry, specsPath 
         responses,
         ...(existsSync(markdownPath) ? { markdownPath } : {}),
     }
-}
-
-function traits(field: ApiOperationField): string {
-    const parts = [field.type, field.required ? 'required' : ''].filter(Boolean)
-    return parts.length ? ` (${parts.join(', ')})` : ''
-}
-
-function formatFields(fields: ApiOperationField[], indent: string): string[] {
-    return fields.flatMap((field) => [
-        `${indent}- ${field.name}${traits(field)}${field.enum ? ` one of ${field.enum.map(String).join(', ')}` : ''}${field.description ? ` — ${field.description}` : ''}`,
-        ...formatFields(field.fields, `${indent}  `),
-    ])
-}
-
-export function formatApiOperationCard(card: ApiOperationCard): string {
-    const lines = [`# ${card.method} ${card.path}`, `${card.service} · ${card.operationId}`, `Scopes: ${card.scopes.join(', ') || 'not stated in the spec'}`]
-    if (card.description) lines.push('', card.description)
-
-    if (card.parameters.length) {
-        lines.push('', 'Parameters:')
-        for (const parameter of card.parameters) {
-            lines.push(`  - ${parameter.name} (${parameter.in}${parameter.required ? ', required' : ''})${parameter.description ? ` — ${parameter.description}` : ''}`)
-        }
-    }
-
-    for (const { contentType, fields } of card.body) lines.push('', `Body (${contentType}):`, ...formatFields(fields, '  '))
-
-    lines.push('', 'Responses:')
-    for (const response of card.responses) {
-        lines.push(`  ${response.status} ${response.description}`)
-        for (const code of response.codes) lines.push(`      ${code}`)
-    }
-
-    if (card.markdownPath) lines.push('', `Full schemas: ${card.markdownPath}`)
-    return lines.join('\n')
-}
-
-export function formatApiOperationLine(entry: ApiOperationEntry): string {
-    return `${entry.service}  ${entry.operationId}  ${entry.method} ${entry.path}  [${entry.scopes.join(', ')}]${entry.summary ? `  — ${short(entry.summary, 120)}` : ''}`
 }

@@ -7,7 +7,7 @@ installed specs or one service. Prints up to 10, the best match first, a line ea
 workdrive  Create_Folder  POST /api/v1/files  [WorkDrive.files.CREATE]  — Create Folder — Creates a new folder in the specified parent folder.
 ```
 
-- **Writes to Zoho:** no. **Writes locally:** the index cache. **Needs login:** no.
+- **Writes to Zoho:** no. **Writes locally:** no. **Needs login:** no.
 
 ## When to use
 
@@ -18,6 +18,5 @@ search; `--json` prints the operations as JSON.
 
 ## Side effects
 
-- The first search of a service builds its index (under a second for all five services); later
-  searches read it until a spec file changes.
-- A service that is not installed stops the search with the command that installs it.
+- Reads only the docs `bun run setup` built; a spec changed after that is seen after the next setup.
+- A service whose docs are missing or outdated stops the search with "run bun run setup".

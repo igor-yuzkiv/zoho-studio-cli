@@ -27,13 +27,14 @@
   - Він зупиняється, коли `~/.local/bin/zoho-studio` — щось інше: посилання на інший клон або файл, — і каже, що там лежить. Покажи це людині; перезапускай з `--force` лише з її згоди.
   - Коли `~/.local/bin` немає в `PATH`, він друкує рядок, який треба додати для оболонки людини. Передай цей рядок; не змінюй її файли оболонки.
 
-### Специфікації API Zoho — для `zoho-studio docs:api`
+### Довідка для агентів — для `zoho-studio docs:api`
 
-- **Потрібні для:** скілів, що шукають операцію API CRM, Desk, WorkDrive, Books чи Inventory у першоджерелі, а не з пам'яті (`zoho-studio docs:api:search` і `docs:api:show`).
-- **Де:** `~/.zoho-studio/references/` — `crm-oas`, `zohodesk-oas`, `zohoworkdrive-oas` (git-клони `github.com/zoho/<name>`), `books-oas`, `inventory-oas` (розпаковані zip-архіви зі сторінок API Zoho).
-- **Перевірка й оновлення:** `cd <clone> && bun run api-specs` — ставить, чого бракує, оновлює, що змінилося, і друкує рядок на сервіс: `installed`, `updated`, `current`, `left-alone` чи `failed`. Потрібні клон zoho-studio (вище), `git` і `unzip`. Кожен запуск завантажує обидва zip-архіви (разом близько 1 МБ), щоб їх порівняти.
-- **`left-alone`:** у папці лежить щось інше — не git-папка чи файли, яких скрипт не розпаковував. Перекажи людині, що каже рядок, і залиш як є.
-- **`failed`:** передай причину; інших сервісів це не зачіпає.
+- **Потрібна для:** скілів, що шукають операцію API CRM, Desk, WorkDrive, Books чи Inventory у першоджерелі, а не з пам'яті (`zoho-studio docs:api:search` і `docs:api:show`).
+- **Де:** `~/.zoho-studio/references/` — специфікації (`crm-oas`, `zohodesk-oas`, `zohoworkdrive-oas` — git-клони `github.com/zoho/<name>`; `books-oas`, `inventory-oas` — розпаковані zip-архіви) і збудована з них довідка в `.docs/api/`.
+- **Перевірка:** `zoho-studio docs:api:search folder --service workdrive` друкує операції. «Agent docs … are not built» — довідки немає або вона застаріла.
+- **Встановлення чи оновлення:** той самий `bun run setup`, що й для CLI (вище), наприкінці ставить і оновлює її, друкуючи рядок на сервіс. Потрібні `git`, `unzip` і мережа; `--skip-docs` пропускає довідку.
+- **`spec left-alone`:** у папці цієї специфікації лежить щось інше — не git-папка чи файли, яких setup не розпаковував. Перекажи людині, що каже рядок, і залиш як є.
+- **Сервіс не вдався:** передай причину; CLI все одно встановлено, а наступний setup спробує знову.
 - **Немає `unzip`:** без нього Books та Inventory падають. У macOS він є; у Linux його ставить системний менеджер пакетів (`sudo apt install unzip` у Debian і Ubuntu) — спершу покажи людині команду.
 
 ### context7 — MCP-сервер документації (необов'язковий)

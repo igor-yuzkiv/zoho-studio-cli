@@ -85,6 +85,6 @@ bun run dev -- init my-project
 
 ### Специфікації API Zoho
 
-- [Специфікації API](api-docs/specs.md) — встановлення специфікацій через `bun run api-specs`, встановлювані сервіси і сервіси без специфікації
-- [`zoho-studio docs:api:search`](api-docs/search.md) — пошук операцій API Zoho у встановлених OpenAPI-специфікаціях командою `zoho-studio docs:api:search`
-- [`zoho-studio docs:api:show`](api-docs/show.md) — одна операція з її scopes, тілом, відповідями й кодами помилок командою `zoho-studio docs:api:show`
+- [Специфікації API](docs/api-docs.md) — як `bun run setup` ставить специфікації й будує довідку, встановлювані сервіси і сервіси без специфікації
+- [`zoho-studio docs:api:search`](docs/api-search.md) — пошук операцій API Zoho у встановлених OpenAPI-специфікаціях командою `zoho-studio docs:api:search`
+- [`zoho-studio docs:api:show`](docs/api-show.md) — одна операція з її scopes, тілом, відповідями й кодами помилок командою `zoho-studio docs:api:show`

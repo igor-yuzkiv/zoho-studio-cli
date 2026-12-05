@@ -4,7 +4,7 @@ Prints one operation: method and path, service, scopes, parameters, the request 
 deep (required fields, allowed values), and each answer with the error codes the spec lists for it.
 For the CRM it adds the path to Zoho's own markdown of the operation, with the full schemas.
 
-- **Writes to Zoho:** no. **Writes locally:** the index cache. **Needs login:** no.
+- **Writes to Zoho:** no. **Writes locally:** no. **Needs login:** no.
 
 ## When to use
 

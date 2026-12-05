@@ -2,8 +2,9 @@ import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { apiSpecArchiveHashFileName, resolveApiSpecsPath } from './api-specs.config'
-import type { ApiSpecInstallResult, ApiSpecService } from './api-specs.types'
+import { resolveDocsPath } from '../../docs.config'
+import { apiSpecArchiveHashFileName } from '../api-docs.config'
+import type { ApiDocsService, ApiSpecInstallResult } from '../api-docs.types'
 
 function run(command: string[], cwd?: string): { ok: boolean; output: string } {
     const result = Bun.spawnSync(command, { cwd, stdout: 'pipe', stderr: 'pipe' })
@@ -14,7 +15,7 @@ async function isEmptyDir(path: string): Promise<boolean> {
     return (await readdir(path)).length === 0
 }
 
-async function installGitSpec(service: ApiSpecService, url: string, targetPath: string): Promise<ApiSpecInstallResult> {
+async function installGitSpec(service: ApiDocsService, url: string, targetPath: string): Promise<ApiSpecInstallResult> {
     if (!existsSync(targetPath) || (await isEmptyDir(targetPath))) {
         const clone = run(['git', 'clone', '--quiet', '--depth', '1', url, targetPath])
         return clone.ok ? { service: service.name, status: 'installed' } : { service: service.name, status: 'failed', detail: clone.output }
@@ -35,7 +36,7 @@ async function installGitSpec(service: ApiSpecService, url: string, targetPath: 
     return { service: service.name, status: before === after ? 'current' : 'updated' }
 }
 
-async function installZipSpec(service: ApiSpecService, url: string, targetPath: string): Promise<ApiSpecInstallResult> {
+async function installZipSpec(service: ApiDocsService, url: string, targetPath: string): Promise<ApiSpecInstallResult> {
     const hashPath = join(targetPath, apiSpecArchiveHashFileName)
     const exists = existsSync(targetPath) && !(await isEmptyDir(targetPath))
 
@@ -77,9 +78,9 @@ async function installZipSpec(service: ApiSpecService, url: string, targetPath: 
 }
 
 /** Installs a spec, or brings it up to date; a folder in an unexpected state is left as it is. */
-export async function installApiSpec(service: ApiSpecService, specsPath = resolveApiSpecsPath()): Promise<ApiSpecInstallResult> {
-    const targetPath = join(specsPath, service.dirName)
-    await mkdir(specsPath, { recursive: true })
+export async function installApiSpec(service: ApiDocsService, docsPath = resolveDocsPath()): Promise<ApiSpecInstallResult> {
+    const targetPath = join(docsPath, service.dirName)
+    await mkdir(docsPath, { recursive: true })
 
     try {
         return service.source.kind === 'git'

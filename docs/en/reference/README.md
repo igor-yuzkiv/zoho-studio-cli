@@ -85,6 +85,6 @@ web page of `zoho-studio browser` built in, `dist/zoho-studio`. `bun run setup` 
 
 ### Zoho API specs
 
-- [API specs](api-docs/specs.md) — installing the specs with `bun run api-specs`, the installed services, and the services without a spec
-- [`zoho-studio docs:api:search`](api-docs/search.md) — finding operations of Zoho APIs in the installed OpenAPI specs with `zoho-studio docs:api:search`
-- [`zoho-studio docs:api:show`](api-docs/show.md) — one operation with its scopes, body, answers and error codes with `zoho-studio docs:api:show`
+- [API specs](docs/api-docs.md) — how `bun run setup` installs the specs and builds the docs, the installed services, and the services without a spec
+- [`zoho-studio docs:api:search`](docs/api-search.md) — finding operations of Zoho APIs in the installed OpenAPI specs with `zoho-studio docs:api:search`
+- [`zoho-studio docs:api:show`](docs/api-show.md) — one operation with its scopes, body, answers and error codes with `zoho-studio docs:api:show`

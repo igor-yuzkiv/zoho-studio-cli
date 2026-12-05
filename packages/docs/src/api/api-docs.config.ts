@@ -1,15 +1,15 @@
 import { join } from 'node:path'
 
-import { resolveCredentialsHome } from '@zoho-studio/core'
+import { docsDataDirName, resolveDocsPath } from '../docs.config'
+import type { ApiDocsService } from './api-docs.types'
 
-import type { ApiSpecService } from './api-specs.types'
-
-export const apiSpecsDirName = 'references'
+/** Raised whenever the shape of the built data changes, so data built by an older setup is built again. */
+export const apiDocsFormatVersion = 1
 
 /** Written next to an unpacked zip spec: the sha256 of the archive it came from. */
 export const apiSpecArchiveHashFileName = '.zoho-studio-archive.sha256'
 
-export const apiSpecServices: ApiSpecService[] = [
+export const apiDocsServices: ApiDocsService[] = [
     { name: 'crm', title: 'Zoho CRM', source: { kind: 'git', url: 'https://github.com/zoho/crm-oas' }, dirName: 'crm-oas', specPath: 'v8.0' },
     { name: 'desk', title: 'Zoho Desk', source: { kind: 'git', url: 'https://github.com/zoho/zohodesk-oas' }, dirName: 'zohodesk-oas', specPath: 'v1.0' },
     {
@@ -35,15 +35,14 @@ export const apiSpecServices: ApiSpecService[] = [
     },
 ]
 
-/** `~/.zoho-studio/references`, or under `ZOHO_STUDIO_HOME` when it is set. */
-export function resolveApiSpecsPath(): string {
-    return join(resolveCredentialsHome(), apiSpecsDirName)
+export function resolveApiSpecPath(service: ApiDocsService, docsPath = resolveDocsPath()): string {
+    return join(docsPath, service.dirName, service.specPath)
 }
 
-export function resolveApiSpecPath(service: ApiSpecService, specsPath = resolveApiSpecsPath()): string {
-    return join(specsPath, service.dirName, service.specPath)
+export function resolveApiDocsDataPath(service: ApiDocsService, docsPath = resolveDocsPath()): string {
+    return join(docsPath, docsDataDirName, 'api', `${service.name}.json`)
 }
 
-export function findApiSpecService(name: string): ApiSpecService | undefined {
-    return apiSpecServices.find((service) => service.name === name)
+export function findApiDocsService(name: string): ApiDocsService | undefined {
+    return apiDocsServices.find((service) => service.name === name)
 }

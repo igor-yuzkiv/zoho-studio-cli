@@ -65,9 +65,9 @@ CLI збирається з цього репозиторію; готових б
 
 **Специфікації API Zoho**
 
-- [Специфікації API](docs/ua/reference/api-docs/specs.md) — встановлення через `bun run api-specs`; які сервіси охоплено
-- [docs:api:search](docs/ua/reference/api-docs/search.md) — пошук операцій API Zoho у встановлених OpenAPI-специфікаціях
-- [docs:api:show](docs/ua/reference/api-docs/show.md) — одна операція: scopes, тіло, відповіді й коди помилок
+- [Специфікації API](docs/ua/reference/docs/api-docs.md) — ставить `bun run setup`; які сервіси охоплено
+- [docs:api:search](docs/ua/reference/docs/api-search.md) — пошук операцій API Zoho у встановлених OpenAPI-специфікаціях
+- [docs:api:show](docs/ua/reference/docs/api-show.md) — одна операція: scopes, тіло, відповіді й коди помилок
 
 ## Скрипти в проєкті
 

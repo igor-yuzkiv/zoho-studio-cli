@@ -2,6 +2,8 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
+import { apiDocsServices, buildApiDocs } from '@zoho-studio/docs'
+
 /**
  * A references folder with the three shapes Zoho writes specs in: the CRM's YAML with error codes in
  * example values, WorkDrive's JSON with codes as example names, and Desk's JSON whose errors live in
@@ -121,16 +123,24 @@ paths:
     }),
 }
 
-export async function createApiSpecsHome(): Promise<{ home: string; specsPath: string }> {
-    const home = await mkdtemp(join(tmpdir(), 'api-specs-home-'))
-    const specsPath = join(home, 'references')
+/** A home folder whose references hold the fixture specs; the agent docs are not built yet. */
+export async function createApiSpecsHome(): Promise<{ home: string; docsPath: string }> {
+    const home = await mkdtemp(join(tmpdir(), 'api-docs-home-'))
+    const docsPath = join(home, 'references')
 
     for (const [file, content] of Object.entries(apiSpecFixtureFiles)) {
-        await mkdir(dirname(join(specsPath, file)), { recursive: true })
-        await writeFile(join(specsPath, file), content)
+        await mkdir(dirname(join(docsPath, file)), { recursive: true })
+        await writeFile(join(docsPath, file), content)
     }
 
-    return { home, specsPath }
+    return { home, docsPath }
+}
+
+/** The same home with the agent docs of every fixture service built, as setup leaves it. */
+export async function createBuiltApiDocsHome(): Promise<{ home: string; docsPath: string }> {
+    const created = await createApiSpecsHome()
+    for (const service of apiDocsServices) await buildApiDocs(service, created.docsPath)
+    return created
 }
 
 export async function removeApiSpecsHome(home: string): Promise<void> {

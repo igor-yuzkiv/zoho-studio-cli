@@ -39,4 +39,4 @@ Responses:
 - **`--service <name>`** (`-s`) is needed when several services have an operation with the id: Books and Inventory share many, such as `create_invoice`. Without it the command stops and names the services.
 - **`--json`** prints the operation as JSON.
 
-An id that is not found stops the command and points to [`docs:api:search`](search.md). The command needs no project and no login.
+An id that is not found stops the command and points to [`docs:api:search`](api-search.md). The command needs no project and no login.

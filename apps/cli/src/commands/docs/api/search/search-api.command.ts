@@ -1,6 +1,6 @@
 import { Command } from 'commander'
 
-import { formatApiOperationLine, searchApiOperations } from '@zoho-studio/zoho-api'
+import { formatApiOperationLine, searchApiOperations } from '@zoho-studio/docs'
 
 export const searchApiCommand = new Command('docs:api:search')
     .description('Find operations of Zoho APIs in the installed OpenAPI specs')

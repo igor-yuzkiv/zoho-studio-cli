@@ -1,7 +1,7 @@
 /** Where Zoho publishes a spec: a git repository, or a zip archive on a documentation page. */
 export type ApiSpecSource = { kind: 'git'; url: string } | { kind: 'zip'; url: string }
 
-export interface ApiSpecService {
+export interface ApiDocsService {
     /** What the person and the commands call it: `crm`, `desk`, `books`. */
     name: string
     title: string
@@ -62,4 +62,22 @@ export interface ApiOperationCard extends ApiOperationEntry {
     responses: ApiOperationResponse[]
     /** Zoho's own markdown of the operation, when the spec ships one (CRM). */
     markdownPath?: string
+}
+
+/** What setup writes for one service and the commands read: every operation, ready to print. */
+export interface ApiDocsData {
+    formatVersion: number
+    /** Of the spec files the data was built from. */
+    fingerprint: string
+    service: string
+    operations: ApiOperationCard[]
+}
+
+export type ApiDocsBuildStatus = 'built' | 'current'
+
+export interface ApiDocsUpdateResult {
+    service: string
+    install: ApiSpecInstallResult
+    build?: ApiDocsBuildStatus | 'failed'
+    detail?: string
 }

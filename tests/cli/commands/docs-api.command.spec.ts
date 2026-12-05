@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 
 import { credentialsHomeEnvName } from '@zoho-studio/core'
 
-import { createApiSpecsHome, removeApiSpecsHome } from '../../support/api-specs'
+import { createBuiltApiDocsHome, removeApiSpecsHome } from '../../support/api-docs'
 
 const { searchApiCommand, showApiCommand } = await import('@/commands/docs/api')
 
@@ -11,7 +11,7 @@ let printed: string[]
 const previousHome = process.env[credentialsHomeEnvName]
 
 beforeEach(async () => {
-    ;({ home } = await createApiSpecsHome())
+    ;({ home } = await createBuiltApiDocsHome())
     process.env[credentialsHomeEnvName] = home
     printed = []
     spyOn(console, 'log').mockImplementation((line: unknown) => printed.push(String(line)))

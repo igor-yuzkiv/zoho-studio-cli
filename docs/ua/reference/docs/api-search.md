@@ -14,16 +14,16 @@ workdrive  Create_Zip_File  POST /api/v1/createzip  [WorkDrive.files.READ]  — 
 workdrive  Create_Team_Folder  POST /api/v1/teamfolders  [WorkDrive.teamfolders.CREATE]  — Create Team Folder — Creates a new team folder in the specified parent location.
 ```
 
-Кожен рядок — сервіс, id операції, метод і шлях, scopes у дужках і короткий опис. Id передають у [`docs:api:show`](show.md).
+Кожен рядок — сервіс, id операції, метод і шлях, scopes у дужках і короткий опис. Id передають у [`docs:api:show`](api-show.md).
 
 - **Збіг.** Операцію знайдено, коли її id, метод, шлях, scopes і опис разом містять кожне слово — як частину слова, без огляду на регістр. Вище стоять збіги в id, за ними — збіги в описі. Команда друкує щонайбільше 10 операцій; це число фіксоване.
-- **Сервіси.** Команда шукає у встановлених специфікаціях `crm`, `desk`, `workdrive`, `books` і `inventory`; `--service <name>` (`-s`) звужує пошук до одного. Специфікації ставить `bun run api-specs` — див. [Специфікації API](specs.md).
+- **Сервіси.** Команда шукає в довідці `crm`, `desk`, `workdrive`, `books` і `inventory`, яку збудував `bun run setup`; `--service <name>` (`-s`) звужує пошук до одного — див. [Специфікації API](api-docs.md).
 - **`--json`** друкує операції масивом JSON з тими самими полями та файлом специфікації, з якого кожна взята.
 
-Перший пошук у сервісі будує його індекс у `~/.zoho-studio/references/.index/`: менше секунди на всі п'ять сервісів. Далі пошук читає індекс, доки не зміниться файл специфікації. Якщо сервіс не встановлено, команда зупиняється і називає рядок, що його встановлює:
+Команда лише читає дані, які `bun run setup` збудував у `~/.zoho-studio/references/.docs/api/`; сама вона специфікацій не розбирає, тож пошук займає частку секунди. Якщо даних сервісу немає або їх збудувала інша версія zoho-studio, команда зупиняється і називає setup:
 
 ```text
-The Zoho Books spec is not installed: run "bun run api-specs --service books" in the zoho-studio clone.
+Agent docs for Zoho Books are not built: run "bun run setup" in the zoho-studio clone.
 ```
 
 Команді не потрібні ні проєкт, ні вхід.

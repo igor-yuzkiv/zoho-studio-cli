@@ -65,9 +65,9 @@ The [documentation map](docs/en/README.md) shows where everything is. New to the
 
 **Zoho API specs**
 
-- [API specs](docs/en/reference/api-docs/specs.md) — installing them with `bun run api-specs`; which services are covered
-- [docs:api:search](docs/en/reference/api-docs/search.md) — finding operations of Zoho APIs in the installed OpenAPI specs
-- [docs:api:show](docs/en/reference/api-docs/show.md) — one operation: scopes, body, answers and error codes
+- [API specs](docs/en/reference/docs/api-docs.md) — installed by `bun run setup`; which services are covered
+- [docs:api:search](docs/en/reference/docs/api-search.md) — finding operations of Zoho APIs in the installed OpenAPI specs
+- [docs:api:show](docs/en/reference/docs/api-show.md) — one operation: scopes, body, answers and error codes
 
 ## Scripts in a project
 

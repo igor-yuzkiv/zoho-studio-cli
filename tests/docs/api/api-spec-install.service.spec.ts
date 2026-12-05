@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { apiSpecArchiveHashFileName, installApiSpec, type ApiSpecService } from '@zoho-studio/zoho-api'
+import { apiSpecArchiveHashFileName, installApiSpec, updateApiDocs, type ApiDocsService } from '@zoho-studio/docs'
 
 let root: string
 let specsPath: string
@@ -32,7 +32,7 @@ async function zipOf(files: Record<string, string>, dir: string): Promise<Uint8A
 }
 
 beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'api-specs-'))
+    root = await mkdtemp(join(tmpdir(), 'api-docs-install-'))
     specsPath = join(root, 'references')
 })
 
@@ -43,7 +43,7 @@ afterEach(async () => {
 describe('installApiSpec from git', () => {
     test('clones, then reports current, then updated after a new commit', async () => {
         const origin = await makeOrigin()
-        const service: ApiSpecService = { name: 'demo', title: 'Demo', source: { kind: 'git', url: origin }, dirName: 'demo-oas', specPath: '.' }
+        const service: ApiDocsService = { name: 'demo', title: 'Demo', source: { kind: 'git', url: origin }, dirName: 'demo-oas', specPath: '.' }
 
         expect(await installApiSpec(service, specsPath)).toEqual({ service: 'demo', status: 'installed' })
         expect(existsSync(join(specsPath, 'demo-oas', 'a.json'))).toBe(true)
@@ -60,7 +60,7 @@ describe('installApiSpec from git', () => {
     test('leaves a folder that is not a git clone alone', async () => {
         await mkdir(join(specsPath, 'demo-oas'), { recursive: true })
         await writeFile(join(specsPath, 'demo-oas', 'mine.txt'), 'x')
-        const service: ApiSpecService = { name: 'demo', title: 'Demo', source: { kind: 'git', url: join(root, 'nope') }, dirName: 'demo-oas', specPath: '.' }
+        const service: ApiDocsService = { name: 'demo', title: 'Demo', source: { kind: 'git', url: join(root, 'nope') }, dirName: 'demo-oas', specPath: '.' }
 
         expect(await installApiSpec(service, specsPath)).toMatchObject({ status: 'left-alone' })
         expect(await readFile(join(specsPath, 'demo-oas', 'mine.txt'), 'utf8')).toBe('x')
@@ -70,7 +70,7 @@ describe('installApiSpec from git', () => {
 describe('installApiSpec from a zip archive', () => {
     let archive: Uint8Array
     let server: ReturnType<typeof Bun.serve>
-    let service: ApiSpecService
+    let service: ApiDocsService
 
     beforeEach(async () => {
         archive = await zipOf({ 'contacts.yml': 'openapi: 3.0.0' }, join(root, 'zip1'))
@@ -109,5 +109,22 @@ describe('installApiSpec from a zip archive', () => {
 
         expect(await installApiSpec(service, specsPath)).toMatchObject({ status: 'failed', detail: expect.stringContaining('503') })
         expect(existsSync(join(specsPath, 'books-oas', 'contacts.yml'))).toBe(true)
+    })
+})
+
+describe('updateApiDocs', () => {
+    test('installs each spec and builds its docs, then reports both current; a failed spec gets no docs', async () => {
+        const origin = await makeOrigin()
+        await writeFile(join(origin, 'a.json'), JSON.stringify({ paths: { '/files': { post: { operationId: 'Create_File', summary: 'Create File' } } } }))
+        git(origin, 'commit', '-q', '-am', 'spec')
+        const demo: ApiDocsService = { name: 'demo', title: 'Demo', source: { kind: 'git', url: origin }, dirName: 'demo-oas', specPath: '.' }
+        const broken: ApiDocsService = { name: 'broken', title: 'Broken', source: { kind: 'git', url: join(root, 'nope') }, dirName: 'broken-oas', specPath: '.' }
+
+        const first = await updateApiDocs([demo, broken], specsPath)
+        expect(first[0]).toEqual({ service: 'demo', install: { service: 'demo', status: 'installed' }, build: 'built' })
+        expect(first[1]).toMatchObject({ service: 'broken', install: { status: 'failed' } })
+        expect(first[1]!.build).toBeUndefined()
+
+        expect((await updateApiDocs([demo], specsPath))[0]).toMatchObject({ install: { status: 'current' }, build: 'current' })
     })
 })
