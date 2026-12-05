@@ -20,6 +20,8 @@ shows the downloaded files and runs downloads from the browser.
   is sent. → [Migrations](migrations.md)
 - **Run and test widgets** without Zoho: Zoho Studio plays the CRM around them, answers their SDK
   calls, and runs automated tests with screenshots. → [Widgets](widgets.md)
+- **Look up Zoho APIs** — operations, scopes and error codes of CRM, Desk, WorkDrive, Books and
+  Inventory — on your computer, for you and an AI agent. → [Agent docs](agent-docs.md)
 
 Zoho Studio never changes anything in your CRM except through a migration you run and confirm.
 
@@ -41,6 +43,7 @@ In reading order:
 - [Browser](browser.md) — the local web app
 - [Migrations](migrations.md) — creating modules and fields
 - [Widgets](widgets.md) — running and testing widgets without Zoho
+- [Agent docs](agent-docs.md) — looking up operations of Zoho APIs with `docs:api:search` and `docs:api:show`
 - [Scripts and packages](scripts-and-packages.md) — your own scripts with the shipped packages
 - [Troubleshooting](troubleshooting.md) — common errors and what to do
 

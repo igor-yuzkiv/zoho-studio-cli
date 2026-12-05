@@ -12,3 +12,4 @@ How Zoho actually behaves where its docs and spec are silent or wrong. See
 - [variables.md](variables.md) — organization variables and their groups
 - [workdrive.md](workdrive.md) — WorkDrive API answers that differ from its spec
 - [organization.md](organization.md) — the organization record: type, domain, no data center
+- [api-specs.md](api-specs.md) — how the official OpenAPI specs of the services are laid out

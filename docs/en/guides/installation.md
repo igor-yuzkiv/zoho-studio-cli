@@ -24,6 +24,7 @@ When `~/.local/bin` is not on your `PATH`, setup says so and prints the line to 
 |---|---|
 | `--bin-dir <path>` | Put the link in another folder instead of `~/.local/bin`. |
 | `--force` | Replace whatever is already at `<bin-dir>/zoho-studio` — a link to another clone, or a file. |
+| `--skip-docs` | Do not install or update the agent docs (see below). |
 
 Without `--force`, setup stops when `<bin-dir>/zoho-studio` is anything but a link to this clone and says what is there.
 
@@ -44,6 +45,10 @@ bun run setup
 ```
 
 Setup never pulls on its own: it builds whatever the clone holds. Running it again is safe — a link that already points at this clone is left as it is.
+
+## Agent docs
+
+At its end, setup installs the agent docs: the OpenAPI specs of Zoho CRM, Desk, WorkDrive, Books and Inventory, and the data [`zoho-studio docs:api:search`](../reference/docs/api-search.md) looks up operations in. It needs the network, `git` and `unzip`, and takes about 5 seconds the first time. A failure there does not undo the CLI: setup names the services and exits with code `1`, and the next run tries again. `bun run setup --skip-docs` leaves the docs out. What the agent docs are for is in [Agent docs](agent-docs.md); what is installed and which services are not covered, in [API specs](../reference/docs/api-docs.md).
 
 ## Next
 

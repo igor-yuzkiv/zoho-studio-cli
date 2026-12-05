@@ -33,7 +33,7 @@ API живуть на `www.zohoapis.<той самий суфікс>` — док
 ## Скоупи OAuth
 
 - Скоуп має вигляд `<Service>.<resource>.<operation>`: `ZohoCRM.modules.READ`, `ZohoCRM.settings.variables.CREATE`, `WorkDrive.files.ALL`. Кожен сервіс має свої; скоуп CRM нічого не дає у WorkDrive.
-- Які скоупи потрібні операції — у її документації; для CRM — у `security` операції в OpenAPI-специфікації (див. скіл) і на https://www.zoho.com/crm/developer/docs/api/v8/scopes.html.
+- Які скоупи потрібні операції — у її документації. Для сервісів зі стовпця `docs:api` нижче їх друкує `zoho-studio docs:api:show <operationId>`; для CRM — ще й https://www.zoho.com/crm/developer/docs/api/v8/scopes.html.
 - Без потрібного скоупа відповідь — `OAUTH_SCOPE_MISMATCH` або `invalid oauth scope`.
 
 ## Конекшени
@@ -62,17 +62,20 @@ API живуть на `www.zohoapis.<той самий суфікс>` — док
 
 ## Сервіси
 
-Порожня клітинка context7 означає, що бібліотеку там ще не знайдено; пошукай ще раз за назвою сервісу.
+Порожня клітинка context7 означає, що бібліотеку там ще не знайдено; пошукай ще раз за назвою сервісу. Стовпець `docs:api` називає сервіс для `zoho-studio docs:api` — його специфікацію ставить `/zoho-studio:setup`, — або що відомо про його специфікацію інакше.
 
-| Сервіс | Документація API | context7 |
-|---|---|---|
-| CRM | https://www.zoho.com/crm/developer/docs/ | `/websites/zoho_crm_developer_api_v8`, див. скіл |
-| WorkDrive | https://workdrive.zoho.com/apidocs/v1/overview | — |
-| Books | https://www.zoho.com/books/api/v3/introduction/ | `/websites/zoho_books_api_v3` |
-| Desk | https://desk.zoho.com/DeskAPIDocument | `/websites/desk_zoho_deskapidocument` |
-| Projects | https://projects.zoho.com/api-docs | `/websites/projects_zoho_api-docs` |
-| Creator | https://www.zoho.com/creator/help/api/v2.1/ | — |
-| Analytics | https://www.zoho.com/analytics/api/v2/ | — |
-| People | https://www.zoho.com/people/api/overview.html | — |
+| Сервіс | Документація API | context7 | `docs:api` |
+|---|---|---|---|
+| CRM | https://www.zoho.com/crm/developer/docs/ | `/websites/zoho_crm_developer_api_v8`, див. скіл | `crm` |
+| WorkDrive | https://workdrive.zoho.com/apidocs/v1/overview | — | `workdrive` |
+| Books | https://www.zoho.com/books/api/v3/introduction/ | `/websites/zoho_books_api_v3` | `books` |
+| Inventory | https://www.zoho.com/inventory/api/v1/introduction/ | — | `inventory` |
+| Desk | https://desk.zoho.com/DeskAPIDocument | `/websites/desk_zoho_deskapidocument` | `desk` |
+| Projects | https://projects.zoho.com/api-docs | `/websites/projects_zoho_api-docs` | офіційної специфікації не знайдено |
+| Creator | https://www.zoho.com/creator/help/api/v2.1/ | — | офіційної специфікації не знайдено |
+| Analytics | https://www.zoho.com/analytics/api/v2/ | — | специфікація є (github.com/zoho/analytics-oas), не встановлюється |
+| People | https://www.zoho.com/people/api/overview.html | — | офіційної специфікації не знайдено |
+
+Інші сервіси з офіційною специфікацією, яких zoho-studio не ставить: Mail, Vani, Show, Lens, Assist (`github.com/zoho/<name>-oas`), Invoice, Billing, Expense, Cliq (`openapi-all.zip` на сторінках API). У Bigin і Recruit репозиторії специфікацій порожні.
 
 Сервісу тут немає — шукай у context7 за його назвою, потім на сторінках для розробників чи API на його сайті. Його скоупи, домен на `zohoapis` і формат помилок — те, що треба знайти першим.

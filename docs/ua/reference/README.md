@@ -82,3 +82,9 @@ bun run dev -- init my-project
 
 - [`zoho-studio z-crm:widgets:make`](crm-widgets/make.md) — створення папки віджета, яка одразу працює, командою `zoho-studio z-crm:widgets:make`
 - [`zoho-studio z-crm:widgets:serve`](crm-widgets/serve.md) — запуск віджетів в емульованій Zoho CRM, сценарії й e2e-тести командою `zoho-studio z-crm:widgets:serve`
+
+### Специфікації API Zoho
+
+- [Специфікації API](docs/api-docs.md) — як `bun run setup` ставить специфікації й будує довідку, встановлювані сервіси і сервіси без специфікації
+- [`zoho-studio docs:api:search`](docs/api-search.md) — пошук операцій API Zoho у встановлених OpenAPI-специфікаціях командою `zoho-studio docs:api:search`
+- [`zoho-studio docs:api:show`](docs/api-show.md) — одна операція з її scopes, тілом, відповідями й кодами помилок командою `zoho-studio docs:api:show`

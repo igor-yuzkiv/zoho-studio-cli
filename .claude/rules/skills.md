@@ -70,7 +70,7 @@ A skill with several modes (by argument) splits `Workflow` into `### <mode>` sub
 
 What the CLI does, how to write the files it reads, how to read what it writes, and how Zoho behaves where our code depends on it — all of that is in `zoho-studio instructions` (`.claude/rules/instructions.md`), built into the CLI and always matching its version. A skill does not repeat it: it tells the agent to run `zoho-studio instructions <name>` at the step that needs it.
 
-A skill carries what the CLI's code does not: the process of working with the person (when to ask, what to show, what needs approval), knowledge about Zoho the code does not touch (the Deluge language, the REST API, COQL), and maps of first-hand sources (Zoho's documentation, the `crm-oas` OpenAPI spec). When a skill needs a fact about the CLI that `instructions` lacks, add it to `instructions` rather than to the skill.
+A skill carries what the CLI's code does not: the process of working with the person (when to ask, what to show, what needs approval), knowledge about Zoho the code does not touch (the Deluge language, the REST API, COQL), and maps of first-hand sources (Zoho's documentation, the Zoho API specs behind `zoho-studio docs:api`). When a skill needs a fact about the CLI that `instructions` lacks, add it to `instructions` rather than to the skill.
 
 ## The plugin's boundaries
 
