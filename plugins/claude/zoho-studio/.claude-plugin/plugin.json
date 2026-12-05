@@ -1,6 +1,6 @@
 {
   "name": "zoho-studio",
-  "version": "3.2.0",
+  "version": "4.0.0",
   "description": "Skills for AI agents in zoho-studio projects: installing the CLI, working in a project, and the parts of Zoho CRM.",
   "author": { "name": "Igor Yuzkiv" }
 }
