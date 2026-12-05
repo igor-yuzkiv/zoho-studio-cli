@@ -1,3 +1,6 @@
+import { widgetsDirName } from '@zoho-studio/core'
+
+import { zohoCrmDirName } from '../../zoho-crm.config'
 import type {
     WidgetDescription,
     WidgetLocation,
@@ -7,6 +10,11 @@ import type {
     WidgetSdkCall,
     WidgetSdkPayload,
 } from './widget.types'
+
+/** A widget's folder relative to the project, as messages and lists of created files name it. */
+export function widgetRelativeDirPath(widgetName: string): string {
+    return `${widgetsDirName}/${zohoCrmDirName}/${widgetName}`
+}
 
 export const widgetDescriptionFileName = 'widget.json'
 export const widgetSourceDirName = 'src'
@@ -52,7 +60,7 @@ export function defineWidgetMocks(mocks: WidgetMocks): WidgetMocks {
 
 export function parseWidgetDescription(name: string, raw: unknown): WidgetDescription {
     const source = (raw ?? {}) as Record<string, unknown>
-    const where = `widgets/${name}/${widgetDescriptionFileName}`
+    const where = `${widgetRelativeDirPath(name)}/${widgetDescriptionFileName}`
 
     if (typeof source.url !== 'string' || !/^https?:\/\//.test(source.url)) {
         throw new Error(`${where}: "url" must be the http(s) address the widget runs at.`)

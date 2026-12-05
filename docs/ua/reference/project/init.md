@@ -25,7 +25,7 @@ Initialized Zoho Studio project in my-project
   scripts/migrate.ts — created
   scripts/example-migration.ts.txt — created
   migrations/zoho-crm/.gitkeep — created
-  widgets/.gitkeep — created
+  widgets/zoho-crm/.gitkeep — created
   .claude/settings.json — created
   CLAUDE.md — created
   findings/README.md — created

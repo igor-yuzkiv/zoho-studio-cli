@@ -17,11 +17,11 @@ async function write(relativePath: string, content: unknown) {
 
 beforeEach(async () => {
     projectPath = await createTempProject()
-    await write('widgets/card/widget.json', { url: 'http://127.0.0.1:5050/app.html', defaultScenario: 'default' })
+    await write('widgets/zoho-crm/card/widget.json', { url: 'http://127.0.0.1:5050/app.html', defaultScenario: 'default' })
     // A scenario outside a linked project cannot import the package; a plain object is what it exports anyway.
-    await write('widgets/card/testing/scenarios/default.ts', `export default { pageLoad: { Entity: 'Leads', EntityId: '1' } }`)
+    await write('widgets/zoho-crm/card/testing/scenarios/default.ts', `export default { pageLoad: { Entity: 'Leads', EntityId: '1' } }`)
     await write(
-        'widgets/card/testing/scenarios/saves.ts',
+        'widgets/zoho-crm/card/testing/scenarios/saves.ts',
         `export default {
             mocks: {
                 'API.updateRecord': ({ APIData }) => ({ data: [{ code: 'SUCCESS', details: { id: APIData.id } }] }),
@@ -30,7 +30,7 @@ beforeEach(async () => {
         }`
     )
     await write('data/zoho-crm/modules/Leads/fields/Last_Name.json', { api_name: 'Last_Name' })
-    await write('widgets/card/fixtures/Leads.json', [{ id: '1', Last_Name: 'Doe' }])
+    await write('widgets/zoho-crm/card/fixtures/Leads.json', [{ id: '1', Last_Name: 'Doe' }])
     emulator = startWidgetEmulator({ projectPath })
 })
 
@@ -118,7 +118,7 @@ describe('widget emulator', () => {
     })
 
     test('answers the CRM page address zrc asks for, from the scenario or crm.zoho.com', async () => {
-        await write('widgets/card/testing/scenarios/eu.ts', `export default { crmUrl: 'https://crm.zoho.eu/crm/org1/' }`)
+        await write('widgets/zoho-crm/card/testing/scenarios/eu.ts', `export default { crmUrl: 'https://crm.zoho.eu/crm/org1/' }`)
         const usual = await emulator.createSession('card')
         const eu = await emulator.createSession('card', 'eu')
 
@@ -189,10 +189,10 @@ describe('widget emulator', () => {
     })
 
     test('applies mocks in order: scenario use, scenario mocks, test use, test mocks', async () => {
-        await write('widgets/card/testing/mocks/base.ts', `export default { 'API.searchRecord': { from: 'base' }, 'API.getRecord': { from: 'base' }, 'API.coql': { from: 'base' } }`)
-        await write('widgets/card/testing/mocks/empty.ts', `export default { 'API.searchRecord': ({ Entity }) => ({ from: 'empty', Entity }) }`)
+        await write('widgets/zoho-crm/card/testing/mocks/base.ts', `export default { 'API.searchRecord': { from: 'base' }, 'API.getRecord': { from: 'base' }, 'API.coql': { from: 'base' } }`)
+        await write('widgets/zoho-crm/card/testing/mocks/empty.ts', `export default { 'API.searchRecord': ({ Entity }) => ({ from: 'empty', Entity }) }`)
         await write(
-            'widgets/card/testing/scenarios/layered.ts',
+            'widgets/zoho-crm/card/testing/scenarios/layered.ts',
             `export default { use: ['base'], mocks: { 'API.getRecord': { from: 'scenario' }, 'API.coql': { from: 'scenario' } } }`
         )
 
@@ -205,12 +205,12 @@ describe('widget emulator', () => {
 
     test('names the missing file when a scenario or a test uses mocks that do not exist', async () => {
         await expect(emulator.createSession('card', 'default', { use: ['nope'] })).rejects.toThrow(
-            /Mocks "nope" of widget "card" are not in .*widgets\/card\/testing\/mocks\/nope\.ts/
+            /Mocks "nope" of widget "card" are not in .*widgets\/zoho-crm\/card\/testing\/mocks\/nope\.ts/
         )
     })
 
     test('rejects use that is not a list of names', async () => {
-        await write('widgets/card/testing/scenarios/wrong.ts', `export default { use: 'record' }`)
+        await write('widgets/zoho-crm/card/testing/scenarios/wrong.ts', `export default { use: 'record' }`)
 
         await expect(emulator.createSession('card', 'wrong')).rejects.toThrow(
             'Scenario "wrong" of widget "card": "use" must be a list of names'

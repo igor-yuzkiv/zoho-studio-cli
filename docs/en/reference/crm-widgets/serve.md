@@ -23,7 +23,7 @@ fixture (see [e2e tests](#e2e-tests)) and the **Widgets** tab of [`browser`](../
 
 ## Options
 
-- `-w, --widget <name>` — opens a session for `widgets/<name>/` and prints its address.
+- `-w, --widget <name>` — opens a session for `widgets/zoho-crm/<name>/` and prints its address.
 - `-s, --scenario <name>` — the scenario of that session; without it, `defaultScenario` from
   `widget.json`, and without that, no scenario (every call is rejected).
 - `-p, --port <number>` — the port, `4610` by default. The emulator listens on `127.0.0.1` only.
@@ -31,7 +31,7 @@ fixture (see [e2e tests](#e2e-tests)) and the **Widgets** tab of [`browser`](../
 ## The widget folder
 
 ```text
-widgets/<name>/
+widgets/zoho-crm/<name>/
   widget.json
   src/                       # the widget's code, when it lives here
   testing/
@@ -209,7 +209,7 @@ test('saves the review', async ({ widgetPage }) => {
 - `frame` — the widget, a Playwright `FrameLocator`.
 - `calls()`, `waitForCall(method, { timeout? })` — the session's call log.
 - `emit(name, data?)` — sends an event.
-- `screenshot(name)` — saves `widgets/<widget>/results/<test>/<name>.png`.
+- `screenshot(name)` — saves `widgets/zoho-crm/<widget>/results/<test>/<name>.png`.
 
 After each test the fixture writes `calls.json` and `final.png` to the same folder and closes the
 session. Each test has its own session, so tests running in parallel do not see each other's calls.

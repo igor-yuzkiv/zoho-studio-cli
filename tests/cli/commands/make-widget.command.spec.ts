@@ -36,27 +36,28 @@ describe('z-crm:widgets:make', () => {
         )
 
         expect(printed).toEqual([
-            'Created widgets/card/widget.json',
-            'Created widgets/card/testing/scenarios/default.ts',
-            'Created widgets/card/testing/mocks/record.ts',
-            'Created widgets/card/testing/tests/card.spec.ts',
+            'Created widgets/zoho-crm/card/widget.json',
+            'Created widgets/zoho-crm/card/testing/scenarios/default.ts',
+            'Created widgets/zoho-crm/card/testing/mocks/record.ts',
+            'Created widgets/zoho-crm/card/testing/tests/card.spec.ts',
             'Created playwright.config.ts',
         ])
-        expect(JSON.parse(await readFile(join(projectPath, 'widgets/card/widget.json'), 'utf8'))).toEqual({
+        expect(await Bun.file(join(projectPath, 'widgets/card/widget.json')).exists()).toBe(false)
+        expect(JSON.parse(await readFile(join(projectPath, 'widgets/zoho-crm/card/widget.json'), 'utf8'))).toEqual({
             url: 'http://127.0.0.1:5000/app/widget.html',
             location: 'Custom Button',
             defaultScenario: 'default',
             source: '../card-widget/app',
             run: { command: 'npm run dev' },
         })
-        const scenario = await readFile(join(projectPath, 'widgets/card/testing/scenarios/default.ts'), 'utf8')
+        const scenario = await readFile(join(projectPath, 'widgets/zoho-crm/card/testing/scenarios/default.ts'), 'utf8')
         expect(scenario).toContain("pageLoad: { Entity: 'Deals', EntityId: '1000000000001' }")
         expect(scenario).toContain("use: ['record']")
-        const mocks = await readFile(join(projectPath, 'widgets/card/testing/mocks/record.ts'), 'utf8')
+        const mocks = await readFile(join(projectPath, 'widgets/zoho-crm/card/testing/mocks/record.ts'), 'utf8')
         expect(mocks).toContain("'API.getRecord': { data: [{ id: '1000000000001' }] }")
         expect(mocks).toContain("// 'ZRC.get': { $response: { status: 204, headers: {}, data: null } },")
         expect(mocks).toContain("// 'ZRC.post': { $reject: { error: {}, request: {}, response: { status: 400")
-        expect(await readFile(join(projectPath, 'widgets/card/testing/tests/card.spec.ts'), 'utf8')).toContain(
+        expect(await readFile(join(projectPath, 'widgets/zoho-crm/card/testing/tests/card.spec.ts'), 'utf8')).toContain(
             'const test = base.extend<WidgetFixtures<FrameLocator>>(widgetFixtures())'
         )
         const config = await readFile(join(projectPath, 'playwright.config.ts'), 'utf8')
@@ -75,7 +76,9 @@ describe('z-crm:widgets:make', () => {
     test('refuses a name that is taken and keeps an existing Playwright config', async () => {
         await run('--name=card', '--url=http://127.0.0.1:5000/')
 
-        await expect(run('--name=card', '--url=http://127.0.0.1:5000/')).rejects.toThrow('Widget "card" already exists')
+        await expect(run('--name=card', '--url=http://127.0.0.1:5000/')).rejects.toThrow(
+            'Widget "card" already exists in widgets/zoho-crm/card.'
+        )
 
         printed = []
         await run('--name=other', '--url=http://127.0.0.1:5001/')

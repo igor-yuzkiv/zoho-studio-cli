@@ -4,6 +4,7 @@ import { join } from 'node:path'
 
 import { resolveWorkspaceWidgetsPath, toPathSegment } from '@zoho-studio/core'
 
+import { zohoCrmDirName } from '../../../zoho-crm.config'
 import type { WidgetDescription, WidgetMocks, WidgetScenario } from '../widget.types'
 import {
     defineWidgetMocks,
@@ -11,18 +12,24 @@ import {
     parseWidgetDescription,
     widgetDescriptionFileName,
     widgetMocksDirName,
+    widgetRelativeDirPath,
     widgetScenariosDirName,
     widgetSourceDirName,
     widgetTestingDirName,
 } from '../widget.utils'
 
-export function resolveWidgetDirPath(projectPath: string, widgetName: string): string {
-    return join(resolveWorkspaceWidgetsPath(projectPath), toPathSegment(widgetName))
+/** CRM widgets sit under the service's folder inside `widgets/`, so another product's widgets can sit next to them. */
+function resolveCrmWidgetsPath(projectPath: string): string {
+    return join(resolveWorkspaceWidgetsPath(projectPath), zohoCrmDirName)
 }
 
-/** Every folder under `widgets/` with a `widget.json`, ordered by name; no `widgets/` means none. */
+export function resolveWidgetDirPath(projectPath: string, widgetName: string): string {
+    return join(resolveCrmWidgetsPath(projectPath), toPathSegment(widgetName))
+}
+
+/** Every folder under `widgets/zoho-crm/` with a `widget.json`, ordered by name; no such folder means none. */
 export async function listLocalWidgets(projectPath: string): Promise<WidgetDescription[]> {
-    const entries = await readdir(resolveWorkspaceWidgetsPath(projectPath), { withFileTypes: true }).catch(() => [])
+    const entries = await readdir(resolveCrmWidgetsPath(projectPath), { withFileTypes: true }).catch(() => [])
     const widgets: WidgetDescription[] = []
 
     for (const entry of entries.filter((item) => item.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -38,7 +45,7 @@ export async function readLocalWidget(projectPath: string, widgetName: string): 
     const file = Bun.file(join(resolveWidgetDirPath(projectPath, widgetName), widgetDescriptionFileName))
 
     if (!(await file.exists())) {
-        throw new Error(`Widget "${widgetName}" has no widgets/${widgetName}/${widgetDescriptionFileName}.`)
+        throw new Error(`Widget "${widgetName}" has no ${widgetRelativeDirPath(widgetName)}/${widgetDescriptionFileName}.`)
     }
 
     const widget = parseWidgetDescription(widgetName, await file.json().catch(() => null))
@@ -59,7 +66,7 @@ function resolveWidgetTestingPath(projectPath: string, widgetName: string, dirNa
     return join(resolveWidgetDirPath(projectPath, widgetName), widgetTestingDirName, dirName)
 }
 
-/** Scenario names are the `.ts` files in `widgets/<name>/testing/scenarios/`, without the extension. */
+/** Scenario names are the `.ts` files in `widgets/zoho-crm/<name>/testing/scenarios/`, without the extension. */
 export async function listWidgetScenarios(projectPath: string, widgetName: string): Promise<string[]> {
     const scenariosPath = resolveWidgetTestingPath(projectPath, widgetName, widgetScenariosDirName)
     const fileNames = await readdir(scenariosPath).catch(() => [])
@@ -104,7 +111,7 @@ export async function loadWidgetScenario(
     return scenario
 }
 
-/** Imports `widgets/<name>/testing/mocks/<mocksName>.ts` afresh, like a scenario. */
+/** Imports `widgets/zoho-crm/<name>/testing/mocks/<mocksName>.ts` afresh, like a scenario. */
 export async function loadWidgetMocks(projectPath: string, widgetName: string, mocksName: string): Promise<WidgetMocks> {
     const mocksPath = join(
         resolveWidgetTestingPath(projectPath, widgetName, widgetMocksDirName),
