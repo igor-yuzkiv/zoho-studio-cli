@@ -7,7 +7,8 @@ Agent docs on this machine: local documents an agent takes Zoho facts from inste
 - `apiDocsServices` — the services with agent docs: `crm`, `desk`, `workdrive`, `books`, `inventory`, each with its source (a git repository or a zip archive) and folder; `findApiDocsService(name)` — one of them.
 - `resolveDocsPath()` — `~/.zoho-studio/references`, or under `ZOHO_STUDIO_HOME` when it is set.
 - `updateApiDocs()` → `{ service, install, build?, detail? }[]` — what `bun run setup` runs: installs or updates each spec (`installApiSpec`), then builds its data (`buildApiDocs`) when the spec changed.
-- `searchApiOperations(words, { service? })` — up to 10 operations holding every word; `findApiOperations(operationId, { service? })` — the ready cards of the operations with this id: scopes, parameters, body, answers and error codes. Both only read the built data and throw "run bun run setup" when it is missing.
+- `searchApiOperations(words, { service?, limit? })` — up to `limit` (10 by default) operations holding every word; `findApiOperations(operationId, { service? })` — the ready cards of the operations with this id: scopes, parameters, body, answers and error codes. Both only read the built data and throw "run bun run setup" when it is missing.
+- `summarizeApiDocs()` → `{ name, title, built, operationCount }[]` — every service and whether its data is built; `listApiOperations(service)` — every operation of one service. The browser's Docs tab reads these.
 - `formatApiOperationLine(entry)`, `formatApiOperationCard(card)` — the text the commands print.
 
 The full list is `src/index.ts` and the files it re-exports.
