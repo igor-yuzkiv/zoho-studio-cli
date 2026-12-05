@@ -1,5 +1,5 @@
 node_modules
-widgets/*/results/
+widgets/*/*/results/
 widgets/.report/
 test-results/
 data/.removed/

@@ -6,6 +6,7 @@ import {
     parseWidgetDescription,
     widgetDescriptionFileName,
     widgetMocksDirName,
+    widgetRelativeDirPath,
     widgetScenariosDirName,
     widgetTestingDirName,
     widgetTestsDirName,
@@ -46,12 +47,13 @@ export async function scaffoldWidget(
     const widgetDir = resolveWidgetDirPath(projectPath, description.name)
 
     if (await Bun.file(join(widgetDir, widgetDescriptionFileName)).exists()) {
-        throw new Error(`Widget "${description.name}" already exists in widgets/${description.name}.`)
+        throw new Error(`Widget "${description.name}" already exists in ${widgetRelativeDirPath(description.name)}.`)
     }
 
-    const testingDir = `widgets/${description.name}/${widgetTestingDirName}`
+    const relativeDir = widgetRelativeDirPath(description.name)
+    const testingDir = `${relativeDir}/${widgetTestingDirName}`
     const files: Record<string, string> = {
-        [`widgets/${description.name}/${widgetDescriptionFileName}`]: `${JSON.stringify(
+        [`${relativeDir}/${widgetDescriptionFileName}`]: `${JSON.stringify(
             {
                 url: description.url,
                 location: description.location,

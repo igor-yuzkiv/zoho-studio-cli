@@ -72,6 +72,19 @@ To answer "what happens when a <record> is created or edited": the module's rule
 client scripts of the module's create/edit pages for what the UI does. Not on disk: blueprints,
 assignment rules, buttons, custom views, record data — say so rather than guess.
 
+## Before creating a field or a module
+
+Whatever creates it — a migration, a script, a widget calling the API — check the pulled files
+first, not after Zoho refuses:
+
+- **An existing field.** Look in `data/zoho-crm/modules/<Module>/fields/` by API name (the file
+  name) and by `field_label`, ignoring case: Zoho treats `WorkDrive_Folder_Id` and
+  `WorkDrive_Folder_ID` as the same field and refuses the second one.
+- **A module that takes new fields.** Read `data/zoho-crm/modules/<Module>/<Module>.metadata.json`:
+  the module has `editable: true`, `show_as_tab: true`, and a `status` other than `system_hidden`.
+  System modules such as Attachments answer `NOT_SUPPORTED` — "Field creation not supported for the
+  given module". Filter a list of modules the same way.
+
 ## Writes to the organization
 
 `z-crm:functions:deploy`, `z-crm:functions:run`, and `bun run migrate`. Everything else here reads.

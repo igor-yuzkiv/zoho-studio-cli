@@ -59,9 +59,10 @@ describe('initializeProject', () => {
             'settings.json\norg.json\nmigrations.json\n'
         )
         expect(await readTemplateFile(workingPath, '.gitignore')).toBe(
-            'node_modules\nwidgets/*/results/\nwidgets/.report/\ntest-results/\ndata/.removed/\n'
+            'node_modules\nwidgets/*/*/results/\nwidgets/.report/\ntest-results/\ndata/.removed/\n'
         )
-        expect(await Bun.file(join(workingPath, 'widgets/.gitkeep')).exists()).toBe(true)
+        expect(await Bun.file(join(workingPath, 'widgets/zoho-crm/.gitkeep')).exists()).toBe(true)
+        expect(await Bun.file(join(workingPath, 'widgets/.gitkeep')).exists()).toBe(false)
         expect(await Bun.file(join(workingPath, '.claude/settings.json')).json()).toMatchObject({
             permissions: {
                 ask: expect.arrayContaining(['Bash(bun run scripts/*)']),
@@ -71,8 +72,9 @@ describe('initializeProject', () => {
         expect(await Bun.file(join(workingPath, 'package.json')).json()).toMatchObject({
             dependencies: { '@zoho-studio/core': 'link:@zoho-studio/core' },
         })
-        expect(await Bun.file(join(workingPath, 'tsconfig.json')).json()).toMatchObject({ exclude: ['widgets/*/src'] })
+        expect(await Bun.file(join(workingPath, 'tsconfig.json')).json()).toMatchObject({ exclude: ['widgets/*/*/src'] })
         expect(await readTemplateFile(workingPath, 'CLAUDE.md')).toContain('/zoho-studio:basics')
+        expect(await readTemplateFile(workingPath, 'CLAUDE.md')).not.toContain('Before you design')
         expect(await readTemplateFile(workingPath, 'findings/README.md')).toContain('/zoho-studio:findings')
         expect(await Bun.file(join(workingPath, '.claude/skills/findings/SKILL.md')).exists()).toBe(false)
         expect(await Bun.file(join(workingPath, 'scripts/example.ts')).exists()).toBe(true)

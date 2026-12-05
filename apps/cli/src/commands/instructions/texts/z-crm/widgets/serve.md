@@ -10,12 +10,12 @@ SIGTERM.
 Playwright starts it through `webServer` in `playwright.config.ts`, so tests rarely need it run by
 hand; to show a widget to the person, start it in the background. What the emulator covers and how
 to run the tests is in `zoho-studio instructions z-crm:widgets`; the steps of testing a widget with
-the person are the `widget-testing` skill of the zoho-studio plugin.
+the person are the `crm-widget-testing` skill of the zoho-studio plugin.
 
 ## Scenarios and mocks
 
 ```ts
-// widgets/<name>/testing/mocks/saving.ts — answers, shared by scenarios and tests
+// widgets/zoho-crm/<name>/testing/mocks/saving.ts — answers, shared by scenarios and tests
 import { defineWidgetMocks } from '@zoho-studio/zoho-crm/widget'
 
 export default defineWidgetMocks({
@@ -28,7 +28,7 @@ export default defineWidgetMocks({
 ```
 
 ```ts
-// widgets/<name>/testing/scenarios/saves.ts — a situation
+// widgets/zoho-crm/<name>/testing/scenarios/saves.ts — a situation
 import { defineWidgetScenario } from '@zoho-studio/zoho-crm/widget'
 
 export default defineWidgetScenario({

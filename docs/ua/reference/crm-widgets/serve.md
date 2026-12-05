@@ -23,7 +23,7 @@ Press Ctrl+C to stop.
 
 ## Опції
 
-- `-w, --widget <name>` — відкриває сесію для `widgets/<name>/` і друкує її адресу.
+- `-w, --widget <name>` — відкриває сесію для `widgets/zoho-crm/<name>/` і друкує її адресу.
 - `-s, --scenario <name>` — сценарій цієї сесії; без неї — `defaultScenario` з `widget.json`, а
   без нього — жодного сценарію (кожен виклик відхиляється).
 - `-p, --port <number>` — порт, за замовчуванням `4610`. Емулятор слухає лише `127.0.0.1`.
@@ -31,7 +31,7 @@ Press Ctrl+C to stop.
 ## Папка віджета
 
 ```text
-widgets/<name>/
+widgets/zoho-crm/<name>/
   widget.json
   src/                       # код віджета, коли він лежить тут
   testing/
@@ -210,7 +210,7 @@ test('saves the review', async ({ widgetPage }) => {
 - `frame` — сам віджет, `FrameLocator` Playwright.
 - `calls()`, `waitForCall(method, { timeout? })` — журнал викликів сесії.
 - `emit(name, data?)` — надсилає подію.
-- `screenshot(name)` — зберігає `widgets/<widget>/results/<test>/<name>.png`.
+- `screenshot(name)` — зберігає `widgets/zoho-crm/<widget>/results/<test>/<name>.png`.
 
 Після кожного тесту фікстура пише в ту саму папку `calls.json` і `final.png` та закриває сесію. Кожен
 тест має свою сесію, тож паралельні тести не бачать викликів одне одного.

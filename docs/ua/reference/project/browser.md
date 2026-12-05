@@ -45,7 +45,7 @@ Press Ctrl+C to stop.
 
 ## Віджети
 
-Вкладка **Widgets** показує віджети з `widgets/`. Виберіть віджет і сценарій, і **Open** покаже
+Вкладка **Widgets** показує віджети з `widgets/zoho-crm/`. Виберіть віджет і сценарій, і **Open** покаже
 віджет так, як його запускає [`z-crm:widgets:serve`](../crm-widgets/serve.md); панель поруч
 показує кожен виклик SDK з аргументами й відповіддю в міру того, як віджет їх робить, і надсилає йому
 події.
@@ -96,7 +96,7 @@ bun run dev:web                                # in this repository
 | `POST /api/profiles` | створює профіль: `{ "name": "acme", "clientId": "…", "clientSecret": "…" }`; `409`, коли назву вже зайнято |
 | `POST /api/login` | запускає вхід: `{ "profile": "acme" }`; `409`, поки інший чекає на схвалення |
 | `GET /api/events` | потік server-sent events з кожною зміною завантаження чи входу |
-| `GET /api/widgets` | віджети з `widgets/`: назва, url, локація, стандартний сценарій, сценарії |
+| `GET /api/widgets` | віджети з `widgets/zoho-crm/`: назва, url, локація, стандартний сценарій, сценарії |
 | `POST /api/widgets/sessions` | відкриває віджет в емуляторі: `{ "widget": "deal-card", "scenario": "saves" }` → `{ id, url, origin, scenario }` |
 | `GET /api/docs/api/services` | кожен сервіс довідки для агентів: назва, заголовок, чи збудовано довідку, кількість операцій |
 | `GET /api/docs/api/operations?service=&q=` | усі операції сервісу або з `q` операції, що містять кожне слово (в усіх сервісах, якщо `service` не задано), до 200; `400` для невідомого сервісу |

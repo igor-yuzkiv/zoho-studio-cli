@@ -14,7 +14,7 @@ my-crm/
   migrations/zoho-crm/     migration files you write
   logs/                    the log of every command
   scripts/                 scripts you write, including the migrate script
-  widgets/                 widgets you develop and test locally
+  widgets/zoho-crm/        widgets you develop and test locally
   .claude/skills/          a Claude Code skill for testing widgets
   package.json             the packages scripts and migrations use
   tsconfig.json            перевіряє типи скриптів і міграцій за пакетами

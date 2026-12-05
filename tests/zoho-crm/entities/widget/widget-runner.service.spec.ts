@@ -32,7 +32,7 @@ async function answers(url: string): Promise<boolean> {
 }
 
 async function widgetWithRun(port: number, command: string, extra: Record<string, unknown> = {}) {
-    await write('widgets/card/widget.json', {
+    await write('widgets/zoho-crm/card/widget.json', {
         url: `http://127.0.0.1:${port}/app.html`,
         run: { command, ...extra },
     })
@@ -130,27 +130,27 @@ describe('widget run command', () => {
         await widgetWithRun(freePort(), 'true', { cwd: 'nowhere' })
         emulator = startWidgetEmulator({ projectPath })
 
-        await expect(emulator.createSession('card')).rejects.toThrow(/widgets\/card\/nowhere, does not exist/)
+        await expect(emulator.createSession('card')).rejects.toThrow(/widgets\/zoho-crm\/card\/nowhere, does not exist/)
     })
 
     test('runs the command in the source folder unless run.cwd says otherwise', async () => {
         const port = freePort()
-        await mkdir(join(projectPath, 'widgets/card/src'), { recursive: true })
+        await mkdir(join(projectPath, 'widgets/zoho-crm/card/src'), { recursive: true })
         await widgetWithRun(port, `pwd > ../where.txt && ${serveOn(port)}`)
         emulator = startWidgetEmulator({ projectPath, widgetStartTimeoutMs: 10_000 })
 
         await emulator.createSession('card')
 
-        expect(await Bun.file(join(projectPath, 'widgets/card/where.txt')).text()).toContain('widgets/card/src')
+        expect(await Bun.file(join(projectPath, 'widgets/zoho-crm/card/where.txt')).text()).toContain('widgets/zoho-crm/card/src')
     }, 15_000)
 })
 
 describe('widget source', () => {
     test('defaults to src when the widget folder has one', async () => {
-        await write('widgets/card/widget.json', { url: 'http://127.0.0.1:5050/app.html' })
+        await write('widgets/zoho-crm/card/widget.json', { url: 'http://127.0.0.1:5050/app.html' })
         expect((await readLocalWidget(projectPath, 'card')).source).toBeUndefined()
 
-        await mkdir(join(projectPath, 'widgets/card/src'))
+        await mkdir(join(projectPath, 'widgets/zoho-crm/card/src'))
         expect((await readLocalWidget(projectPath, 'card')).source).toBe('src')
     })
 })
