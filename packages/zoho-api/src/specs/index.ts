@@ -1,3 +1,5 @@
 export * from './api-specs.types'
 export * from './api-specs.config'
 export * from './api-spec-install.service'
+export * from './api-spec-index.service'
+export * from './api-operation-card.builder'

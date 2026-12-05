@@ -82,3 +82,8 @@ web page of `zoho-studio browser` built in, `dist/zoho-studio`. `bun run setup` 
 
 - [`zoho-studio z-crm:widgets:make`](crm-widgets/make.md) — creating a widget folder that runs as is with `zoho-studio z-crm:widgets:make`
 - [`zoho-studio z-crm:widgets:serve`](crm-widgets/serve.md) — running widgets in an emulated Zoho CRM, scenarios and e2e tests with `zoho-studio z-crm:widgets:serve`
+
+### Zoho API specs
+
+- [`zoho-studio docs:api:search`](api-docs/search.md) — finding operations of Zoho APIs in the installed OpenAPI specs with `zoho-studio docs:api:search`
+- [`zoho-studio docs:api:show`](api-docs/show.md) — one operation with its scopes, body, answers and error codes with `zoho-studio docs:api:show`

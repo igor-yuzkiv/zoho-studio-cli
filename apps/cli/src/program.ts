@@ -30,6 +30,7 @@ import { pullStaticResourcesCommand } from '@/commands/zoho-crm/static-resources
 import { makeWidgetCommand, serveWidgetsCommand } from '@/commands/zoho-crm/widgets'
 import { browserCommand } from '@/commands/browser'
 import { instructionsCommand } from '@/commands/instructions'
+import { searchApiCommand, showApiCommand } from '@/commands/docs/api'
 
 export function createProgram(): Command {
     // Commands that write check what they send on their own; the read-only default guards project scripts.
@@ -63,6 +64,8 @@ export function createProgram(): Command {
     program.addCommand(serveWidgetsCommand)
     program.addCommand(browserCommand)
     program.addCommand(presetCommand)
+    program.addCommand(searchApiCommand)
+    program.addCommand(showApiCommand)
     program.addCommand(instructionsCommand)
 
     return program

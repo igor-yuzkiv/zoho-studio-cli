@@ -1,6 +1,9 @@
 import type { InstructionTexts } from './instructions.service'
 
 import browserText from './texts/browser.md' with { type: 'text' }
+import docsApiText from './texts/docs/api.md' with { type: 'text' }
+import docsApiSearchText from './texts/docs/api/search.md' with { type: 'text' }
+import docsApiShowText from './texts/docs/api/show.md' with { type: 'text' }
 import initText from './texts/init.md' with { type: 'text' }
 import instructionsText from './texts/instructions.md' with { type: 'text' }
 import loginText from './texts/login.md' with { type: 'text' }
@@ -34,6 +37,9 @@ import zCrmWorkflowsPullText from './texts/z-crm/workflows/pull.md' with { type:
 /** Keyed by the path under texts/ without `.md`, which mirrors the command name: `z-crm:functions:pull` → `z-crm/functions/pull`. */
 export const instructionTexts: InstructionTexts = {
     'browser': browserText,
+    'docs/api': docsApiText,
+    'docs/api/search': docsApiSearchText,
+    'docs/api/show': docsApiShowText,
     'init': initText,
     'instructions': instructionsText,
     'login': loginText,

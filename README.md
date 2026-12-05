@@ -63,6 +63,11 @@ The [documentation map](docs/en/README.md) shows where everything is. New to the
 - [z-crm:widgets:make](docs/en/reference/crm-widgets/make.md) — creating a widget folder with a scenario and a Playwright test
 - [z-crm:widgets:serve](docs/en/reference/crm-widgets/serve.md) — running widgets in an emulated Zoho CRM with mocked SDK answers
 
+**Zoho API specs**
+
+- [docs:api:search](docs/en/reference/api-docs/search.md) — finding operations of Zoho APIs in the installed OpenAPI specs
+- [docs:api:show](docs/en/reference/api-docs/show.md) — one operation: scopes, body, answers and error codes
+
 ## Scripts in a project
 
 A project made by `zoho-studio init` comes with a `package.json` that links the framework packages
