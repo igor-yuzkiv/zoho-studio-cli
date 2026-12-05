@@ -52,6 +52,11 @@ export default defineWidgetScenario({
   sent as `{ code: 'ZOHO_STUDIO_ERROR', message }`.
 - Records: `id` as a string, fields by API name.
 - Scenario and mocks files are imported again for every session: an edit applies without a restart.
+  State a mocks file keeps in its own variables lives for one session — from `widgetPage.open` to
+  the end of the test — and starts over in the next.
+- A mock answers the way Zoho does, not the way the widget expects: take the answer from the spec,
+  the SDK reference and the project's `findings/`. A mock written from the widget's expectations
+  keeps the tests green on behavior Zoho does not have.
 - Under the compiled `zoho-studio` these files can import only `defineWidgetScenario` and
   `defineWidgetMocks` from `@zoho-studio/zoho-crm/widget`: the executable does not load the
   project's `node_modules`.
@@ -122,13 +127,23 @@ too:
 - `CONNECTION.invoke` resolves with `{ code: 'SUCCESS', details: { statusMessage: <mock> } }`. A
   string mock reaches `statusMessage` as a string, as a JSON body sometimes does in Zoho.
 - A `zrc` call resolves with `{ status: 200, headers: {}, data: <mock> }`. To set the status or
-  headers, mock `{ $response: { status, headers, data } }`.
+  headers, mock `{ $response: { status, headers, data } }`. A CRM list that finds nothing answers
+  `204` with an empty body, even where the spec lists only `200`:
+  `'ZRC.get': { $response: { status: 204, headers: {}, data: null } }`.
 - A `File` in a `zrc` body reaches the mock as `{}`: the call travels to the emulator as JSON.
 
 ## Rejections
 
-A mock rejects with `{ $reject: value }` or by throwing. Give it the shape Zoho rejects with —
-`{ code, message, details }` — to test how the widget shows an error.
+A mock rejects with `{ $reject: value }` or by throwing; the widget gets `value` as it is. Give it
+the shape Zoho rejects with, to test how the widget shows an error:
+
+- An SDK method (`API.*`, `META.*`, …) rejects with `{ code, message, details }`.
+- `zrc` rejects with `{ error, request, response }`, without `details`; the status is in
+  `response.status` and Zoho's error in `response.data`:
+
+```ts
+'ZRC.post': { $reject: { error: {}, request: {}, response: { status: 400, data: { code: 'NOT_SUPPORTED', message: 'Field creation not supported for the given module', status: 'error' } } } },
+```
 
 ## HTTP API
 

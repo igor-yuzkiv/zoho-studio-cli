@@ -110,7 +110,18 @@ export default defineWidgetScenario({
 A mock is keyed by the SDK method name. Data resolves the widget's promise, and
 `{ $reject: value }` rejects it with `value`; a function receives the call's arguments, and what it
 returns is treated the same way, what it throws rejects the promise. An `Error`
-is sent as `{ code: 'ZOHO_STUDIO_ERROR', message }`. Scenario and mocks files are imported again for every session, so an edit applies to the next one without a restart.
+is sent as `{ code: 'ZOHO_STUDIO_ERROR', message }`. Scenario and mocks files are imported again for every session, so an edit applies to the next one without a restart. State that a mocks file keeps in its own variables lives for one session, from `widgetPage.open` to the end of the test, and starts over in the next one.
+
+A mock answers the way Zoho does, not the way the widget expects. Take the answer from the Zoho spec, the SDK reference and the project's `findings/`: a mock written from the widget's expectations keeps the tests green on behavior Zoho does not have.
+
+The widget gets a rejection value as it is, so give `$reject` the shape Zoho rejects with:
+
+- An SDK method (`API.*`, `META.*`, …) rejects with `{ code, message, details }`.
+- `zrc` rejects with `{ error, request, response }`, without `details`. The status is in `response.status`, and Zoho's error is in `response.data`:
+
+```ts
+'ZRC.post': { $reject: { error: {}, request: {}, response: { status: 400, data: { code: 'NOT_SUPPORTED', message: 'Field creation not supported for the given module', status: 'error' } } } },
+```
 
 The arguments a mock receives are what the SDK sends, which is close to what the widget passed but
 not always the same: `getRecord` arrives as `{ APIData: { Entity, RecordID } }`, `updateRecord` as
@@ -142,7 +153,7 @@ The call log shows the key each call got.
 A mock holds the body a service answers with; the emulator wraps it the way Zoho does, so a test also checks that the widget unwraps it:
 
 - `CONNECTION.invoke` resolves with `{ code: 'SUCCESS', details: { statusMessage: <mock> } }`. A string mock reaches `statusMessage` as a string, as a JSON body sometimes does in Zoho. The call arrives as `{ connectionName, data: { data: { url, method, param_type, parameters, headers } } }`, with `parameters` and `headers` as JSON strings.
-- A `zrc` call — `zrc.get`, `zrc.post`, `zrc.request` and the rest — is keyed by its HTTP method: `ZRC.get`, `ZRC.post`, `ZRC.put`, `ZRC.patch`, `ZRC.delete`, `ZRC.options`, `ZRC.head`. It arrives as `{ url, options, requestConfig }`, with `url` already absolute, and resolves with `{ status: 200, headers: {}, data: <mock> }`; mock `{ $response: { status, headers, data } }` to set the status or headers.
+- A `zrc` call — `zrc.get`, `zrc.post`, `zrc.request` and the rest — is keyed by its HTTP method: `ZRC.get`, `ZRC.post`, `ZRC.put`, `ZRC.patch`, `ZRC.delete`, `ZRC.options`, `ZRC.head`. It arrives as `{ url, options, requestConfig }`, with `url` already absolute, and resolves with `{ status: 200, headers: {}, data: <mock> }`; mock `{ $response: { status, headers, data } }` to set the status or headers. A CRM list that finds nothing answers `204` with an empty body, even where the spec lists only `200`: `'ZRC.get': { $response: { status: 204, headers: {}, data: null } }`.
 - A relative `zrc` path is resolved against the CRM page's address: set `crmUrl` in the scenario, such as `https://crm.zoho.eu/crm/`, to play an organization in another data center.
 - A `File` in a `zrc` body reaches the mock as `{}`, because the call travels to the emulator as JSON.
 
