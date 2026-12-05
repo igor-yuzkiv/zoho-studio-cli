@@ -52,6 +52,10 @@ lists every SDK call with its arguments and answer as the widget makes it, and s
 The widget runs on a second port, picked when the first widget is opened, so its code cannot call
 this server's API.
 
+## Docs
+
+The **Docs** tab shows the [agent docs](../../guides/agent-docs.md) that `bun run setup` built. The services across the top show how many operations each holds; a service whose docs are not built is greyed out. Without a search the list holds every operation of the service; a search finds operations holding every word, across all services, the same way as [`docs:api:search`](../docs/api-search.md), up to 200 of them. Picking an operation shows its card, as [`docs:api:show`](../docs/api-show.md) prints it: scopes, parameters, the body, and the answers with their error codes. **Copy id** copies the operation id; for the CRM the card ends with the path to Zoho's markdown of the operation. The tab only reads the built docs: they are updated by `bun run setup`, not from the page.
+
 ## Running from source
 
 The executable from `bun run compile` carries the page inside it, so `zoho-studio browser` works
@@ -93,3 +97,6 @@ would leave `data/` is refused.
 | `GET /api/events` | a server-sent event stream with every change to a pull or the login |
 | `GET /api/widgets` | the widgets in `widgets/`: name, url, location, default scenario, scenarios |
 | `POST /api/widgets/sessions` | opens a widget on the emulator: `{ "widget": "deal-card", "scenario": "saves" }` → `{ id, url, origin, scenario }` |
+| `GET /api/docs/api/services` | every service of the agent docs: name, title, whether its docs are built, operation count |
+| `GET /api/docs/api/operations?service=&q=` | every operation of a service, or with `q` the operations holding every word (across all services when `service` is left out), up to 200; `400` for an unknown service |
+| `GET /api/docs/api/operation?service=&id=` | the card of one operation; `404` when there is none |

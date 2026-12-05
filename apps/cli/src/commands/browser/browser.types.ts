@@ -157,3 +157,5 @@ export type WidgetCall = {
     response?: unknown
     error?: unknown
 }
+
+export type { ApiDocsServiceSummary, ApiOperationCard, ApiOperationEntry, ApiOperationField } from '@zoho-studio/docs'

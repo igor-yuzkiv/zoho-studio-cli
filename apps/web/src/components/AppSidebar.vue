@@ -5,7 +5,7 @@ import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import { areaLabels, useProjectStore } from '@web/stores/project.store'
-import { groupIcon, overviewIcon, widgetsIcon } from '@web/utils/group-icons'
+import { docsIcon, groupIcon, overviewIcon, widgetsIcon } from '@web/utils/group-icons'
 import { formatCount } from '@web/utils/time.utils'
 
 const storageKey = 'zoho-studio:sidebar-expanded'
@@ -84,6 +84,18 @@ const activeClass = '!bg-accent !text-white'
             <component :is="widgetsIcon" :size="18" class="shrink-0" />
             <span v-if="expanded">Widgets</span>
             <span v-else class="activity-tooltip">Widgets</span>
+        </RouterLink>
+
+        <RouterLink
+            :to="{ name: 'docs' }"
+            class="nav-link group"
+            :class="expanded ? 'w-full px-2 mt-1' : 'size-9 justify-center mt-2'"
+            :active-class="activeClass"
+            aria-label="Docs"
+        >
+            <component :is="docsIcon" :size="18" class="shrink-0" />
+            <span v-if="expanded">Docs</span>
+            <span v-else class="activity-tooltip">Docs</span>
         </RouterLink>
 
         <button

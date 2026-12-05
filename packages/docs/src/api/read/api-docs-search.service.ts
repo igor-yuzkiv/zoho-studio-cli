@@ -11,6 +11,13 @@ interface ReadOptions {
     docsPath?: string
 }
 
+export interface ApiDocsServiceSummary {
+    name: string
+    title: string
+    built: boolean
+    operationCount: number
+}
+
 function notBuiltMessage(service: ApiDocsService): string {
     return `Agent docs for ${service.title} are not built: run "bun run setup" in the zoho-studio clone.`
 }
@@ -46,7 +53,7 @@ function toEntry(card: ApiOperationCard): ApiOperationEntry {
 }
 
 /** Operations whose id, method, path, scopes or summary hold every word; matches in the id rank first, then in the summary. */
-export async function searchApiOperations(words: string[], options: ReadOptions = {}): Promise<ApiOperationEntry[]> {
+export async function searchApiOperations(words: string[], options: ReadOptions & { limit?: number } = {}): Promise<ApiOperationEntry[]> {
     const docsPath = options.docsPath ?? resolveDocsPath()
     const terms = words.map((word) => word.toLowerCase()).filter(Boolean)
     const scored: { score: number; entry: ApiOperationEntry }[] = []
@@ -66,7 +73,7 @@ export async function searchApiOperations(words: string[], options: ReadOptions 
 
     return scored
         .sort((a, b) => b.score - a.score || a.entry.operationId.length - b.entry.operationId.length)
-        .slice(0, apiSearchLimit)
+        .slice(0, options.limit ?? apiSearchLimit)
         .map(({ entry }) => entry)
 }
 
@@ -78,4 +85,21 @@ export async function findApiOperations(operationId: string, options: ReadOption
         found.push(...(await loadApiDocsData(service, docsPath)).operations.filter((card) => card.operationId === operationId))
     }
     return found
+}
+
+/** Every operation of one service, in the order of its spec files. */
+export async function listApiOperations(serviceName: string, options: { docsPath?: string } = {}): Promise<ApiOperationEntry[]> {
+    const docsPath = options.docsPath ?? resolveDocsPath()
+    const [service] = selectServices(serviceName, docsPath)
+    return (await loadApiDocsData(service!, docsPath)).operations.map(toEntry)
+}
+
+/** Each service with whether its docs are built and usable, and how many operations they hold. */
+export async function summarizeApiDocs(docsPath = resolveDocsPath()): Promise<ApiDocsServiceSummary[]> {
+    const summaries: ApiDocsServiceSummary[] = []
+    for (const service of apiDocsServices) {
+        const data = await loadApiDocsData(service, docsPath).catch(() => undefined)
+        summaries.push({ name: service.name, title: service.title, built: Boolean(data), operationCount: data?.operations.length ?? 0 })
+    }
+    return summaries
 }

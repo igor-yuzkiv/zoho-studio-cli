@@ -11,6 +11,10 @@ import type {
 } from '@/commands/browser/browser.types'
 import { startBrowserServer } from '@/commands/browser/browser-server.service'
 
+import { credentialsHomeEnvName } from '@zoho-studio/core'
+import type { ApiOperationCard } from '@zoho-studio/docs'
+
+import { writeApiDocsFixtures } from '../../support/api-docs'
 import { startApiStub } from '../../support/api-stub'
 import { startCrmStub, type CrmStub } from '../../support/crm-stub'
 
@@ -356,5 +360,47 @@ describe('widgets', () => {
         expect(session.origin).not.toBe(origin)
         expect(session.url).toStartWith(`${session.origin}/harness/`)
         expect(session.scenario).toBe('default')
+    })
+})
+
+describe('agent docs', () => {
+    async function startWithDocs() {
+        const started = await startProject()
+        await writeApiDocsFixtures(join(process.env[credentialsHomeEnvName]!, 'references'), { build: true })
+        return started
+    }
+
+    test('summarizes the services of the agent docs', async () => {
+        const { origin } = await startProject()
+        const docsPath = join(process.env[credentialsHomeEnvName]!, 'references')
+        await writeApiDocsFixtures(docsPath)
+
+        expect(await (await fetch(`${origin}/api/docs/api/services`)).json()).toContainEqual({
+            name: 'workdrive',
+            title: 'Zoho WorkDrive',
+            built: false,
+            operationCount: 0,
+        })
+    })
+
+    test('lists the operations of a service, or the ones a query finds', async () => {
+        const { origin } = await startWithDocs()
+
+        expect(await (await fetch(`${origin}/api/docs/api/operations?service=workdrive`)).json()).toMatchObject([
+            { service: 'workdrive', operationId: 'Create_Folder', method: 'POST', path: '/api/v1/files' },
+        ])
+        expect(await (await fetch(`${origin}/api/docs/api/operations?q=create+invoice`)).json()).toMatchObject([
+            { service: 'books', operationId: 'create_invoice' },
+            { service: 'inventory', operationId: 'create_invoice' },
+        ])
+        expect((await fetch(`${origin}/api/docs/api/operations?service=projects`)).status).toBe(400)
+    })
+
+    test('gives the card of an operation, and 404 for an unknown one', async () => {
+        const { origin } = await startWithDocs()
+
+        const card = (await (await fetch(`${origin}/api/docs/api/operation?service=workdrive&id=Create_Folder`)).json()) as ApiOperationCard
+        expect(card).toMatchObject({ scopes: ['WorkDrive.files.CREATE'], responses: [{ status: '200' }, { status: '409', codes: ['R801 Resource with same name exists'] }] })
+        expect((await fetch(`${origin}/api/docs/api/operation?service=workdrive&id=Nope`)).status).toBe(404)
     })
 })

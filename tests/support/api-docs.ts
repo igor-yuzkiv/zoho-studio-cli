@@ -123,23 +123,27 @@ paths:
     }),
 }
 
-/** A home folder whose references hold the fixture specs; the agent docs are not built yet. */
-export async function createApiSpecsHome(): Promise<{ home: string; docsPath: string }> {
-    const home = await mkdtemp(join(tmpdir(), 'api-docs-home-'))
-    const docsPath = join(home, 'references')
-
+/** Writes the fixture specs into a references folder and, when asked, builds their agent docs as setup does. */
+export async function writeApiDocsFixtures(docsPath: string, options: { build?: boolean } = {}): Promise<void> {
     for (const [file, content] of Object.entries(apiSpecFixtureFiles)) {
         await mkdir(dirname(join(docsPath, file)), { recursive: true })
         await writeFile(join(docsPath, file), content)
     }
+    if (options.build) for (const service of apiDocsServices) await buildApiDocs(service, docsPath)
+}
 
+/** A home folder whose references hold the fixture specs; the agent docs are not built yet. */
+export async function createApiSpecsHome(): Promise<{ home: string; docsPath: string }> {
+    const home = await mkdtemp(join(tmpdir(), 'api-docs-home-'))
+    const docsPath = join(home, 'references')
+    await writeApiDocsFixtures(docsPath)
     return { home, docsPath }
 }
 
 /** The same home with the agent docs of every fixture service built, as setup leaves it. */
 export async function createBuiltApiDocsHome(): Promise<{ home: string; docsPath: string }> {
     const created = await createApiSpecsHome()
-    for (const service of apiDocsServices) await buildApiDocs(service, created.docsPath)
+    await writeApiDocsFixtures(created.docsPath, { build: true })
     return created
 }
 

@@ -2,7 +2,16 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { apiDocsFormatVersion, buildApiDocs, findApiDocsService, findApiOperations, resolveApiDocsDataPath, searchApiOperations } from '@zoho-studio/docs'
+import {
+    apiDocsFormatVersion,
+    buildApiDocs,
+    findApiDocsService,
+    findApiOperations,
+    listApiOperations,
+    resolveApiDocsDataPath,
+    searchApiOperations,
+    summarizeApiDocs,
+} from '@zoho-studio/docs'
 
 import { createApiSpecsHome, createBuiltApiDocsHome, removeApiSpecsHome } from '../../support/api-docs'
 
@@ -98,6 +107,36 @@ describe('searchApiOperations', () => {
         await expect(searchApiOperations(['x'], { docsPath, service: 'desk' })).rejects.toThrow('run "bun run setup"')
 
         await expect(searchApiOperations(['x'], { docsPath, service: 'projects' })).rejects.toThrow('Unknown service "projects"')
+    })
+})
+
+describe('listing for the browser', () => {
+    beforeEach(async () => {
+        ;({ home, docsPath } = await createBuiltApiDocsHome())
+    })
+
+    test('summarizes every service: whether its docs are built and how many operations they hold', async () => {
+        await rm(resolveApiDocsDataPath(findApiDocsService('books')!, docsPath))
+
+        expect(await summarizeApiDocs(docsPath)).toEqual([
+            { name: 'crm', title: 'Zoho CRM', built: true, operationCount: 1 },
+            { name: 'desk', title: 'Zoho Desk', built: true, operationCount: 1 },
+            { name: 'workdrive', title: 'Zoho WorkDrive', built: true, operationCount: 1 },
+            { name: 'books', title: 'Zoho Books', built: false, operationCount: 0 },
+            { name: 'inventory', title: 'Zoho Inventory', built: true, operationCount: 1 },
+        ])
+    })
+
+    test('lists every operation of a service, and searches past the limit of 10 when asked', async () => {
+        expect((await listApiOperations('desk', { docsPath })).map((entry) => entry.operationId)).toEqual(['createTicket'])
+
+        const operations = Object.fromEntries(Array.from({ length: 12 }, (_, index) => [`/files/${index}`, { get: { operationId: `Get_File_${index}` } }]))
+        await writeFile(join(docsPath, 'zohoworkdrive-oas/v1.0/files.json'), JSON.stringify({ paths: operations }))
+        await buildApiDocs(findApiDocsService('workdrive')!, docsPath)
+
+        expect(await searchApiOperations(['file'], { docsPath })).toHaveLength(10)
+        expect(await searchApiOperations(['file'], { docsPath, limit: 50 })).toHaveLength(12)
+        expect(await listApiOperations('workdrive', { docsPath })).toHaveLength(12)
     })
 })
 

@@ -80,6 +80,10 @@ Responses:
 
 The card holds what a call needs: the scopes to give the connection, the parameters, the body, and the error codes the spec lists for each answer. For the CRM it ends with the path to Zoho's own markdown of the operation, with the full schemas. Both commands print JSON with `--json`, and work outside a project and without login.
 
+## In the browser
+
+[`zoho-studio browser`](browser.md) has a **Docs** tab with the same docs: pick a service, search, and read an operation's card on the page.
+
 ## With an AI agent
 
 With the [Claude Code plugin](claude-code-plugin.md), you do not run these commands yourself: the `sources` and `widget-develop` skills call them when an agent needs an API fact, and `/zoho-studio:setup` installs the agent docs. Ask the agent as usual — "create a folder in WorkDrive from the widget" — and it names the operation and the scopes it found.

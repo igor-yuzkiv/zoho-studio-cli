@@ -1,5 +1,8 @@
 import type {
+    ApiDocsServiceSummary,
     ApiError,
+    ApiOperationCard,
+    ApiOperationEntry,
     ArtifactGroupSummary,
     CreateProfileRequest,
     FileEntry,
@@ -47,6 +50,11 @@ function withPath(endpoint: string, path: string, extra: Record<string, string> 
 export const api = {
     getProject: () => request<ProjectInfo>('api/project'),
     getGroups: () => request<ArtifactGroupSummary[]>('api/groups'),
+    getApiDocsServices: () => request<ApiDocsServiceSummary[]>('api/docs/api/services'),
+    getApiOperations: (service: string, query: string) =>
+        request<ApiOperationEntry[]>(`api/docs/api/operations?${new URLSearchParams(query ? { service, q: query } : { service })}`),
+    getApiOperation: (service: string, id: string) =>
+        request<ApiOperationCard>(`api/docs/api/operation?${new URLSearchParams({ service, id })}`),
     getTree: (path: string, depth = 1) => request<FileEntry>(withPath('api/tree', path, { depth: String(depth) })),
     getJson: (path: string) => request<JsonBundle>(withPath('api/json', path)),
     getFileText: async (path: string) => {
