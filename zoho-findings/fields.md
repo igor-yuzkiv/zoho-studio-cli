@@ -59,3 +59,17 @@
   "Dependent field is missing"; with `textarea.type: "large"` it was created
 - **In our code:** `fields/textarea/textarea.field.ts` sends `textarea.type: "small"` when the
   migration names no size
+
+## Fields cannot be added to system modules
+
+- **Observed:** 2026-11-29, EU sandbox org, a widget creating a field in Attachments through
+  `POST /crm/v8/settings/fields`, in a test of a WorkDrive widget
+- **Spec says:** `NOT_SUPPORTED` is listed among the create errors, with the example message
+  "Field is already used" (fields.yaml:6774-6782); not which modules take new fields
+- **Actually:** the request answered `400 NOT_SUPPORTED` — "Field creation not supported for the
+  given module". Attachments' metadata has `editable: false`, `show_as_tab: false` and
+  `status: system_hidden`; a module list filtered by `editable`, `show_as_tab` and
+  `status !== 'system_hidden'` left no such module
+- **Assumed:** every module with `editable: false` refuses new fields; which of the three flags is
+  the decisive one was not checked separately
+- **In our code:** nothing yet

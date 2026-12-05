@@ -381,7 +381,7 @@
 - **`zrc.request([requestConfig])`** — `documented` · [source](https://github.com/zoho/embeddedApp-js-sdk/blob/1.5/lib/ZohoCrmHelper.js#L5914) · [docs](https://www.zohocrm.dev/explore/widgets/v1.5/zrc)
   - `[requestConfig]` ZrcRequestConfig — Optional request configuration
   - Повертає: Promise<ZrcResponse>
-  - Нотатка: Відносний шлях, що починається з `/crm/` (API v7 і новіші), викликає CRM від імені користувача, без конекшена і його scope. `File` спершу читай у пам'ять (`await file.arrayBuffer()`): `File` з вибору файлу падає з `net::ERR_ACCESS_DENIED`. Те саме стосується `zrc.get`, `post` та інших методів.
+  - Нотатка: Відносний шлях, що починається з `/crm/` (API v7 і новіші), викликає CRM від імені користувача, без конекшена і його scope. `File` спершу читай у пам'ять (`await file.arrayBuffer()`): `File` з вибору файлу падає з `net::ERR_ACCESS_DENIED`. Те саме стосується `zrc.get`, `post` та інших методів. Список, у якому нічого немає, може відповісти `204` з порожнім `data` (`GET /crm/v8/settings/variables` в організації без змінних): порожню відповідь сприймай як порожній список. Невдалий запит відхиляється об'єктом `{ error, request, response }`, а не задокументованим `details`: статус бери з `response.status`, помилку Zoho — з `response.data`, а сире відхилення пиши в журнал.
 - **`zrc.createInstance([requestConfig])`** — `documented` · [source](https://github.com/zoho/embeddedApp-js-sdk/blob/1.5/lib/ZohoCrmHelper.js#L5920) · [docs](https://www.zohocrm.dev/explore/widgets/v1.5/zrc)
   - `[requestConfig]` ZrcRequestConfig — Optional request configuration
   - Повертає: CustomZrc
