@@ -65,6 +65,19 @@ describe('installApiSpec from git', () => {
         expect(await installApiSpec(service, specsPath)).toMatchObject({ status: 'left-alone' })
         expect(await readFile(join(specsPath, 'demo-oas', 'mine.txt'), 'utf8')).toBe('x')
     })
+
+    test('leaves a clone of another repository alone instead of pulling it', async () => {
+        const origin = await makeOrigin()
+        const fork: ApiDocsService = { name: 'demo', title: 'Demo', source: { kind: 'git', url: origin }, dirName: 'demo-oas', specPath: '.' }
+        await installApiSpec(fork, specsPath)
+        await writeFile(join(origin, 'b.json'), '{}')
+        git(origin, 'add', '.')
+        git(origin, 'commit', '-q', '-m', 'second')
+        const service: ApiDocsService = { ...fork, source: { kind: 'git', url: join(root, 'official') } }
+
+        expect(await installApiSpec(service, specsPath)).toMatchObject({ status: 'left-alone', detail: expect.stringContaining(origin) })
+        expect(existsSync(join(specsPath, 'demo-oas', 'b.json'))).toBe(false)
+    })
 })
 
 describe('installApiSpec from a zip archive', () => {
@@ -109,6 +122,27 @@ describe('installApiSpec from a zip archive', () => {
 
         expect(await installApiSpec(service, specsPath)).toMatchObject({ status: 'failed', detail: expect.stringContaining('503') })
         expect(existsSync(join(specsPath, 'books-oas', 'contacts.yml'))).toBe(true)
+    })
+
+    test('fails on a broken archive, keeps the installed spec and leaves no staging folder', async () => {
+        await installApiSpec(service, specsPath)
+        archive = new TextEncoder().encode('not a zip archive')
+
+        expect(await installApiSpec(service, specsPath)).toMatchObject({ status: 'failed' })
+        expect(existsSync(join(specsPath, 'books-oas', 'contacts.yml'))).toBe(true)
+        expect(existsSync(join(specsPath, 'books-oas.download'))).toBe(false)
+    })
+
+    test('unpacks an entry with ../ in its name inside the spec folder, not next to it', async () => {
+        const dir = join(root, 'zip3')
+        await mkdir(join(dir, 'inner'), { recursive: true })
+        await writeFile(join(dir, 'escape.yml'), 'openapi: 3.0.0')
+        Bun.spawnSync(['zip', '-q', '../out.zip', '../escape.yml'], { cwd: join(dir, 'inner') })
+        archive = new Uint8Array(await Bun.file(join(dir, 'out.zip')).arrayBuffer())
+
+        expect(await installApiSpec(service, specsPath)).toMatchObject({ status: 'installed' })
+        expect(existsSync(join(specsPath, 'escape.yml'))).toBe(false)
+        expect(existsSync(join(specsPath, 'books-oas', 'escape.yml'))).toBe(true)
     })
 })
 

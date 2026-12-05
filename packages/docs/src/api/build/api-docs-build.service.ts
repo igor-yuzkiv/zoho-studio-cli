@@ -94,6 +94,8 @@ export async function buildApiDocs(service: ApiDocsService, docsPath = resolveDo
 
     const operations = []
     for (const entry of await listOperations(service, specPath, files)) operations.push(await buildApiOperationCard(entry, specPath))
+    // An empty result means the spec moved (a renamed version folder, say); keep the previous data instead.
+    if (operations.length === 0) throw new Error(`No operations found in ${specPath}`)
 
     const data: ApiDocsData = { formatVersion: apiDocsFormatVersion, fingerprint: key, service: service.name, operations }
     await mkdir(dirname(dataPath), { recursive: true })

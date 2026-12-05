@@ -20,7 +20,8 @@ For all five services the step takes about 5 seconds the first time and about 2 
 - **A git spec** is cloned once with the latest commit only, then updated with `git pull --ff-only`.
 - **A zip spec** is downloaded on every run, about 1 MB for both archives. The sha256 of the archive is kept next to the unpacked files. A different archive replaces the files; the new archive is unpacked next to the old files first, so a failed unpack keeps the previous spec.
 - **The agent docs** of a service are built again only when its spec files changed or the docs were built by another version of their format. They hold every operation ready to print, about 6.5 MB for the five services, so [`docs:api:search`](api-search.md) and [`docs:api:show`](api-show.md) only read them.
-- **A folder in another state** — a folder that is not a git clone, or files setup did not unpack — is left as it is, reported as `spec left-alone`, and gets no docs.
+- **A folder in another state** — a folder that is not a git clone, a clone of another repository than the source in the table below, or files setup did not unpack — is left as it is, reported as `spec left-alone`, and gets no docs.
+- **A spec with no operations** — say, Zoho renamed the version folder — fails the build, and the previous docs of the service stay.
 - **A failure** of one service does not stop the others or the installation of the CLI. Setup names the services whose docs are not up to date and exits with code `1`.
 
 The specs live in `~/.zoho-studio/references/`, or under `ZOHO_STUDIO_HOME` when it is set; the built docs sit next to them in `.docs/api/`. The step needs `git` and `unzip`. The plugin's `/zoho-studio:setup` runs `bun run setup`.

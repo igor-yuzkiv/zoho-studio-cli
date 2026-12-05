@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { rm, writeFile } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import {
@@ -52,6 +52,20 @@ describe('buildApiDocs', () => {
         await buildApiDocs(findApiDocsService('crm')!, docsPath)
 
         expect((await searchApiOperations([''], { docsPath, service: 'crm' })).map((entry) => entry.file)).toEqual(['fields/fields.yaml'])
+    })
+
+    test('fails and keeps the previous data when the spec folder is gone or holds no operations', async () => {
+        const workdrive = findApiDocsService('workdrive')!
+        await buildApiDocs(workdrive, docsPath)
+        const specFolder = join(docsPath, 'zohoworkdrive-oas/v1.0')
+
+        await rm(specFolder, { recursive: true })
+        await expect(buildApiDocs(workdrive, docsPath)).rejects.toThrow()
+
+        await mkdir(specFolder)
+        await writeFile(join(specFolder, 'empty.json'), JSON.stringify({ paths: {} }))
+        await expect(buildApiDocs(workdrive, docsPath)).rejects.toThrow('No operations found')
+        expect((await listApiOperations('workdrive', { docsPath })).length).toBeGreaterThan(0)
     })
 })
 

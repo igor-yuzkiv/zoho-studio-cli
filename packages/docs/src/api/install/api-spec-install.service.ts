@@ -15,6 +15,11 @@ async function isEmptyDir(path: string): Promise<boolean> {
     return (await readdir(path)).length === 0
 }
 
+function sameRemote(left: string, right: string): boolean {
+    const normalize = (url: string) => url.trim().replace(/\/+$/, '').replace(/\.git$/, '')
+    return normalize(left) === normalize(right)
+}
+
 async function installGitSpec(service: ApiDocsService, url: string, targetPath: string): Promise<ApiSpecInstallResult> {
     if (!existsSync(targetPath) || (await isEmptyDir(targetPath))) {
         const clone = run(['git', 'clone', '--quiet', '--depth', '1', url, targetPath])
@@ -24,6 +29,11 @@ async function installGitSpec(service: ApiDocsService, url: string, targetPath: 
     const topLevel = run(['git', 'rev-parse', '--show-toplevel'], targetPath)
     if (!topLevel.ok || (await realpath(topLevel.output)) !== (await realpath(targetPath))) {
         return { service: service.name, status: 'left-alone', detail: `${targetPath} is not a git clone of ${url}` }
+    }
+
+    const origin = run(['git', 'remote', 'get-url', 'origin'], targetPath)
+    if (!origin.ok || !sameRemote(origin.output, url)) {
+        return { service: service.name, status: 'left-alone', detail: `${targetPath} is a clone of ${origin.output || 'no origin'}, not of ${url}` }
     }
 
     const before = run(['git', 'rev-parse', 'HEAD'], targetPath).output
@@ -58,6 +68,7 @@ async function installZipSpec(service: ApiDocsService, url: string, targetPath: 
 
     // Unpack next to the target and swap, so a failed unpack leaves the previous spec in place.
     const stagingPath = `${targetPath}.download`
+    const previousPath = `${targetPath}.previous`
     await rm(stagingPath, { recursive: true, force: true })
     await mkdir(stagingPath, { recursive: true })
     const archivePath = join(stagingPath, 'archive.zip')
@@ -71,8 +82,10 @@ async function installZipSpec(service: ApiDocsService, url: string, targetPath: 
     }
 
     await writeFile(join(stagingPath, apiSpecArchiveHashFileName), `${hash}\n`)
-    await rm(targetPath, { recursive: true, force: true })
+    await rm(previousPath, { recursive: true, force: true })
+    if (existsSync(targetPath)) await rename(targetPath, previousPath)
     await rename(stagingPath, targetPath)
+    await rm(previousPath, { recursive: true, force: true })
 
     return { service: service.name, status: exists ? 'updated' : 'installed' }
 }
