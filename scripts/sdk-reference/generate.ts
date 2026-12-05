@@ -13,7 +13,7 @@ import { join } from 'node:path'
 import { parseSdkSource, renderSdkReference, type SdkNotes } from './sdk-reference.utils'
 
 const sourceFiles = ['lib/ZSDK.js', 'lib/ZohoCrmHelper.js']
-const referencePath = 'skills/widget-develop/references/embedded-sdk.md'
+const referencePath = 'references/crm/widgets/embedded-sdk.md'
 const repositoryRoot = join(import.meta.dir, '../..')
 const outputs = {
     en: join(repositoryRoot, 'plugins/claude/zoho-studio', referencePath),

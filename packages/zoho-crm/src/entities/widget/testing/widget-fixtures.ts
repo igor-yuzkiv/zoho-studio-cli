@@ -20,6 +20,14 @@ export interface WidgetFixtureTestInfo {
     titlePath: string[]
 }
 
+/**
+ * Where a run of a test writes `calls.json` and its screenshots. Spelled out because this file cannot
+ * import the resolver the CLI uses; `widget-fixtures.spec.ts` keeps the two equal.
+ */
+export function resolveWidgetResultsDirPath(projectPath: string, widgetName: string, runName: string): string {
+    return join(projectPath, 'widgets', 'zoho-crm', widgetName, 'results', runName)
+}
+
 /** Where `z-crm:widgets:serve` listens unless told otherwise; the Playwright config starts it there. */
 export const defaultWidgetEmulatorUrl = 'http://127.0.0.1:4610'
 
@@ -139,7 +147,7 @@ function createWidgetPage(page: WidgetFixturePage, testInfo: WidgetFixtureTestIn
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ widget, scenario, use, mocks }),
             })
-            resultsDir = join(projectPath, 'widgets', widget, 'results', toRunName(testInfo))
+            resultsDir = resolveWidgetResultsDirPath(projectPath, widget, toRunName(testInfo))
             await page.goto(session!.url)
             await page.waitForFunction(
                 'window.__zohoStudio && (window.__zohoStudio.ready || window.__zohoStudio.error)',

@@ -86,7 +86,7 @@ The card holds what a call needs: the scopes to give the connection, the paramet
 
 ## With an AI agent
 
-With the [Claude Code plugin](claude-code-plugin.md), you do not run these commands yourself: the `sources` and `widget-develop` skills call them when an agent needs an API fact, and `/zoho-studio:setup` installs the agent docs. Ask the agent as usual — "create a folder in WorkDrive from the widget" — and it names the operation and the scopes it found.
+With the [Claude Code plugin](claude-code-plugin.md), you do not run these commands yourself: the `sources` and `crm-widget-develop` skills call them when an agent needs an API fact, and `/zoho-studio:setup` installs the agent docs. Ask the agent as usual — "create a folder in WorkDrive from the widget" — and it names the operation and the scopes it found.
 
 ## Check it works
 

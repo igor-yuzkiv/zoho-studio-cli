@@ -1,6 +1,6 @@
 # `zoho-studio z-crm:widgets:make`
 
-Creates `widgets/<name>/` for a widget: its description, a scenario that opens one record, a mocks file that answers reading it, and a Playwright test — a folder that runs as is with [`z-crm:widgets:serve`](serve.md). It asks nothing, so an agent can call it.
+Creates `widgets/zoho-crm/<name>/` for a widget: its description, a scenario that opens one record, a mocks file that answers reading it, and a Playwright test — a folder that runs as is with [`z-crm:widgets:serve`](serve.md). It asks nothing, so an agent can call it.
 
 ```bash
 zoho-studio z-crm:widgets:make --name=deal-card --url=http://127.0.0.1:5000/app/widget.html
@@ -8,10 +8,10 @@ zoho-studio z-crm:widgets:make -n deal-card -u http://127.0.0.1:5000/ -l "Custom
 ```
 
 ```text
-Created widgets/deal-card/widget.json
-Created widgets/deal-card/testing/scenarios/default.ts
-Created widgets/deal-card/testing/mocks/record.ts
-Created widgets/deal-card/testing/tests/deal-card.spec.ts
+Created widgets/zoho-crm/deal-card/widget.json
+Created widgets/zoho-crm/deal-card/testing/scenarios/default.ts
+Created widgets/zoho-crm/deal-card/testing/mocks/record.ts
+Created widgets/zoho-crm/deal-card/testing/tests/deal-card.spec.ts
 Created playwright.config.ts
 ```
 
@@ -22,7 +22,7 @@ Created playwright.config.ts
 - `-l, --location <type>` — where Zoho CRM shows it: `Dashboard`, `Web Tab`, `Custom Button`,
   `Custom Related List`, `Wizard`, `Signal`, `Settings`, `Blueprint`.
 - `-m, --module <api_name>` — the module of the sample record, `Leads` by default.
-- `-s, --source <path>` — where the widget's code is, relative to the widget folder or absolute. Leave it out when the code is in `widgets/<name>/src/`: that folder is the default.
+- `-s, --source <path>` — where the widget's code is, relative to the widget folder or absolute. Leave it out when the code is in `widgets/zoho-crm/<name>/src/`: that folder is the default.
 - `-r, --run <command>` — the shell command that starts the widget, stored as `run.command`; with it the emulator starts the widget itself (see [`serve`](serve.md#starting-the-widget)).
 
 ## What it writes

@@ -4,7 +4,7 @@ import { getProjectSettings } from '@zoho-studio/core'
 import { scaffoldWidget, widgetLocations, type WidgetLocation } from '@zoho-studio/zoho-crm/widget'
 
 export const makeWidgetCommand = new Command('z-crm:widgets:make')
-    .description('Create widgets/<name>/ with a description, a scenario, mocks and a Playwright test')
+    .description('Create widgets/zoho-crm/<name>/ with a description, a scenario, mocks and a Playwright test')
     .requiredOption('-n, --name <name>', 'Folder name of the widget')
     .requiredOption('-u, --url <url>', 'Address the widget already runs at, e.g. http://127.0.0.1:5000/app/widget.html')
     .option('-l, --location <type>', `Where Zoho CRM shows it: ${widgetLocations.map((location) => `"${location}"`).join(', ')}`)

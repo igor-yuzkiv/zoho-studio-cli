@@ -84,7 +84,7 @@ onBeforeUnmount(() => window.removeEventListener('message', onHarnessMessage))
     <EmptyState
         v-else-if="widgets && widgets.length === 0"
         title="No widgets yet"
-        message="Describe one in widgets/<name>/widget.json, or run: zoho-studio z-crm:widgets:make --name=<name> --url=<address>"
+        message="Describe one in widgets/zoho-crm/<name>/widget.json, or run: zoho-studio z-crm:widgets:make --name=<name> --url=<address>"
     />
     <div v-else-if="widgets" class="grid h-full min-h-0 grid-cols-[14rem_1fr_22rem]">
         <nav class="min-h-0 overflow-y-auto border-r border-line bg-surface p-2" aria-label="Widgets">

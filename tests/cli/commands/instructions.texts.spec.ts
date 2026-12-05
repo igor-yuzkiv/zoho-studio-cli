@@ -38,4 +38,13 @@ describe('instruction texts', () => {
 
         expect(misnamed).toEqual([])
     })
+
+    test('the z-crm guide says what to check in the pulled files before creating a field', () => {
+        const guide = instructionTexts[instructionTextKey('z-crm')] ?? ''
+
+        expect(guide).toContain('ignoring case')
+        expect(guide).toContain('`editable: true`')
+        expect(guide).toContain('`show_as_tab: true`')
+        expect(guide).toContain('`system_hidden`')
+    })
 })

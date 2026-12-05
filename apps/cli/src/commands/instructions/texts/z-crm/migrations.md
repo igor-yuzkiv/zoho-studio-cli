@@ -49,6 +49,8 @@ export default defineMigration({
 
 One file — one action. Profile names come from `data/zoho-crm/profiles/` (`z-crm:profiles:pull`);
 existing modules and fields from `data/zoho-crm/modules/` — read them before writing an `update`.
+What to look for there — an existing field under another case, a module that refuses new fields —
+is in `zoho-studio instructions z-crm`, "Before creating a field or a module".
 
 ## Field types
 

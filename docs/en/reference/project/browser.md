@@ -45,7 +45,7 @@ because the project is not logged in offers the same button.
 
 ## Widgets
 
-The **Widgets** tab lists the widgets in `widgets/`. Pick one and a scenario, and **Open** shows the
+The **Widgets** tab lists the widgets in `widgets/zoho-crm/`. Pick one and a scenario, and **Open** shows the
 widget the way [`z-crm:widgets:serve`](../crm-widgets/serve.md) runs it; the panel beside it
 lists every SDK call with its arguments and answer as the widget makes it, and sends events to it.
 
@@ -95,7 +95,7 @@ would leave `data/` is refused.
 | `POST /api/profiles` | creates a profile: `{ "name": "acme", "clientId": "…", "clientSecret": "…" }`; `409` when the name is taken |
 | `POST /api/login` | starts a login: `{ "profile": "acme" }`; `409` while one waits for approval |
 | `GET /api/events` | a server-sent event stream with every change to a pull or the login |
-| `GET /api/widgets` | the widgets in `widgets/`: name, url, location, default scenario, scenarios |
+| `GET /api/widgets` | the widgets in `widgets/zoho-crm/`: name, url, location, default scenario, scenarios |
 | `POST /api/widgets/sessions` | opens a widget on the emulator: `{ "widget": "deal-card", "scenario": "saves" }` → `{ id, url, origin, scenario }` |
 | `GET /api/docs/api/services` | every service of the agent docs: name, title, whether its docs are built, operation count |
 | `GET /api/docs/api/operations?service=&q=` | every operation of a service, or with `q` the operations holding every word (across all services when `service` is left out), up to 200; `400` for an unknown service |

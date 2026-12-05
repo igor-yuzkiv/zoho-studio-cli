@@ -8,7 +8,7 @@ import type {
     WidgetScenario,
     WidgetSdkPayload,
 } from '../widget.types'
-import { resolveWidgetSdkCall } from '../widget.utils'
+import { resolveWidgetSdkCall, widgetRelativeDirPath } from '../widget.utils'
 
 export interface WidgetSdkAnswer {
     ok: boolean
@@ -57,7 +57,7 @@ export async function createWidgetSession(
     const loadedScenario = await loadWidgetScenario(projectPath, widgetName, resolvedScenarioName)
     const useMocks = async (names: unknown = [], where: string): Promise<WidgetMocks> => {
         if (!Array.isArray(names) || names.some((name) => typeof name !== 'string')) {
-            throw new Error(`${where}: "use" must be a list of names of files in widgets/${widgetName}/testing/mocks/.`)
+            throw new Error(`${where}: "use" must be a list of names of files in ${widgetRelativeDirPath(widgetName)}/testing/mocks/.`)
         }
 
         const sets = await Promise.all(names.map((name) => loadWidgetMocks(projectPath, widgetName, name)))
@@ -124,7 +124,7 @@ export async function createWidgetSession(
 
         throw {
             code: 'ZOHO_STUDIO_NO_MOCK',
-            message: `No mock for ${method}. Add "${method}" to widgets/${widgetName}/testing/scenarios/${resolvedScenarioName ?? '<scenario>'}.ts or to a file in widgets/${widgetName}/testing/mocks/ the scenario uses.`,
+            message: `No mock for ${method}. Add "${method}" to ${widgetRelativeDirPath(widgetName)}/testing/scenarios/${resolvedScenarioName ?? '<scenario>'}.ts or to a file in ${widgetRelativeDirPath(widgetName)}/testing/mocks/ the scenario uses.`,
         }
     }
 
