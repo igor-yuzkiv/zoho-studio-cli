@@ -33,7 +33,7 @@ An address built in code takes the DC from one of these, never a constant: the s
 ## OAuth scopes
 
 - A scope is `<Service>.<resource>.<operation>`: `ZohoCRM.modules.READ`, `ZohoCRM.settings.variables.CREATE`, `WorkDrive.files.ALL`. Each service has its own; a CRM scope gives nothing in WorkDrive.
-- The scopes an operation needs are in its documentation — for the CRM, in the operation's `security` in the OpenAPI spec (see the skill) and at https://www.zoho.com/crm/developer/docs/api/v8/scopes.html.
+- The scopes an operation needs are in its documentation. For the services in the `docs:api` column below, `zoho-studio docs:api:show <operationId>` prints them; for the CRM also https://www.zoho.com/crm/developer/docs/api/v8/scopes.html.
 - A missing scope answers `OAUTH_SCOPE_MISMATCH` or `invalid oauth scope`.
 
 ## Connections
@@ -62,17 +62,20 @@ The widget SDK's methods and how they behave are in the reference of `/zoho-stud
 
 ## Services
 
-An empty context7 cell means no library was found there yet; search again by the service's name.
+An empty context7 cell means no library was found there yet; search again by the service's name. The `docs:api` column names the service for `zoho-studio docs:api` — its spec is installed by `/zoho-studio:setup` — or what is known about its spec otherwise.
 
-| Service | API documentation | context7 |
-|---|---|---|
-| CRM | https://www.zoho.com/crm/developer/docs/ | `/websites/zoho_crm_developer_api_v8`, see the skill |
-| WorkDrive | https://workdrive.zoho.com/apidocs/v1/overview | — |
-| Books | https://www.zoho.com/books/api/v3/introduction/ | `/websites/zoho_books_api_v3` |
-| Desk | https://desk.zoho.com/DeskAPIDocument | `/websites/desk_zoho_deskapidocument` |
-| Projects | https://projects.zoho.com/api-docs | `/websites/projects_zoho_api-docs` |
-| Creator | https://www.zoho.com/creator/help/api/v2.1/ | — |
-| Analytics | https://www.zoho.com/analytics/api/v2/ | — |
-| People | https://www.zoho.com/people/api/overview.html | — |
+| Service | API documentation | context7 | `docs:api` |
+|---|---|---|---|
+| CRM | https://www.zoho.com/crm/developer/docs/ | `/websites/zoho_crm_developer_api_v8`, see the skill | `crm` |
+| WorkDrive | https://workdrive.zoho.com/apidocs/v1/overview | — | `workdrive` |
+| Books | https://www.zoho.com/books/api/v3/introduction/ | `/websites/zoho_books_api_v3` | `books` |
+| Inventory | https://www.zoho.com/inventory/api/v1/introduction/ | — | `inventory` |
+| Desk | https://desk.zoho.com/DeskAPIDocument | `/websites/desk_zoho_deskapidocument` | `desk` |
+| Projects | https://projects.zoho.com/api-docs | `/websites/projects_zoho_api-docs` | no official spec found |
+| Creator | https://www.zoho.com/creator/help/api/v2.1/ | — | no official spec found |
+| Analytics | https://www.zoho.com/analytics/api/v2/ | — | a spec exists (github.com/zoho/analytics-oas), not installed |
+| People | https://www.zoho.com/people/api/overview.html | — | no official spec found |
+
+Other services with an official spec that zoho-studio does not install: Mail, Vani, Show, Lens, Assist (`github.com/zoho/<name>-oas`), Invoice, Billing, Expense, Cliq (an `openapi-all.zip` on the API pages). Bigin and Recruit have empty spec repositories.
 
 A service missing here: search context7 by its name, then its site's developer or API pages. Its scopes, its domain on `zohoapis` and its error format are what to find first.

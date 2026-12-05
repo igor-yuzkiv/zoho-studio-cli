@@ -27,14 +27,14 @@ Every install or update runs only after the person agreed to that specific actio
   - It stops when `~/.local/bin/zoho-studio` is something else — a link to another clone or a file — and says what is there. Show that to the person; rerun with `--force` only with their agreement.
   - When `~/.local/bin` is not on `PATH`, it prints the line to add for the person's shell. Pass the line on; do not edit their shell files.
 
-### crm-oas — the OpenAPI spec of Zoho CRM
+### Zoho API specs — for `zoho-studio docs:api`
 
-- **Needed by:** skills that look up the Zoho CRM REST API from a first-hand source instead of memory.
-- **Where:** `~/.zoho-studio/references/crm-oas` — a git clone of https://github.com/zoho/crm-oas.
-- **Check:** the folder exists and is a git repository (`git -C ~/.zoho-studio/references/crm-oas rev-parse`); then `fetch --quiet` and `status -sb` show whether it is behind.
-- **Install:** `git clone https://github.com/zoho/crm-oas ~/.zoho-studio/references/crm-oas` (creates `~/.zoho-studio/references/` if needed).
-- **Update:** `git -C ~/.zoho-studio/references/crm-oas pull --ff-only`.
-- **Not a git repository:** something else is in the folder — tell the person and leave it.
+- **Needed by:** skills that look up an operation of the CRM, Desk, WorkDrive, Books or Inventory API from a first-hand source instead of memory (`zoho-studio docs:api:search` and `docs:api:show`).
+- **Where:** `~/.zoho-studio/references/` — `crm-oas`, `zohodesk-oas`, `zohoworkdrive-oas` (git clones of `github.com/zoho/<name>`), `books-oas`, `inventory-oas` (unpacked zip archives from Zoho's API pages).
+- **Check and update:** `cd <clone> && bun run api-specs` — it installs what is missing, updates what changed, and prints a line per service: `installed`, `updated`, `current`, `left-alone` or `failed`. It needs the zoho-studio clone (above), `git` and `unzip`. Every run downloads the two zip archives (about 1 MB together) to compare them.
+- **`left-alone`:** the folder holds something else — a non-git folder, or files the script did not unpack. Tell the person what the line says and leave it.
+- **`failed`:** pass the reason on; the other services are not affected.
+- **No `unzip`:** Books and Inventory fail with it missing. It comes with macOS; on Linux the system's package manager installs it (`sudo apt install unzip` on Debian and Ubuntu) — show the person the command first.
 
 ### context7 — documentation MCP server (optional)
 
