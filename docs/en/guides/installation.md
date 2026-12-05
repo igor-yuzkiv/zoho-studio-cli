@@ -45,6 +45,14 @@ bun run setup
 
 Setup never pulls on its own: it builds whatever the clone holds. Running it again is safe — a link that already points at this clone is left as it is.
 
+## Zoho API specs
+
+```bash
+bun run api-specs
+```
+
+`bun run api-specs` installs the OpenAPI specs of Zoho CRM, Desk, WorkDrive, Books and Inventory into `~/.zoho-studio/references/`, where [`zoho-studio docs:api:search`](../reference/api-docs/search.md) looks up operations of their APIs. It needs `git` and `unzip`, and it is optional: the rest of the CLI works without it. Run it again to update the specs. What it installs and which services are not covered is in [API specs](../reference/api-docs/specs.md).
+
 ## Next
 
 [Quick start](quick-start.md) — from nothing to downloaded files in a few minutes.
