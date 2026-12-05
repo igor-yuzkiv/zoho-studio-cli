@@ -28,6 +28,8 @@ bun run setup      # updates the CLI of the same version
 
 Or let `/zoho-studio:setup` do both. Then `/reload-plugins` or a new session, and `/zoho-studio:setup` once more. Claude Code reads the plugin straight from the clone, so the branch or tag the clone is on decides which version you get; keep it on `master` for released versions.
 
+The plugin keeps a project's findings with its `/zoho-studio:findings` skill. A project created by an older `zoho-studio init` has its own copy of that skill in `.claude/skills/findings/`; Claude Code loads both, and they compete for the same requests, so delete the folder.
+
 ## Remove
 
 ```bash

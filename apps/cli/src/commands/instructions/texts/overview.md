@@ -27,9 +27,10 @@ current folder, so they work from any subfolder; outside a project they stop and
 - `logs/zoho-studio-cli.log` — structured JSON log of every command; details of a failure are there.
 - `findings/` — the project's findings: how Zoho really behaves where it differs from the docs
   (`findings/zoho/<service>/`), and where zoho-studio works unlike what is described
-  (`findings/zoho-studio/`). No command reads or writes it; the project's `findings` skill (`.claude/skills/findings/`) keeps it.
-- `CLAUDE.md` — what an agent reads first in the project; `init` writes a short one, and the team
-  adds what the project's agents should know.
+  (`findings/zoho-studio/`). No command reads or writes it; the `/zoho-studio:findings` skill of the plugin keeps it.
+- `CLAUDE.md` — what an agent reads first in the project; `init` writes a short one — where to
+  start, the layout, what to check in `data/zoho-crm/` and `findings/` before designing — and the
+  team adds what the project's agents should know.
 
 ## Where to start
 

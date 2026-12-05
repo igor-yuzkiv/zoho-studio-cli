@@ -101,15 +101,19 @@ function recordMocksTemplate(): string {
 export default defineWidgetMocks({
     'API.getRecord': { data: [{ id: '1000000000001' }] },
     // 'API.updateRecord': ({ APIData }) => ({ data: [{ code: 'SUCCESS', details: { id: APIData.id } }] }),
+    // A CRM list that finds nothing answers 204 with an empty body:
+    // 'ZRC.get': { $response: { status: 204, headers: {}, data: null } },
+    // zrc rejects with { error, request, response }; Zoho's error is in response.data:
+    // 'ZRC.post': { $reject: { error: {}, request: {}, response: { status: 400, data: { code: 'NOT_SUPPORTED', message: 'Field creation not supported for the given module', status: 'error' } } } },
 })
 `
 }
 
 function testTemplate(widgetName: string): string {
-    return `import { test as base, expect } from '@playwright/test'
-import { createWidgetFixtures } from '@zoho-studio/zoho-crm/widget-testing'
+    return `import { test as base, expect, type FrameLocator } from '@playwright/test'
+import { widgetFixtures, type WidgetFixtures } from '@zoho-studio/zoho-crm/widget-testing'
 
-const test = createWidgetFixtures(base)
+const test = base.extend<WidgetFixtures<FrameLocator>>(widgetFixtures())
 
 test('${widgetName} opens on a record', async ({ widgetPage }) => {
     await widgetPage.open({ widget: '${widgetName}', scenario: 'default' })

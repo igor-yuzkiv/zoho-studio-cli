@@ -381,7 +381,7 @@ Status: `documented` — on Zoho's docs site (zohocrm.dev): a JSDoc block, from 
 - **`zrc.request([requestConfig])`** — `documented` · [source](https://github.com/zoho/embeddedApp-js-sdk/blob/1.5/lib/ZohoCrmHelper.js#L5914) · [docs](https://www.zohocrm.dev/explore/widgets/v1.5/zrc)
   - `[requestConfig]` ZrcRequestConfig — Optional request configuration
   - Returns: Promise<ZrcResponse>
-  - Note: A relative path starting with `/crm/` (API v7 or later) calls the CRM as the signed-in user, without a connection and without its scopes. Read a `File` into memory (`await file.arrayBuffer()`) before sending it: a `File` from the picker fails with `net::ERR_ACCESS_DENIED`. The same holds for `zrc.get`, `post` and the other methods.
+  - Note: A relative path starting with `/crm/` (API v7 or later) calls the CRM as the signed-in user, without a connection and without its scopes. Read a `File` into memory (`await file.arrayBuffer()`) before sending it: a `File` from the picker fails with `net::ERR_ACCESS_DENIED`. The same holds for `zrc.get`, `post` and the other methods. A list that finds nothing may answer `204` with an empty `data` (`GET /crm/v8/settings/variables` in an org without variables): treat an empty answer as an empty list. A failed request rejects with `{ error, request, response }`, not the documented `details`: read the status from `response.status` and Zoho's error from `response.data`, and log the raw rejection.
 - **`zrc.createInstance([requestConfig])`** — `documented` · [source](https://github.com/zoho/embeddedApp-js-sdk/blob/1.5/lib/ZohoCrmHelper.js#L5920) · [docs](https://www.zohocrm.dev/explore/widgets/v1.5/zrc)
   - `[requestConfig]` ZrcRequestConfig — Optional request configuration
   - Returns: CustomZrc

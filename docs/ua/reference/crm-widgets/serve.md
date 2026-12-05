@@ -111,7 +111,18 @@ export default defineWidgetScenario({
 Ключ моку — ім'я методу SDK. Дані вирішують проміс віджета, а `{ $reject: value }` відхиляє його з
 `value`; функція отримує аргументи виклику, і з тим, що вона повертає, відбувається те саме, а те, що
 вона кидає, відхиляє проміс. `Error` надсилається як
-`{ code: 'ZOHO_STUDIO_ERROR', message }`. Файли сценаріїв і моків імпортуються заново для кожної сесії, тож правка діє з наступної сесії без перезапуску.
+`{ code: 'ZOHO_STUDIO_ERROR', message }`. Файли сценаріїв і моків імпортуються заново для кожної сесії, тож правка діє з наступної сесії без перезапуску. Стан, який мок-файл тримає у власних змінних, живе одну сесію, від `widgetPage.open` до кінця тесту, і в наступній починається заново.
+
+Мок відповідає так, як Zoho, а не так, як очікує віджет. Бери відповідь зі специфікації Zoho, довідника SDK і `findings/` проєкту: мок, написаний з очікувань віджета, тримає тести зеленими на поведінці, якої в Zoho немає.
+
+Віджет отримує значення відхилення як є, тож давай `$reject` ту форму, якою відхиляє Zoho:
+
+- Метод SDK (`API.*`, `META.*`, …) відхиляє з `{ code, message, details }`.
+- `zrc` відхиляє з `{ error, request, response }`, без `details`. Статус лежить у `response.status`, а помилка Zoho — у `response.data`:
+
+```ts
+'ZRC.post': { $reject: { error: {}, request: {}, response: { status: 400, data: { code: 'NOT_SUPPORTED', message: 'Field creation not supported for the given module', status: 'error' } } } },
+```
 
 Аргументи моку — це те, що надсилає SDK. Вони близькі до того, що передав віджет, але не завжди
 такі самі: `getRecord` приходить як `{ APIData: { Entity, RecordID } }`, `updateRecord` — як
@@ -143,7 +154,7 @@ APIData }`, — і емулятор перетворює цю пару наза�
 Мок містить тіло, яким відповідає сервіс; емулятор загортає його так, як це робить Zoho, тож тест перевіряє і те, що віджет його розгортає:
 
 - `CONNECTION.invoke` повертає `{ code: 'SUCCESS', details: { statusMessage: <мок> } }`. Мок-рядок потрапляє в `statusMessage` рядком, як у Zoho іноді приходить JSON-тіло. Виклик приходить як `{ connectionName, data: { data: { url, method, param_type, parameters, headers } } }`, де `parameters` і `headers` — JSON-рядки.
-- Виклик `zrc` — `zrc.get`, `zrc.post`, `zrc.request` та інші — має ключ за HTTP-методом: `ZRC.get`, `ZRC.post`, `ZRC.put`, `ZRC.patch`, `ZRC.delete`, `ZRC.options`, `ZRC.head`. Він приходить як `{ url, options, requestConfig }`, де `url` уже абсолютний, і повертає `{ status: 200, headers: {}, data: <мок> }`; щоб задати статус чи заголовки, мокай `{ $response: { status, headers, data } }`.
+- Виклик `zrc` — `zrc.get`, `zrc.post`, `zrc.request` та інші — має ключ за HTTP-методом: `ZRC.get`, `ZRC.post`, `ZRC.put`, `ZRC.patch`, `ZRC.delete`, `ZRC.options`, `ZRC.head`. Він приходить як `{ url, options, requestConfig }`, де `url` уже абсолютний, і повертає `{ status: 200, headers: {}, data: <мок> }`; щоб задати статус чи заголовки, мокай `{ $response: { status, headers, data } }`. Список CRM, у якому нічого не знайшлося, відповідає `204` з порожнім тілом, навіть де специфікація називає лише `200`: `'ZRC.get': { $response: { status: 204, headers: {}, data: null } }`.
 - Відносний шлях `zrc` розгортається від адреси сторінки CRM: задай у сценарії `crmUrl`, наприклад `https://crm.zoho.eu/crm/`, щоб зіграти організацію в іншому дата-центрі.
 - `File` у тілі `zrc` доходить до мока як `{}`, бо виклик іде до емулятора як JSON.
 
@@ -168,13 +179,13 @@ Zoho Studio нічого не відповідає сам. Кожен метод
 ## E2E-тести
 
 `@zoho-studio/zoho-crm/widget-testing` додає фікстуру `widgetPage` до власного `test` Playwright у
-проєкті. Сама вона Playwright не імпортує, тож у проєкті лишається одна його копія:
+проєкті. Сама вона Playwright не імпортує, тож у проєкті лишається одна його копія. Фікстуру типізує `extend` власного Playwright проєкту, а `widgetPage.frame` — `FrameLocator` того самого Playwright, тож вона працює з будь-якою версією Playwright, яку встановив проєкт:
 
 ```ts
-import { test as base, expect } from '@playwright/test'
-import { createWidgetFixtures } from '@zoho-studio/zoho-crm/widget-testing'
+import { test as base, expect, type FrameLocator } from '@playwright/test'
+import { widgetFixtures, type WidgetFixtures } from '@zoho-studio/zoho-crm/widget-testing'
 
-const test = createWidgetFixtures(base)
+const test = base.extend<WidgetFixtures<FrameLocator>>(widgetFixtures())
 
 test('saves the review', async ({ widgetPage }) => {
     await widgetPage.open({ widget: 'deal-card', scenario: 'saves' })
@@ -205,7 +216,7 @@ test('saves the review', async ({ widgetPage }) => {
 тест має свою сесію, тож паралельні тести не бачать викликів одне одного.
 
 Фікстура звертається до вже запущеного емулятора, за замовчуванням `http://127.0.0.1:4610`
-(змінити — `createWidgetFixtures(base, { emulatorUrl })` або `ZOHO_STUDIO_WIDGETS_URL`). Playwright
+(змінити — `widgetFixtures({ emulatorUrl })` або `ZOHO_STUDIO_WIDGETS_URL`). Playwright
 запускає його через `webServer`, як у конфігу, який пише `z-crm:widgets:make`:
 
 ```ts

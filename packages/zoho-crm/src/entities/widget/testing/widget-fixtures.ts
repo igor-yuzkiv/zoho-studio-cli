@@ -1,9 +1,24 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import type { FrameLocator, Page, TestInfo, TestType } from '@playwright/test'
+import type { FrameLocator, TestType } from '@playwright/test'
 
 // Playwright runs this file in Node, not Bun: it may import only node: modules and types.
+
+// The parts of Playwright's Page and TestInfo the fixture uses. The package is linked into a project
+// from the zoho-studio clone, so its own import of Playwright's types resolves to the clone's copy:
+// a Page of the project's version would not match it. Described here by shape, any version fits.
+export interface WidgetFixturePage {
+    goto(url: string): Promise<unknown>
+    waitForFunction(expression: string, arg: undefined, options: { timeout: number }): Promise<unknown>
+    evaluate<T>(expression: string): Promise<T>
+    frameLocator(selector: string): unknown
+    screenshot(options: { path: string; fullPage: boolean }): Promise<unknown>
+}
+
+export interface WidgetFixtureTestInfo {
+    titlePath: string[]
+}
 
 /** Where `z-crm:widgets:serve` listens unless told otherwise; the Playwright config starts it there. */
 export const defaultWidgetEmulatorUrl = 'http://127.0.0.1:4610'
@@ -17,15 +32,15 @@ export interface WidgetCallRecord {
     error?: unknown
 }
 
-export interface WidgetPage {
+export interface WidgetPage<TFrame = FrameLocator> {
     /**
      * Opens the widget in a fresh emulator session, so its call log is its own. `use` names files in
      * `testing/mocks/` and `mocks` are inline data; both replace the scenario's mocks of the same key
      * for this test, `mocks` last. `{ $reject: value }` rejects.
      */
     open(options: WidgetOpenOptions): Promise<void>
-    /** The widget itself, inside the harness page. */
-    readonly frame: FrameLocator
+    /** The widget itself, inside the harness page — a Playwright `FrameLocator` of the project's version. */
+    readonly frame: TFrame
     calls(): Promise<WidgetCallRecord[]>
     waitForCall(method: string, options?: { timeout?: number }): Promise<WidgetCallRecord>
     emit(name: string, data?: unknown): Promise<void>
@@ -45,14 +60,17 @@ export interface WidgetFixtureOptions {
     projectPath?: string
 }
 
+/** `TFrame` is `FrameLocator` of the project's own Playwright, so `expect` of that version takes its locators. */
+export interface WidgetFixtures<TFrame = FrameLocator> {
+    widgetPage: WidgetPage<TFrame>
+}
+
 /**
- * Adds `widgetPage` to the project's own Playwright `test`. Taking `test` as an argument keeps
- * Playwright out of this package: a linked package importing it would load a second copy.
+ * The `widgetPage` fixture for the project's own Playwright `test`:
+ * `const test = base.extend<WidgetFixtures<FrameLocator>>(widgetFixtures())`, with `FrameLocator` from `@playwright/test`. `extend` of the project's Playwright
+ * types it, so the fixture fits whatever Playwright version the project has.
  */
-export function createWidgetFixtures<TArgs extends { page: Page }, TWorker extends object>(
-    test: TestType<TArgs, TWorker>,
-    options: WidgetFixtureOptions = {}
-): TestType<TArgs & { widgetPage: WidgetPage }, TWorker> {
+export function widgetFixtures<TFrame = FrameLocator>(options: WidgetFixtureOptions = {}) {
     const emulatorUrl = (
         options.emulatorUrl ??
         process.env.ZOHO_STUDIO_WIDGETS_URL ??
@@ -60,16 +78,31 @@ export function createWidgetFixtures<TArgs extends { page: Page }, TWorker exten
     ).replace(/\/$/, '')
     const projectPath = options.projectPath ?? process.cwd()
 
-    return test.extend<{ widgetPage: WidgetPage }>({
-        widgetPage: async ({ page }: { page: Page }, use: (value: WidgetPage) => Promise<void>, testInfo: TestInfo) => {
+    return {
+        widgetPage: async (
+            { page }: { page: WidgetFixturePage },
+            use: (value: WidgetPage<TFrame>) => Promise<void>,
+            testInfo: WidgetFixtureTestInfo
+        ) => {
             const widgetPage = createWidgetPage(page, testInfo, emulatorUrl, projectPath)
-            await use(widgetPage)
+            await use(widgetPage as WidgetPage<TFrame>)
             await widgetPage.finish()
         },
-    } as never) as unknown as TestType<TArgs & { widgetPage: WidgetPage }, TWorker>
+    }
 }
 
-function createWidgetPage(page: Page, testInfo: TestInfo, emulatorUrl: string, projectPath: string) {
+/**
+ * Adds `widgetPage` to the project's own Playwright `test`. Its types match only when the project's
+ * Playwright is the version of the zoho-studio clone; `widgetFixtures()` fits any version.
+ */
+export function createWidgetFixtures<TArgs extends object, TWorker extends object>(
+    test: TestType<TArgs, TWorker>,
+    options: WidgetFixtureOptions = {}
+): TestType<TArgs & WidgetFixtures, TWorker> {
+    return test.extend(widgetFixtures(options) as never) as unknown as TestType<TArgs & WidgetFixtures, TWorker>
+}
+
+function createWidgetPage(page: WidgetFixturePage, testInfo: WidgetFixtureTestInfo, emulatorUrl: string, projectPath: string) {
     let session: { id: string; widget: string; url: string } | null = null
     let resultsDir = ''
 
@@ -156,7 +189,7 @@ function createWidgetPage(page: Page, testInfo: TestInfo, emulatorUrl: string, p
     return widgetPage
 }
 
-function toRunName(testInfo: TestInfo): string {
+function toRunName(testInfo: WidgetFixtureTestInfo): string {
     return (
         testInfo.titlePath
             .slice(1)
