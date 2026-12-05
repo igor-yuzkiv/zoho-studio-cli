@@ -52,7 +52,7 @@ my-project/
   .zoho-studio/
     .gitignore           # keeps settings.json, org.json and migrations.json out of git
     settings.json        # project settings, chmod 0600
-  CLAUDE.md              # what an agent reads first: where to start, the layout, and a section for the team
+  CLAUDE.md              # what an agent reads first: where to start, the layout, what to check before designing, and a section for the team
   findings/
     README.md            # the project's findings about Zoho and zoho-studio, kept by the project's findings skill
   logs/
