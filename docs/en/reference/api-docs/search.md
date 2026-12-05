@@ -16,7 +16,7 @@ workdrive  Create_Team_Folder  POST /api/v1/teamfolders  [WorkDrive.teamfolders.
 
 Each line holds the service, the operation id, the method and path, the scopes in brackets, and the summary. The id goes to [`docs:api:show`](show.md).
 
-- **Matching.** An operation is found when its id, method, path, scopes and summary together hold every word, as a part of a word and case aside. Matches in the id and the summary rank first. The command prints at most 10 operations; this number is fixed.
+- **Matching.** An operation is found when its id, method, path, scopes and summary together hold every word, as a part of a word and case aside. Matches in the id rank first, then matches in the summary. The command prints at most 10 operations; this number is fixed.
 - **Services.** The command searches the specs of `crm`, `desk`, `workdrive`, `books` and `inventory` that are installed; `--service <name>` (`-s`) narrows it to one. The specs are installed with `bun run api-specs` — see [API specs](specs.md).
 - **`--json`** prints the operations as a JSON array with the same fields, plus the spec file each one comes from.
 

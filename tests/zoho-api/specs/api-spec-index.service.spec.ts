@@ -40,6 +40,15 @@ describe('searchApiOperations', () => {
         ])
     })
 
+    test('ranks an operation whose id holds the words above one whose summary does', async () => {
+        await writeFile(
+            join(specsPath, 'zohodesk-oas/v1.0/Bug.json'),
+            JSON.stringify({ paths: { '/api/v1/tickets/{id}/bug': { post: { operationId: 'addBug', summary: 'Create and link a bug to a ticket' } } } })
+        )
+
+        expect((await searchApiOperations(['create', 'ticket'], { specsPath, service: 'desk' })).map((entry) => entry.operationId)).toEqual(['createTicket', 'addBug'])
+    })
+
     test('looks only in the asked service and skips files under operations/ and examples/', async () => {
         expect((await searchApiOperations(['create'], { specsPath, service: 'desk' })).map((entry) => entry.operationId)).toEqual(['createTicket'])
         expect((await loadApiSpecIndex(findApiSpecService('crm')!, specsPath)).map((entry) => entry.file)).toEqual(['fields/fields.yaml'])

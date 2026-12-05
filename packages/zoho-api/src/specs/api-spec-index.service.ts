@@ -114,7 +114,7 @@ export function selectApiSpecServices(serviceName: string | undefined, specsPath
 
 export const apiSearchLimit = 10
 
-/** Operations whose id, method, path, scopes or summary hold every word; matches in the id and summary rank first. */
+/** Operations whose id, method, path, scopes or summary hold every word; matches in the id rank first, then in the summary. */
 export async function searchApiOperations(
     words: string[],
     options: { service?: string; specsPath?: string } = {}
@@ -129,7 +129,8 @@ export async function searchApiOperations(
             const all = `${entry.operationId} ${entry.method} ${entry.path} ${entry.scopes.join(' ')} ${entry.summary}`.toLowerCase()
             if (!terms.every((term) => all.includes(term))) continue
 
-            const score = terms.reduce((sum, term) => sum + (title.includes(term) ? 2 : 0) + (all.includes(term) ? 1 : 0), 0)
+            const id = entry.operationId.toLowerCase()
+            const score = terms.reduce((sum, term) => sum + (id.includes(term) ? 2 : 0) + (title.includes(term) ? 2 : 0) + (all.includes(term) ? 1 : 0), 0)
             scored.push({ score, entry })
         }
     }
