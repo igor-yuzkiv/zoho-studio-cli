@@ -63,6 +63,12 @@ CLI збирається з цього репозиторію; готових б
 - [z-crm:widgets:make](docs/ua/reference/crm-widgets/make.md) — створення папки віджета зі сценарієм і тестом Playwright
 - [z-crm:widgets:serve](docs/ua/reference/crm-widgets/serve.md) — запуск віджетів в емульованій Zoho CRM з мок-відповідями SDK
 
+**Специфікації API Zoho**
+
+- [Специфікації API](docs/ua/reference/docs/api-docs.md) — ставить `bun run setup`; які сервіси охоплено
+- [docs:api:search](docs/ua/reference/docs/api-search.md) — пошук операцій API Zoho у встановлених OpenAPI-специфікаціях
+- [docs:api:show](docs/ua/reference/docs/api-show.md) — одна операція: scopes, тіло, відповіді й коди помилок
+
 ## Скрипти в проєкті
 
 Проєкт, створений `zoho-studio init`, має `package.json`, що підключає пакети фреймворку

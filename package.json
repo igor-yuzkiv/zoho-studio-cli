@@ -39,6 +39,7 @@
     "@lucide/vue": "^1.53.0",
     "@zoho-studio/auth": "workspace:*",
     "@zoho-studio/core": "workspace:*",
+    "@zoho-studio/docs": "workspace:*",
     "@zoho-studio/zoho-crm": "workspace:*",
     "axios": "^1.18.1",
     "bunfig": "^0.15.15",

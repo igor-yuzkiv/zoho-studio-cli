@@ -20,5 +20,8 @@ zoho-studio browser --no-open     # only prints the address
 - **Читати лог** кожної команди, від найновіших записів, унизу сторінки огляду.
 - **Входити** з рядка стану, коли в проєкті ще не виконано вхід, так само, як через
   `zoho-studio login`.
+- **Шукати в API Zoho** в розділі **Docs**: операції CRM, Desk, WorkDrive, Books та Inventory з
+  пошуком, кожна зі своїми scopes, параметрами, тілом і кодами помилок — це
+  [довідка для агентів](agent-docs.md), яку поставив `bun run setup`.
 
 Докладніше: [довідник з browser](../reference/project/browser.md).

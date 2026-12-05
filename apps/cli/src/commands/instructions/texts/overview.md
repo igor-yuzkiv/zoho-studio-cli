@@ -52,6 +52,8 @@ Some groups carry more than their commands — read them before that kind of wor
   running it, the journal.
 - `zoho-studio instructions z-crm:widgets` — testing a widget: scenarios, mocks, Playwright tests;
   the mock keys and SDK answer shapes are in `z-crm:widgets:serve`.
+- `zoho-studio instructions docs:api` — looking up a Zoho API operation (CRM, Desk, WorkDrive,
+  Books, Inventory) in the installed OpenAPI specs: its scopes, body and error codes.
 
 ## Reading the result
 

@@ -27,14 +27,15 @@
   - Він зупиняється, коли `~/.local/bin/zoho-studio` — щось інше: посилання на інший клон або файл, — і каже, що там лежить. Покажи це людині; перезапускай з `--force` лише з її згоди.
   - Коли `~/.local/bin` немає в `PATH`, він друкує рядок, який треба додати для оболонки людини. Передай цей рядок; не змінюй її файли оболонки.
 
-### crm-oas — OpenAPI-специфікація Zoho CRM
+### Довідка для агентів — для `zoho-studio docs:api`
 
-- **Потрібна для:** скілів, що шукають відомості про REST API Zoho CRM у першоджерелі, а не з пам'яті.
-- **Де:** `~/.zoho-studio/references/crm-oas` — git-клон https://github.com/zoho/crm-oas.
-- **Перевірка:** папка існує і є git-репозиторієм (`git -C ~/.zoho-studio/references/crm-oas rev-parse`); потім `fetch --quiet` і `status -sb` показують, чи вона відстає.
-- **Встановлення:** `git clone https://github.com/zoho/crm-oas ~/.zoho-studio/references/crm-oas` (за потреби створює `~/.zoho-studio/references/`).
-- **Оновлення:** `git -C ~/.zoho-studio/references/crm-oas pull --ff-only`.
-- **Не git-репозиторій:** у папці лежить щось інше — скажи людині й залиш як є.
+- **Потрібна для:** скілів, що шукають операцію API CRM, Desk, WorkDrive, Books чи Inventory у першоджерелі, а не з пам'яті (`zoho-studio docs:api:search` і `docs:api:show`).
+- **Де:** `~/.zoho-studio/references/` — специфікації (`crm-oas`, `zohodesk-oas`, `zohoworkdrive-oas` — git-клони `github.com/zoho/<name>`; `books-oas`, `inventory-oas` — розпаковані zip-архіви) і збудована з них довідка в `.docs/api/`.
+- **Перевірка:** `zoho-studio docs:api:search folder --service workdrive` друкує операції. «Agent docs … are not built» — довідки немає або вона застаріла.
+- **Встановлення чи оновлення:** той самий `bun run setup`, що й для CLI (вище), наприкінці ставить і оновлює її, друкуючи рядок на сервіс. Потрібні `git`, `unzip` і мережа; `--skip-docs` пропускає довідку.
+- **`spec left-alone`:** у папці цієї специфікації лежить щось інше — не git-папка чи файли, яких setup не розпаковував. Перекажи людині, що каже рядок, і залиш як є.
+- **Сервіс не вдався:** передай причину; CLI все одно встановлено, а наступний setup спробує знову.
+- **Немає `unzip`:** без нього Books та Inventory падають. У macOS він є; у Linux його ставить системний менеджер пакетів (`sudo apt install unzip` у Debian і Ubuntu) — спершу покажи людині команду.
 
 ### context7 — MCP-сервер документації (необов'язковий)
 

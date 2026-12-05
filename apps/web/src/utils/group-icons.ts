@@ -1,9 +1,10 @@
-import { AppWindow, Archive, Blocks, Box, FileCode, House, ListChecks, SquareFunction, UserCog, Webhook, Workflow, Zap } from '@lucide/vue'
+import { AppWindow, Archive, Blocks, BookOpen, Box, FileCode, House, ListChecks, SquareFunction, UserCog, Webhook, Workflow, Zap } from '@lucide/vue'
 import type { Component } from 'vue'
 
 export const overviewIcon = House
 
 export const widgetsIcon = AppWindow
+export const docsIcon = BookOpen
 
 const groupIcons: Record<string, Component> = {
     functions: SquareFunction,

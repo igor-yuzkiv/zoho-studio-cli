@@ -3,6 +3,7 @@ import { basename } from 'node:path'
 import { resolveWorkspaceOrganizationPath, resolveWorkspaceDataPath } from '@zoho-studio/core'
 import { addProfile, listProfiles, readConnection } from '@zoho-studio/core'
 import { getProjectSettings } from '@zoho-studio/core'
+import { apiDocsServices, findApiOperations, listApiOperations, searchApiOperations, summarizeApiDocs } from '@zoho-studio/docs'
 import { workflowActionTypes } from '@zoho-studio/zoho-crm/workflow-action'
 import {
     listLocalWidgets,
@@ -161,6 +162,38 @@ export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserS
 
             '/api/events': (request) => streamEvents(request, pullRunner, loginSession),
 
+            '/api/docs/api/services': async () => Response.json(await summarizeApiDocs()),
+
+            '/api/docs/api/operations': async (request) => {
+                const url = new URL(request.url)
+                const service = url.searchParams.get('service') || undefined
+                const query = url.searchParams.get('q')?.trim()
+                if (service && !apiDocsServices.some((candidate) => candidate.name === service)) {
+                    return apiError(`Unknown service "${service}"`, 400)
+                }
+
+                try {
+                    if (query) return Response.json(await searchApiOperations(query.split(/\s+/), { service, limit: docsSearchLimit }))
+                    if (!service) return apiError('Pass a service or a query', 400)
+                    return Response.json(await listApiOperations(service))
+                } catch (error) {
+                    return apiError(error instanceof Error ? error.message : String(error), 409)
+                }
+            },
+
+            '/api/docs/api/operation': async (request) => {
+                const url = new URL(request.url)
+                const service = url.searchParams.get('service') ?? ''
+                if (!apiDocsServices.some((candidate) => candidate.name === service)) return apiError(`Unknown service "${service}"`, 400)
+
+                try {
+                    const [card] = await findApiOperations(url.searchParams.get('id') ?? '', { service })
+                    return card ? Response.json(card) : apiError('Not found', 404)
+                } catch (error) {
+                    return apiError(error instanceof Error ? error.message : String(error), 409)
+                }
+            },
+
             '/api/widgets': async () => Response.json(await readWidgetSummaries(projectPath)),
 
             '/api/widgets/sessions': {
@@ -315,6 +348,9 @@ function streamEvents(request: Request, pullRunner: PullRunner, loginSession: Lo
         headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' },
     })
 }
+
+/** The browser lists what a query finds in one scroll, more than the CLI's ten lines. */
+const docsSearchLimit = 200
 
 function apiError(message: string, status: number): Response {
     return Response.json({ error: message } satisfies ApiError, { status })

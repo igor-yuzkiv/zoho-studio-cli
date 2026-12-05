@@ -21,6 +21,7 @@ packages/
       artifacts/    # reading and writing pulled artifacts under src/
       pull/         # shared pull progress and result types
   auth/           # @zoho-studio/auth — OAuth, tokens, and the login flow; depends on core
+  docs/           # @zoho-studio/docs — agent docs: Zoho API specs installed and built by setup, read by docs:* commands; depends on core
   zoho-crm/       # @zoho-studio/zoho-crm — depends on core and auth
     src/
       api/          # Zoho CRM client and request error handling

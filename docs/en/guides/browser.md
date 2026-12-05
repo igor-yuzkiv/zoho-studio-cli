@@ -20,5 +20,8 @@ The app runs until you press Ctrl+C in the terminal. It is reachable only from y
 - **Read the log** of every command, newest first, at the bottom of the overview.
 - **Log in** from the status bar when the project is not logged in yet, the same way as
   `zoho-studio login`.
+- **Look up Zoho APIs** in **Docs**: the operations of CRM, Desk, WorkDrive, Books and Inventory,
+  searchable, each with its scopes, parameters, body and error codes — the
+  [agent docs](agent-docs.md) `bun run setup` installed.
 
 More: [browser reference](../reference/project/browser.md).
