@@ -39,9 +39,21 @@ The specs live in `~/.zoho-studio/references/`, or under `ZOHO_STUDIO_HOME` when
 
 These services publish an official spec that zoho-studio does not install. For them, use Zoho's documentation of the service:
 
-- **On GitHub** (`github.com/zoho/<repository>`): Analytics (`analytics-oas`), Mail (`zohomail-oas`), Vani (`vani-oas`), Show (`zohoshow-oas`), Lens (`zoholens-oas`), Assist (`zohoassist-oas`).
-- **As a zip on the API pages:** Invoice (`zoho.com/invoice/api/v3/openapi-all.zip`), Billing (`zoho.com/billing/api/v1/openapi-all.zip`), Expense (`zoho.com/expense/api/v1/openapi-all.zip`), Cliq (`zoho.com/cliq/help/restapi/v3/openapi-all.zip`).
-- **Writer** has a "Download Zoho Writer OpenAPI Document" button on its API pages, but no direct link to the file.
+| Service | Source | Format | API version | Layout | Operations, approx. |
+|---|---|---|---|---|---|
+| Analytics | github.com/zoho/analytics-oas | JSON, OpenAPI 3.1.0 | v2 | grouped files and a shared `common/…json` | 203 |
+| Mail | github.com/zoho/zohomail-oas | JSON, OpenAPI 3.1.0 | v1 | a file per resource | 183 |
+| Vani | github.com/zoho/vani-oas | JSON, OpenAPI 3.1.0 | v1 | a file per resource and a bundled `bundled/vani-api.json` | 173 |
+| Show | github.com/zoho/zohoshow-oas | JSON, OpenAPI 3.1.0 | v1 | a file per resource and a bundled `bundled/show-api.json` | 65 |
+| Lens | github.com/zoho/zoholens-oas | YAML, OpenAPI 3.0.0 | v1 | a file per operation | 23 |
+| Assist | github.com/zoho/zohoassist-oas | YAML, OpenAPI 3.0.0 | v1 | a file per operation | 16 |
+| Invoice | https://www.zoho.com/invoice/api/v3/openapi-all.zip | YAML, OpenAPI 3.0.0 | v3 | a file per module | 268 |
+| Billing | https://www.zoho.com/billing/api/v1/openapi-all.zip | YAML, OpenAPI 3.0.0 | v1 | a file per module | 277 |
+| Expense | https://www.zoho.com/expense/api/v1/openapi-all.zip | YAML, OpenAPI 3.0.0 | v1 | a file per module | 147 |
+| Cliq | https://www.zoho.com/cliq/help/restapi/v3/openapi-all.zip | YAML, OpenAPI 3.0.0 | v3 | a file per module | 220 |
+| Writer | the API pages at zoho.com/writer | unknown | v1 | a "Download Zoho Writer OpenAPI Document" button, no direct link to the file | — |
+
+Operation counts come from counting `operationId` in the file text, so they are approximate. For the zip archives, the file list and the first file of each archive were checked, not the quality of the specs. Only Vani and Show state a license (Apache-2.0); the other repositories and archives state none.
 
 Bigin and Recruit have spec repositories on GitHub that are empty.
 

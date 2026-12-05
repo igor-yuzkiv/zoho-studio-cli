@@ -39,9 +39,21 @@ zoho-studio ставить на ваш комп'ютер офіційні OpenAP
 
 Ці сервіси публікують офіційну специфікацію, яку zoho-studio не ставить. Для них користуйтеся документацією сервісу:
 
-- **На GitHub** (`github.com/zoho/<repository>`): Analytics (`analytics-oas`), Mail (`zohomail-oas`), Vani (`vani-oas`), Show (`zohoshow-oas`), Lens (`zoholens-oas`), Assist (`zohoassist-oas`).
-- **Zip-архівом на сторінках API:** Invoice (`zoho.com/invoice/api/v3/openapi-all.zip`), Billing (`zoho.com/billing/api/v1/openapi-all.zip`), Expense (`zoho.com/expense/api/v1/openapi-all.zip`), Cliq (`zoho.com/cliq/help/restapi/v3/openapi-all.zip`).
-- **Writer** має на сторінках API кнопку «Download Zoho Writer OpenAPI Document», але прямого посилання на файл немає.
+| Сервіс | Джерело | Формат | Версія API | Структура | Операцій, приблизно |
+|---|---|---|---|---|---|
+| Analytics | github.com/zoho/analytics-oas | JSON, OpenAPI 3.1.0 | v2 | згруповані файли та спільний `common/…json` | 203 |
+| Mail | github.com/zoho/zohomail-oas | JSON, OpenAPI 3.1.0 | v1 | файл на ресурс | 183 |
+| Vani | github.com/zoho/vani-oas | JSON, OpenAPI 3.1.0 | v1 | файл на ресурс і зведений `bundled/vani-api.json` | 173 |
+| Show | github.com/zoho/zohoshow-oas | JSON, OpenAPI 3.1.0 | v1 | файл на ресурс і зведений `bundled/show-api.json` | 65 |
+| Lens | github.com/zoho/zoholens-oas | YAML, OpenAPI 3.0.0 | v1 | файл на операцію | 23 |
+| Assist | github.com/zoho/zohoassist-oas | YAML, OpenAPI 3.0.0 | v1 | файл на операцію | 16 |
+| Invoice | https://www.zoho.com/invoice/api/v3/openapi-all.zip | YAML, OpenAPI 3.0.0 | v3 | файл на модуль | 268 |
+| Billing | https://www.zoho.com/billing/api/v1/openapi-all.zip | YAML, OpenAPI 3.0.0 | v1 | файл на модуль | 277 |
+| Expense | https://www.zoho.com/expense/api/v1/openapi-all.zip | YAML, OpenAPI 3.0.0 | v1 | файл на модуль | 147 |
+| Cliq | https://www.zoho.com/cliq/help/restapi/v3/openapi-all.zip | YAML, OpenAPI 3.0.0 | v3 | файл на модуль | 220 |
+| Writer | сторінки API на zoho.com/writer | невідомо | v1 | кнопка «Download Zoho Writer OpenAPI Document», прямого посилання на файл немає | — |
+
+Кількість операцій порахована за `operationId` в тексті файлів, тож вона приблизна. Для zip-архівів перевірено список файлів і перший файл кожного архіву, а не якість самих специфікацій. Ліцензію мають лише Vani і Show (Apache-2.0); решта репозиторіїв і архівів її не вказують.
 
 У Bigin і Recruit репозиторії специфікацій на GitHub порожні.
 
