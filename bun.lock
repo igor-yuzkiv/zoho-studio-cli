@@ -11,6 +11,7 @@
         "@lucide/vue": "^1.53.0",
         "@zoho-studio/auth": "workspace:*",
         "@zoho-studio/core": "workspace:*",
+        "@zoho-studio/zoho-api": "workspace:*",
         "@zoho-studio/zoho-crm": "workspace:*",
         "axios": "^1.18.1",
         "bunfig": "^0.15.15",
@@ -59,6 +60,9 @@
     },
     "packages/core": {
       "name": "@zoho-studio/core",
+    },
+    "packages/zoho-api": {
+      "name": "@zoho-studio/zoho-api",
     },
     "packages/zoho-crm": {
       "name": "@zoho-studio/zoho-crm",
@@ -314,6 +318,8 @@
     "@zoho-studio/core": ["@zoho-studio/core@workspace:packages/core"],
 
     "@zoho-studio/web": ["@zoho-studio/web@workspace:apps/web"],
+
+    "@zoho-studio/zoho-api": ["@zoho-studio/zoho-api@workspace:packages/zoho-api"],
 
     "@zoho-studio/zoho-crm": ["@zoho-studio/zoho-crm@workspace:packages/zoho-crm"],
 
