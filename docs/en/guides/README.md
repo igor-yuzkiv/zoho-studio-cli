@@ -3,7 +3,7 @@
 Українська версія: [ua](../../ua/guides/README.md)
 
 Zoho Studio turns a Zoho CRM organization into a folder of files on your computer: functions,
-modules and their fields, workflow rules, webhooks, client scripts, and more. Once they are files,
+modules and their fields, workflow rules, blueprints, webhooks, client scripts, and more. Once they are files,
 you can keep them in git, search them, review changes, and work on them with your usual tools or
 an AI agent. It can also go the other way for modules and fields: a migration file describes a new
 module or new fields, and Zoho Studio creates them in the CRM.

@@ -20,7 +20,7 @@ The pulled files are current, and a report in `changes/zoho-crm/` names every ch
 5. **Find what changed.** `git status --porcelain -- data/` for added, changed and deleted files, `git diff -- data/` for what changed inside them. A deleted file was moved by the pull into the folder that line names. Nothing changed — tell the person that nothing changed and stop: no report.
 6. **Write the report** `changes/zoho-crm/<YYYY-MM-DD-HHMM>-pull.md`, local time, in the language you speak with the person:
    - a summary of two or three sentences: what was pulled and the main changes;
-   - **Added**, **Changed**, **Removed** — by entity (a module, a field, a function, a workflow rule…), each with what it means: a new field and its type, a changed condition of a rule, an edit in a function's code, a removed webhook with the path of its file in `data/.removed/`;
+   - **Added**, **Changed**, **Removed** — by entity (a module, a field, a function, a workflow rule, a blueprint…), each with what it means: a new field and its type, a changed condition of a rule, an edit in a function's code, a removed webhook with the path of its file in `data/.removed/`;
    - **Not pulled** — the items that failed, with the reason the pull gave.
 
    No raw diff: git keeps it.

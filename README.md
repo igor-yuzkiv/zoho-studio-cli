@@ -39,6 +39,7 @@ The [documentation map](docs/en/README.md) shows where everything is. New to the
 - [z-crm:layouts:pull](docs/en/reference/crm-metadata/layouts.md) — downloading module layouts with their sections and formulas
 - [z-crm:workflows:pull](docs/en/reference/crm-metadata/workflows.md) — downloading workflow rules
 - [z-crm:workflow-actions:pull](docs/en/reference/crm-metadata/workflow-actions.md) — downloading workflow actions
+- [z-crm:blueprints:pull](docs/en/reference/crm-metadata/blueprints.md) — downloading blueprints
 - [z-crm:webhooks:pull](docs/en/reference/crm-metadata/webhooks.md) — downloading webhooks
 - [z-crm:global-picklists:pull](docs/en/reference/crm-metadata/global-picklists.md) — downloading global picklists
 - [z-crm:profiles:pull](docs/en/reference/crm-metadata/profiles.md) — downloading profiles

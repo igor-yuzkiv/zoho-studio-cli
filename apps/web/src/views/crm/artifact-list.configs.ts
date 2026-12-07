@@ -12,6 +12,17 @@ export const artifactListConfigs: Record<string, ArtifactListConfig> = {
         metadataSuffix: '.json',
         sectionOf: sectionFromFolder,
     },
+    blueprints: {
+        groupId: 'blueprints',
+        relativePath: 'zoho-crm/blueprints',
+        metadataSuffix: '.json',
+        sectionOf: ({ value }) => {
+            const module = value.module as { api_name?: unknown } | undefined
+
+            return typeof module?.api_name === 'string' ? module.api_name : ''
+        },
+        metaOf: ({ value }) => (typeof value.status === 'string' ? value.status : undefined),
+    },
     webhooks: {
         groupId: 'webhooks',
         relativePath: 'zoho-crm/webhooks',

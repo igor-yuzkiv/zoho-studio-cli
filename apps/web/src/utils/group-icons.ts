@@ -1,4 +1,4 @@
-import { AppWindow, Archive, Blocks, BookOpen, Box, FileCode, House, ListChecks, SquareFunction, UserCog, Webhook, Workflow, Zap } from '@lucide/vue'
+import { AppWindow, Archive, GitBranch, Blocks, BookOpen, Box, FileCode, House, ListChecks, SquareFunction, UserCog, Webhook, Workflow, Zap } from '@lucide/vue'
 import type { Component } from 'vue'
 
 export const overviewIcon = House
@@ -12,6 +12,7 @@ const groupIcons: Record<string, Component> = {
     fields: Blocks,
     workflows: Workflow,
     'workflow-actions': Zap,
+    blueprints: GitBranch,
     webhooks: Webhook,
     'global-picklists': ListChecks,
     profiles: UserCog,

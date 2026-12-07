@@ -39,6 +39,7 @@ CLI збирається з цього репозиторію; готових б
 - [z-crm:layouts:pull](docs/ua/reference/crm-metadata/layouts.md) — завантаження layouts модулів із секціями та формулами
 - [z-crm:workflows:pull](docs/ua/reference/crm-metadata/workflows.md) — завантаження правил робочих процесів
 - [z-crm:workflow-actions:pull](docs/ua/reference/crm-metadata/workflow-actions.md) — завантаження дій робочих процесів
+- [z-crm:blueprints:pull](docs/ua/reference/crm-metadata/blueprints.md) — завантаження блупрінтів
 - [z-crm:webhooks:pull](docs/ua/reference/crm-metadata/webhooks.md) — завантаження вебхуків
 - [z-crm:global-picklists:pull](docs/ua/reference/crm-metadata/global-picklists.md) — завантаження глобальних списків вибору
 - [z-crm:profiles:pull](docs/ua/reference/crm-metadata/profiles.md) — завантаження профілів

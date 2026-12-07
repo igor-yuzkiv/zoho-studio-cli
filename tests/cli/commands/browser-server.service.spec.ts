@@ -93,6 +93,22 @@ describe('browser server', () => {
         })
     })
 
+    test('offers blueprints as a group pulled per module', async () => {
+        const { origin, projectPath } = await startProject()
+        await writeDataFile(projectPath, 'zoho-crm/blueprints/Sales Process.json', {})
+
+        const groups = (await (await fetch(`${origin}/api/groups`)).json()) as ArtifactGroupSummary[]
+        const blueprints = groups.find(({ id }) => id === 'blueprints')
+
+        expect(blueprints).toMatchObject({
+            area: 'crm',
+            command: 'z-crm:blueprints:pull',
+            options: ['module'],
+            relativePath: 'zoho-crm/blueprints',
+            count: 1,
+        })
+    })
+
     test('counts one artifact per pulled item', async () => {
         const { origin, projectPath } = await startProject()
         await writeDataFile(projectPath, 'zoho-crm/functions/first/first.metadata.json', {})
