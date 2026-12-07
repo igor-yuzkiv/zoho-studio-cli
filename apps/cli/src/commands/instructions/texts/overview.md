@@ -45,7 +45,7 @@ current folder, so they work from any subfolder; outside a project they stop and
 Some groups carry more than their commands — read them before that kind of work:
 
 - `zoho-studio instructions z-crm` — what is pulled, how to read `data/zoho-crm/` and what refers to
-  what (rules, actions, webhooks, functions, client scripts).
+  what (rules, actions, webhooks, functions, client scripts, blueprints).
 - `zoho-studio instructions z-crm:functions` — the files of a function, declarations and categories,
   how Zoho treats the code, reading a run.
 - `zoho-studio instructions z-crm:migrations` — writing a migration: format, field types, checks,
@@ -78,7 +78,7 @@ specific run, and prefer a sandbox organization.
 Do not invent commands for these; there are none:
 
 - Deploy anything other than Deluge functions: no push of modules, fields, layouts, workflow rules,
-  webhooks, client scripts, static resources, or widgets.
+  blueprints, webhooks, client scripts, static resources, or widgets.
 - Change or delete existing modules and fields (migrations only create).
 - Read or write CRM records (data); only metadata and code.
 - Manage credential profiles beyond `login` (no list or remove).

@@ -23,6 +23,7 @@ import { pullLayoutsCommand } from '@/commands/zoho-crm/layouts'
 import { pullWorkflowsCommand } from '@/commands/zoho-crm/workflows'
 import { pullWebhooksCommand } from '@/commands/zoho-crm/webhooks'
 import { pullWorkflowActionsCommand } from '@/commands/zoho-crm/workflow-actions'
+import { pullBlueprintsCommand } from '@/commands/zoho-crm/blueprints'
 import { pullGlobalPicklistsCommand } from '@/commands/zoho-crm/global-picklists'
 import { pullProfilesCommand } from '@/commands/zoho-crm/profiles'
 import { pullClientScriptsCommand } from '@/commands/zoho-crm/client-scripts'
@@ -56,6 +57,7 @@ export function createProgram(): Command {
     program.addCommand(pullWorkflowsCommand)
     program.addCommand(pullWebhooksCommand)
     program.addCommand(pullWorkflowActionsCommand)
+    program.addCommand(pullBlueprintsCommand)
     program.addCommand(pullGlobalPicklistsCommand)
     program.addCommand(pullProfilesCommand)
     program.addCommand(pullClientScriptsCommand)

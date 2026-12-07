@@ -1,6 +1,6 @@
 ---
 name: basics
-description: Робота в проєкті zoho-studio — папці з .zoho-studio/, де Zoho CRM віддзеркалено в локальних файлах і змінюється через CLI zoho-studio. Використовуй щоразу, коли сесія в такому проєкті, користувач згадує zoho-studio чи команду z-crm:*, або питає про Zoho CRM проєкту — модулі, поля, layouts, функції, правила workflow, client scripts, віджети, міграції, — перед будь-якою командою zoho-studio і перед відповіддю з пам'яті. Він веде до `zoho-studio instructions` — опису команд і файлів від самого CLI.
+description: Робота в проєкті zoho-studio — папці з .zoho-studio/, де Zoho CRM віддзеркалено в локальних файлах і змінюється через CLI zoho-studio. Використовуй щоразу, коли сесія в такому проєкті, користувач згадує zoho-studio чи команду z-crm:*, або питає про Zoho CRM проєкту — модулі, поля, layouts, функції, правила workflow, блупрінти, client scripts, віджети, міграції, — перед будь-якою командою zoho-studio і перед відповіддю з пам'яті. Він веде до `zoho-studio instructions` — опису команд і файлів від самого CLI.
 user-invocable: false
 ---
 

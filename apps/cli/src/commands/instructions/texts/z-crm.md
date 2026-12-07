@@ -9,7 +9,7 @@ Commands for one Zoho CRM organization: the one the project is logged in to. Che
   `.zoho-studio/org.json`).
 - **Metadata pulls** — `z-crm:<thing>:pull` download metadata into `data/zoho-crm/`, read-only:
   modules, fields, layouts (with formula expressions), workflow rules, workflow actions, webhooks,
-  global picklists, profiles, client scripts (with their JS source), static resources.
+  blueprints, global picklists, profiles, client scripts (with their JS source), static resources.
 - **Functions** — `z-crm:functions:*`: pull, scaffold or import into `src/`, run, deploy. The only
   thing the CLI deploys.
 - **Migrations** — `z-crm:migrations:make` creates a file; `bun run migrate` in the project creates
@@ -29,7 +29,8 @@ Commands for one Zoho CRM organization: the one the project is logged in to. Che
 - Pulls run their requests one at a time with a delay (Zoho API limits), so a large organization
   takes minutes.
 - A missing scope shows up as `OAUTH_SCOPE_MISMATCH`: the scope must be in `auth.scopes` and the
-  person has to run `zoho-studio login` again.
+  person has to run `zoho-studio login` again. Blueprints need `ZohoCRM.settings.transitions.READ`,
+  which `ZohoCRM.settings.ALL` does not cover.
 - The pulled snapshot is the current state only — Zoho exposes no history. git is the history.
 
 ## Reading `data/zoho-crm/`
@@ -47,6 +48,7 @@ data/zoho-crm/
   workflows/<Rule>.json           # criteria, instant and scheduled actions — as references
   workflow-actions/
     email-notifications/ field-updates/ tasks/ webhooks/ functions/   # <Action>.json, full config
+  blueprints/<Blueprint>.json     # states, chart, full transitions: owners, criteria, inputs, actions
   webhooks/<Webhook>.json         # url, method, body, headers, authentication (no secrets)
   functions/<api_name>/           # <Display Name>.metadata.json and .deluge
   client-scripts/<Module label>/<page>/<Script>.<id>/   # .metadata.json and .js; _no-module/commands
@@ -65,12 +67,15 @@ What refers to what:
   `module_clone`, `module_detail`, `module_view_canvas`) of one layout, or `commands`; `page.metadata.json`
   in the page folder describes it. Static resources are the libraries scripts load.
 - A **formula field** has its return type in `fields/` and its expression in `layouts/`.
+- A **blueprint** drives one picklist field (`field`) of one layout; its transitions move a record
+  between the states (picklist values). Files may name the module by its legacy api_name
+  (`Potentials`), so match by `module.id`.
 - **Profiles** are what a migration's `profiles` names.
 
 To answer "what happens when a <record> is created or edited": the module's rules in `workflows/`
 (filter by the module in each file) → their actions → webhook requests and function code; then the
-client scripts of the module's create/edit pages for what the UI does. Not on disk: blueprints,
-assignment rules, buttons, custom views, record data — say so rather than guess.
+client scripts of the module's create/edit pages for what the UI does. Then the module's
+blueprints in `blueprints/` for the process a record follows. Not on disk: assignment rules, buttons, custom views, record data — say so rather than guess.
 
 ## Before creating a field or a module
 

@@ -81,6 +81,7 @@ The requests that exist, by entity:
 | functions | `getFunctionsListRequest`, `getFunctionsPageRequest`, `getFunctionCodeRequest`, `createFunctionRequest`, `updateFunctionRequest`, `runFunctionRequest` |
 | workflow rules | `getWorkflowRulesListRequest`, `getWorkflowRulesPageRequest`, `getWorkflowRuleRequest` |
 | workflow actions | `getWorkflowActionsListRequest`, `getWorkflowActionsPageRequest`, `getWorkflowActionRequest` |
+| blueprints | `getBlueprintsListRequest`, `getBlueprintRequest`, `getBlueprintTransitionsRequest` |
 | webhooks | `getWebhooksListRequest`, `getWebhooksPageRequest`, `getWebhookRequest` |
 | global picklists | `getGlobalPicklistsListRequest`, `getGlobalPicklistsPageRequest`, `getGlobalPicklistRequest` |
 | client scripts | `getClientScriptPagesListRequest`, `getClientScriptsListRequest`, `getClientScriptSourceRequest` |
