@@ -31,6 +31,7 @@ The built-in `pull-crm` preset runs every command below in the right order.
 | `z-crm:functions:pull` | functions with their Deluge code | `data/zoho-crm/functions/` |
 | `z-crm:workflows:pull` | workflow rules | `data/zoho-crm/workflows/` |
 | `z-crm:workflow-actions:pull` | workflow actions | `data/zoho-crm/workflow-actions/` |
+| `z-crm:blueprints:pull` | blueprints with their states and full transitions | `data/zoho-crm/blueprints/` |
 | `z-crm:webhooks:pull` | webhooks | `data/zoho-crm/webhooks/` |
 | `z-crm:global-picklists:pull` | global picklists | `data/zoho-crm/global-picklists/` |
 | `z-crm:profiles:pull` | profiles | `data/zoho-crm/profiles/` |

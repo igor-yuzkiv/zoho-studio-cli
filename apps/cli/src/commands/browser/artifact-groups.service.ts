@@ -3,6 +3,7 @@ import { join } from 'node:path'
 
 import { resolveWorkspaceDataPath } from '@zoho-studio/core'
 import type { PullProgress, PullResult } from '@zoho-studio/core'
+import { pullBlueprints } from '@zoho-studio/zoho-crm/blueprint'
 import { pullClientScripts } from '@zoho-studio/zoho-crm/client-script'
 import { pullFields } from '@zoho-studio/zoho-crm/field'
 import { pullFunctions } from '@zoho-studio/zoho-crm/function'
@@ -95,6 +96,16 @@ export const artifactGroups: ArtifactGroup[] = [
                 { module: options.module, type: options.type } as Parameters<typeof pullWorkflowActions>[0],
                 progress
             ),
+    },
+    {
+        area: 'crm',
+        id: 'blueprints',
+        label: 'Blueprints',
+        command: 'z-crm:blueprints:pull',
+        options: ['module'],
+        relativePath: 'zoho-crm/blueprints',
+        artifactPattern: '*.json',
+        pull: (options, progress) => pullBlueprints({ module: options.module }, progress),
     },
     {
         area: 'crm',

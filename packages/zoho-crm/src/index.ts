@@ -1,5 +1,6 @@
 export * from './api'
 export * from './zoho-crm.config'
+export * from './entities/blueprint'
 export * from './entities/client-script'
 export * from './entities/field'
 export * from './entities/function'

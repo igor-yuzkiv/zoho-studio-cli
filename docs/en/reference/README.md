@@ -14,7 +14,7 @@ where several projects can share one client. `zoho-studio init` scaffolds the pr
 Everything the CLI downloads lands under `data/`, in a folder per Zoho product, at paths it fixes
 and no setting moves — `data/zoho-crm/functions`, `data/zoho-crm/modules` (each module's fields and layouts in
 its own `fields/` and `layouts/` folders), `data/zoho-crm/workflows`, `data/zoho-crm/workflow-actions`,
-`data/zoho-crm/webhooks`, `data/zoho-crm/global-picklists`, `data/zoho-crm/profiles`,
+`data/zoho-crm/blueprints`, `data/zoho-crm/webhooks`, `data/zoho-crm/global-picklists`, `data/zoho-crm/profiles`,
 `data/zoho-crm/client-scripts`, `data/zoho-crm/static-resources`.
 
 This folder holds the technical reference, one page per command. To learn the tool task by task,
@@ -59,6 +59,7 @@ web page of `zoho-studio browser` built in, `dist/zoho-studio`. `bun run setup` 
 - [`zoho-studio z-crm:layouts:pull`](crm-metadata/layouts.md) — downloading module layouts, with their sections and formulas, with `zoho-studio z-crm:layouts:pull`
 - [`zoho-studio z-crm:workflows:pull`](crm-metadata/workflows.md) — downloading workflow rules with `zoho-studio z-crm:workflows:pull`
 - [`zoho-studio z-crm:workflow-actions:pull`](crm-metadata/workflow-actions.md) — downloading workflow actions with `zoho-studio z-crm:workflow-actions:pull`
+- [`zoho-studio z-crm:blueprints:pull`](crm-metadata/blueprints.md) — downloading blueprints, with their states and transitions, with `zoho-studio z-crm:blueprints:pull`
 - [`zoho-studio z-crm:webhooks:pull`](crm-metadata/webhooks.md) — downloading webhooks with `zoho-studio z-crm:webhooks:pull`
 - [`zoho-studio z-crm:global-picklists:pull`](crm-metadata/global-picklists.md) — downloading global picklists with `zoho-studio z-crm:global-picklists:pull`
 - [`zoho-studio z-crm:profiles:pull`](crm-metadata/profiles.md) — downloading profiles with `zoho-studio z-crm:profiles:pull`

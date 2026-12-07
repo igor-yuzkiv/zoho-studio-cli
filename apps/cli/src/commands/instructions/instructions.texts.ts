@@ -31,6 +31,7 @@ import zCrmWebhooksPullText from './texts/z-crm/webhooks/pull.md' with { type: '
 import zCrmWidgetsText from './texts/z-crm/widgets.md' with { type: 'text' }
 import zCrmWidgetsMakeText from './texts/z-crm/widgets/make.md' with { type: 'text' }
 import zCrmWidgetsServeText from './texts/z-crm/widgets/serve.md' with { type: 'text' }
+import zCrmBlueprintsPullText from './texts/z-crm/blueprints/pull.md' with { type: 'text' }
 import zCrmWorkflowActionsPullText from './texts/z-crm/workflow-actions/pull.md' with { type: 'text' }
 import zCrmWorkflowsPullText from './texts/z-crm/workflows/pull.md' with { type: 'text' }
 
@@ -67,6 +68,7 @@ export const instructionTexts: InstructionTexts = {
     'z-crm/widgets': zCrmWidgetsText,
     'z-crm/widgets/make': zCrmWidgetsMakeText,
     'z-crm/widgets/serve': zCrmWidgetsServeText,
+    'z-crm/blueprints/pull': zCrmBlueprintsPullText,
     'z-crm/workflow-actions/pull': zCrmWorkflowActionsPullText,
     'z-crm/workflows/pull': zCrmWorkflowsPullText,
 }

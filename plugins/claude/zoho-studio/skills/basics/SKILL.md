@@ -1,6 +1,6 @@
 ---
 name: basics
-description: Working in a zoho-studio project — a folder with .zoho-studio/ where Zoho CRM is mirrored as local files and changed through the zoho-studio CLI. Use it whenever the session is in such a project, the user mentions zoho-studio or a z-crm:* command, or asks about the project's Zoho CRM — modules, fields, layouts, functions, workflow rules, client scripts, widgets, migrations — before running any zoho-studio command and before answering from memory. It leads to `zoho-studio instructions`, the CLI's own description of its commands and files.
+description: Working in a zoho-studio project — a folder with .zoho-studio/ where Zoho CRM is mirrored as local files and changed through the zoho-studio CLI. Use it whenever the session is in such a project, the user mentions zoho-studio or a z-crm:* command, or asks about the project's Zoho CRM — modules, fields, layouts, functions, workflow rules, blueprints, client scripts, widgets, migrations — before running any zoho-studio command and before answering from memory. It leads to `zoho-studio instructions`, the CLI's own description of its commands and files.
 user-invocable: false
 ---
 

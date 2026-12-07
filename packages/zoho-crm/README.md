@@ -9,7 +9,7 @@ Zoho CRM for zoho-studio projects: the API client, a request function per endpoi
 ## Entry points
 
 - `crmClient` — an axios instance for `<api.baseUrl>/crm/<api.version>` of the project, with the token already set. Use it for an endpoint that has no request function: `crmClient.get('/Leads', { params: { fields: 'Last_Name' } })`.
-- Request functions end with `Request` — each sends one request: `getOrganizationRequest()`, `getModulesListRequest()`, `getFieldsListRequest(module)`, `getLayoutsListRequest(module)`, `getFunctionsListRequest()`, `getFunctionCodeRequest(id)`, `getWorkflowRulesListRequest()`, and the others in `src/entities/*/api/`.
+- Request functions end with `Request` — each sends one request: `getOrganizationRequest()`, `getModulesListRequest()`, `getFieldsListRequest(module)`, `getLayoutsListRequest(module)`, `getFunctionsListRequest()`, `getFunctionCodeRequest(id)`, `getWorkflowRulesListRequest()`, `getBlueprintsListRequest()`, and the others in `src/entities/*/api/`.
 - Folder names: `zohoCrmDirName`, `modulesDirName`, `fieldsDirName`, `layoutsDirName`, `functionsDirName`, … (`src/zoho-crm.config.ts`) — combine them with `resolveArtifactPath` from `@zoho-studio/core`.
 - `allowCrmWrites()`, `disallowCrmWrites()` — turn writes on and back off.
 - `describeRequestError(error)` — Zoho's own message for a rejected request, instead of the HTTP status.

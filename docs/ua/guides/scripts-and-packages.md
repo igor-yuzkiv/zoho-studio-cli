@@ -82,6 +82,7 @@ for (const module of custom) {
 | функції | `getFunctionsListRequest`, `getFunctionsPageRequest`, `getFunctionCodeRequest`, `createFunctionRequest`, `updateFunctionRequest`, `runFunctionRequest` |
 | правила робочих процесів | `getWorkflowRulesListRequest`, `getWorkflowRulesPageRequest`, `getWorkflowRuleRequest` |
 | дії робочих процесів | `getWorkflowActionsListRequest`, `getWorkflowActionsPageRequest`, `getWorkflowActionRequest` |
+| блупрінти | `getBlueprintsListRequest`, `getBlueprintRequest`, `getBlueprintTransitionsRequest` |
 | вебхуки | `getWebhooksListRequest`, `getWebhooksPageRequest`, `getWebhookRequest` |
 | глобальні списки вибору | `getGlobalPicklistsListRequest`, `getGlobalPicklistsPageRequest`, `getGlobalPicklistRequest` |
 | клієнтські скрипти | `getClientScriptPagesListRequest`, `getClientScriptsListRequest`, `getClientScriptSourceRequest` |

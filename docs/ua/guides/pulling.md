@@ -31,6 +31,7 @@ zoho-studio preset pull-crm
 | `z-crm:functions:pull` | функції з їхнім кодом Deluge | `data/zoho-crm/functions/` |
 | `z-crm:workflows:pull` | правила робочих процесів | `data/zoho-crm/workflows/` |
 | `z-crm:workflow-actions:pull` | дії робочих процесів | `data/zoho-crm/workflow-actions/` |
+| `z-crm:blueprints:pull` | блупрінти зі станами й повними переходами | `data/zoho-crm/blueprints/` |
 | `z-crm:webhooks:pull` | вебхуки | `data/zoho-crm/webhooks/` |
 | `z-crm:global-picklists:pull` | глобальні списки вибору | `data/zoho-crm/global-picklists/` |
 | `z-crm:profiles:pull` | профілі | `data/zoho-crm/profiles/` |

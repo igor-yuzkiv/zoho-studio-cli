@@ -4,6 +4,7 @@
     "type": "module",
     "exports": {
         ".": "./src/index.ts",
+        "./blueprint": "./src/entities/blueprint/index.ts",
         "./client-script": "./src/entities/client-script/index.ts",
         "./field": "./src/entities/field/index.ts",
         "./function": "./src/entities/function/index.ts",
