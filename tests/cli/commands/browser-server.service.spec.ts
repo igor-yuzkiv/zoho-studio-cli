@@ -136,6 +136,15 @@ describe('browser server', () => {
         expect(bundle).toEqual({ 'zoho-crm/workflows/Big Deal.json': { name: 'Big Deal' } })
     })
 
+    test('reads the bundle of a group that was never pulled as empty', async () => {
+        const { origin } = await startProject()
+
+        const response = await fetch(`${origin}/api/json?path=zoho-crm/profiles`)
+
+        expect(response.status).toBe(200)
+        expect(await response.json()).toEqual({})
+    })
+
     test('refuses a path that leaves data', async () => {
         const { origin } = await startProject()
 
