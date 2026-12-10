@@ -98,7 +98,7 @@ export class PullRunner {
                 () => group.pull(options, progress)
             )
 
-            run.changesId = tracked.record.id
+            run.changesId = tracked.record?.id ?? null
 
             if (tracked.result) {
                 run.log.push(...tracked.result.summary)

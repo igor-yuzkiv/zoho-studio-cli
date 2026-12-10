@@ -24,19 +24,21 @@ export type TrackPullChangesOptions = {
 }
 
 export type TrackedPull =
-    | { record: PullChangeRecord; result: PullResult; error?: undefined }
-    | { record: PullChangeRecord; result?: undefined; error: unknown }
+    | { record: PullChangeRecord | null; result: PullResult; error?: undefined }
+    | { record: PullChangeRecord | null; result?: undefined; error: unknown }
 
 /**
  * Runs a pull between two snapshots of its groups and saves what changed. A failed pull is
  * recorded too — it may have written part of its files — and its error is handed back, not thrown.
+ * The record is a by-product: when a snapshot or the save fails, the pull still runs and its own
+ * result or error comes back, with no record.
  */
 export async function trackPullChanges(
     { projectPath, source, command, groups }: TrackPullChangesOptions,
     pull: () => Promise<PullResult>
 ): Promise<TrackedPull> {
     const startedAt = new Date()
-    const before = await snapshotArtifactGroups(projectPath, groups)
+    const before = await snapshotArtifactGroups(projectPath, groups).catch(() => null)
 
     let result: PullResult | undefined
     let error: unknown
@@ -47,21 +49,41 @@ export async function trackPullChanges(
         error = pullError
     }
 
-    const after = await snapshotArtifactGroups(projectPath, groups)
-    const record: PullChangeRecord = {
-        id: createPullChangeRecordId(startedAt),
-        source,
-        command,
-        groups: groups.map((group) => group.id),
-        status: !result ? 'failed' : result.failedCount > 0 ? 'partial' : 'done',
-        startedAt: startedAt.toISOString(),
-        finishedAt: new Date().toISOString(),
-        changes: groups.map((group, index) => diffGroupSnapshots(group, before[index]!, after[index]!)),
-    }
-
-    await savePullChangeRecord(projectPath, record)
+    const record = before
+        ? await recordPullChanges(projectPath, groups, before, startedAt, source, command, result)
+        : null
 
     return result ? { record, result } : { record, error }
+}
+
+async function recordPullChanges(
+    projectPath: string,
+    groups: TrackedArtifactGroup[],
+    before: GroupSnapshot[],
+    startedAt: Date,
+    source: PullChangeSource,
+    command: string,
+    result: PullResult | undefined
+): Promise<PullChangeRecord | null> {
+    try {
+        const after = await snapshotArtifactGroups(projectPath, groups)
+        const record: PullChangeRecord = {
+            id: createPullChangeRecordId(startedAt),
+            source,
+            command,
+            groups: groups.map((group) => group.id),
+            status: !result ? 'failed' : result.failedCount > 0 ? 'partial' : 'done',
+            startedAt: startedAt.toISOString(),
+            finishedAt: new Date().toISOString(),
+            changes: groups.map((group, index) => diffGroupSnapshots(group, before[index]!, after[index]!)),
+        }
+
+        await savePullChangeRecord(projectPath, record)
+
+        return record
+    } catch {
+        return null
+    }
 }
 
 /** The CLI side of `trackPullChanges`: the project is the current one and the command is what was typed. */

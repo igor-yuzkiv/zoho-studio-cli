@@ -45,8 +45,16 @@ async function writeDataFile(relativePath: string, content: string) {
     await Bun.write(filePath, content)
 }
 
-function track(groups: TrackedArtifactGroup[], pull: () => Promise<PullResult>) {
-    return trackPullChanges({ projectPath, source: 'cli', command: 'z-crm:functions:pull', groups }, pull)
+/** Every run here can save its record, so a missing one fails the test at once. */
+async function track(groups: TrackedArtifactGroup[], pull: () => Promise<PullResult>) {
+    const tracked = await trackPullChanges(
+        { projectPath, source: 'cli', command: 'z-crm:functions:pull', groups },
+        pull
+    )
+
+    if (!tracked.record) throw new Error('The pull change record was not saved')
+
+    return { ...tracked, record: tracked.record }
 }
 
 describe('trackPullChanges', () => {
@@ -133,6 +141,21 @@ describe('trackPullChanges', () => {
             failed.record.id,
             partial.record.id,
         ])
+    })
+})
+
+describe('trackPullChanges when the record cannot be saved', () => {
+    test('still hands back the pull result, without a record', async () => {
+        // A file where the records folder should be makes every save fail.
+        await Bun.write(join(projectPath, 'logs/pulls'), 'not a folder')
+
+        const tracked = await trackPullChanges(
+            { projectPath, source: 'browser', command: 'z-crm:functions:pull', groups: [functions] },
+            async () => cleanResult
+        )
+
+        expect(tracked.result).toEqual(cleanResult)
+        expect(tracked.record).toBeNull()
     })
 })
 
