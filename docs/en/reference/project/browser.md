@@ -24,6 +24,8 @@ The sidebar on the left lists the project's groups under **Zoho CRM**, sorted in
 
 The header shows the organization type (`sandbox` or `production`), where you are, the search, and on the right: when the open group was pulled, **Pull** for that group (with a menu when the screen covers several groups, such as Workflows or Modules), the last pull's state, the login state, and the theme switch. `Ctrl+K` (`⌘K` on macOS) or a click on the search opens a palette that finds artifacts by name in every group, API operations, and commands.
 
+Every group screen is a list and the open artifact. `/` focuses the list filter; the arrow keys, Home and End move through the list; dragging the list's right edge changes its width, which the page remembers per screen. The address holds the open artifact and tab (`?path=…&tab=…`), so a reload or Back returns to them, and opening another artifact keeps the tab. The artifact's head shows its API name and name, each with a copy button; its `⋯` menu copies the absolute path, the path relative to `data/`, the name and the API name, and for a group pulled per module, pulls that group for the artifact's module. The details on the right list its metadata and its file.
+
 ## Pulling from the page
 
 A pull started from the page runs the same code as the matching `z-crm:*:pull` command, with the same options and the same files written. Only one pull runs

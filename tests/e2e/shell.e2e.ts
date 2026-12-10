@@ -50,9 +50,9 @@ test.describe('sidebar', () => {
 test.describe('breadcrumbs', () => {
     const cases = [
         { route: '/', trail: ['Home'] },
-        { route: '/crm/functions', trail: ['Zoho CRM', 'Functions'] },
-        { route: '/crm/workflows', trail: ['Zoho CRM', 'Workflows', 'Rules'] },
-        { route: '/crm/static-resources', trail: ['Zoho CRM', 'Client scripts', 'Static resources'] },
+        { route: '/crm/functions', trail: ['Zoho CRM', 'Functions', 'score_lead'] },
+        { route: '/crm/workflows', trail: ['Zoho CRM', 'Workflows', 'Rules', 'New lead welcome'] },
+        { route: '/crm/static-resources', trail: ['Zoho CRM', 'Client scripts', 'Static resources', 'helpers'] },
         { route: '/widgets', trail: ['Studio', 'Widgets'] },
         { route: '/docs', trail: ['Studio', 'API docs', 'CRM'] },
         { route: '/pulls', trail: ['Studio', 'Pull history'] },

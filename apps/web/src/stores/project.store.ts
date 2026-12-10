@@ -31,6 +31,7 @@ export const useProjectStore = defineStore('project', () => {
     const loginState = ref<LoginState>({ status: 'idle' })
 
     const docsServices = ref<ApiDocsServiceSummary[]>([])
+    const widgetCount = ref<number | null>(null)
     /** Read when the global search first opens and again after every pull. */
     const artifactIndex = ref<ArtifactIndexEntry[] | null>(null)
 
@@ -55,6 +56,10 @@ export const useProjectStore = defineStore('project', () => {
             loginState.value = currentLogin
             loadError.value = null
             docsServices.value = await api.getApiDocsServices().catch(() => [])
+            widgetCount.value = await api
+                .getWidgets()
+                .then((widgets) => widgets.length)
+                .catch(() => null)
         } catch (error) {
             loadError.value = error instanceof Error ? error.message : String(error)
         }
@@ -163,6 +168,7 @@ export const useProjectStore = defineStore('project', () => {
         pendingPulls,
         loginState,
         docsServices,
+        widgetCount,
         artifactIndex,
         loadArtifactIndex,
         currentRun,

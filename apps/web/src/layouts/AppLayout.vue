@@ -3,6 +3,7 @@ import { onMounted, onUnmounted, watchEffect } from 'vue'
 import { RouterView } from 'vue-router'
 
 import AppSidebar from '@web/components/AppSidebar.vue'
+import AppToast from '@web/components/AppToast.vue'
 import AppTopbar from '@web/components/AppTopbar.vue'
 import CommandPalette from '@web/components/CommandPalette.vue'
 import LoginDialog from '@web/components/LoginDialog.vue'
@@ -30,7 +31,7 @@ watchEffect(() => {
 onMounted(() => {
     void projectStore.load()
     stopListening = projectStore.listen()
-    // Breadcrumbs name the open artifact from the index, so it is read up front rather than on first search.
+    // Read up front so the first search answers at once.
     void projectStore.loadArtifactIndex().catch(() => {})
     window.addEventListener('keydown', onKeydown)
 })
@@ -63,4 +64,5 @@ onUnmounted(() => {
     <PullPanel />
     <LoginDialog />
     <CommandPalette />
+    <AppToast />
 </template>

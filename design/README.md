@@ -84,6 +84,8 @@ Things a developer does all the time are one click or one key away:
 - The `⋯` menu of an artifact: Open in VS Code, Reveal folder, Copy path, Copy relative path,
   Copy API name, Open in Zoho CRM, Pull this artifact.
 - One action appears once per screen: no duplicate `Copy path` in the header and the detail header.
+- `Open in Zoho CRM` appears only where the CRM address can be built from pulled data; pulled
+  artifacts do not carry it today, so the menu leaves it out.
 
 ## States
 
@@ -94,7 +96,7 @@ An error never looks like an empty list. An empty state says what to do next.
 
 - Colours come only from theme tokens (`apps/web/src/styles/main.css`, `--zs-*`); no hard-coded
   Tailwind palette colours in components.
-- Accent `#ea580c` marks the current selection and the primary action, nothing else.
+- Accent `#ea580c` (`#f97316` in the dark theme, so it reads on grey) marks the current selection and the primary action, nothing else.
 - Area colours: CRM blue, Studio violet.
 - Icons come from lucide; no text glyphs as icons.
 - The dark theme is dark grey, not black, with readable secondary text. Reference values from the

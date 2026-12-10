@@ -186,3 +186,13 @@
 .sidebar-section {
     @apply flex w-full items-center gap-1.5 px-2 pt-3.5 pb-1 text-[11px] font-semibold tracking-wider text-faint uppercase;
 }
+
+/* Main content and the details rail; on narrow windows the rail moves below. */
+.detail-body {
+    @apply grid items-start gap-4 px-5 py-4;
+    grid-template-columns: minmax(0, 1fr);
+
+    @media (width >= 1100px) {
+        grid-template-columns: minmax(0, 1fr) 260px;
+    }
+}

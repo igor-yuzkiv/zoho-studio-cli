@@ -149,6 +149,7 @@ const docsChildren = computed(() =>
             :icon="studioScreens.widgets.icon"
             :to="{ name: 'widgets' }"
             :active="route.name === 'widgets'"
+            :count="projectStore.widgetCount === null ? undefined : String(projectStore.widgetCount)"
             :collapsed="collapsed"
             section="Studio"
         />
@@ -167,6 +168,7 @@ const docsChildren = computed(() =>
             :icon="studioScreens.pulls.icon"
             :to="{ name: 'pulls' }"
             :active="route.name === 'pulls'"
+            :count="projectStore.runs.length ? String(projectStore.runs.length) : undefined"
             :collapsed="collapsed"
             section="Studio"
         />

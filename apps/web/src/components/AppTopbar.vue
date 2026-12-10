@@ -20,13 +20,7 @@ const ui = useUiStore()
 const pullMenuOpen = ref(false)
 const shortcutLabel = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
 
-const artifactName = computed(() => {
-    const path = route.query.path
-
-    return typeof path === 'string'
-        ? (projectStore.artifactIndex?.find((entry) => entry.path === path)?.name ?? null)
-        : null
-})
+const artifactName = computed(() => (route.name === 'group' ? ui.openArtifactName : null))
 
 const screen = computed(() =>
     describeScreen(route, artifactName.value, (name) => {

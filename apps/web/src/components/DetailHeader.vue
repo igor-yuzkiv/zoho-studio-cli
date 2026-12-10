@@ -1,19 +1,71 @@
-<script setup lang="ts">
-import CopyPathButton from './CopyPathButton.vue'
+<script setup lang="ts" generic="TTab extends string">
+import ArtifactMenu, { type ArtifactAction } from './ArtifactMenu.vue'
+import CopyButton from './CopyButton.vue'
 
-defineProps<{ title: string; subtitle?: string; path?: string; mono?: boolean }>()
+/**
+ * The head of an artifact: its API name and display name, each with a copy button, pills for type
+ * and state, actions on the right, and the tabs below.
+ */
+defineProps<{
+    title: string
+    apiName?: string
+    /** A line above the title when the artifact has no API name, e.g. the folder it sits in. */
+    context?: string
+    actions?: ArtifactAction[]
+    tabs?: { id: TTab; label: string; count?: number }[]
+}>()
+const tab = defineModel<TTab>('tab')
 </script>
 
 <template>
-    <div class="flex items-start gap-3 border-b border-line bg-surface px-6 py-4">
-        <div class="min-w-0 flex-1">
-            <div v-if="subtitle" class="font-mono text-xs text-faint">{{ subtitle }}</div>
-            <h1 class="truncate text-lg font-semibold tracking-tight" :class="mono && 'font-mono'">{{ title }}</h1>
-            <div class="mt-1.5 flex flex-wrap gap-2">
-                <slot name="badges" />
+    <div
+        class="shrink-0 border-b border-line bg-surface px-5 pt-3.5"
+        :class="!tabs?.length && 'pb-3.5'"
+        data-testid="detail-header"
+    >
+        <div class="flex items-start gap-3">
+            <div class="min-w-0 flex-1">
+                <div
+                    v-if="apiName && apiName !== title"
+                    class="group flex items-center gap-1 font-mono text-[11.5px] text-faint"
+                >
+                    <span class="truncate" data-testid="api-name">{{ apiName }}</span>
+                    <CopyButton :value="apiName" what="API name" />
+                </div>
+                <div v-else-if="context" class="truncate font-mono text-[11.5px] text-faint">{{ context }}</div>
+                <h1 class="group mt-0.5 flex min-w-0 items-center gap-1.5 text-[19px] font-semibold tracking-tight">
+                    <span class="truncate">{{ title }}</span>
+                    <CopyButton :value="title" what="name" />
+                </h1>
+                <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <slot name="badges" />
+                </div>
+            </div>
+            <div class="flex shrink-0 items-center gap-1.5">
+                <slot name="actions" />
+                <ArtifactMenu v-if="actions?.length" :actions="actions" />
             </div>
         </div>
-        <slot name="actions" />
-        <CopyPathButton v-if="path" :path="path" />
+        <div v-if="tabs?.length" class="mt-2.5 flex gap-0.5" role="tablist">
+            <button
+                v-for="item in tabs"
+                :key="item.id"
+                type="button"
+                role="tab"
+                :aria-selected="tab === item.id"
+                class="-mb-px border-b-2 px-2.5 py-2 transition-colors"
+                :class="
+                    tab === item.id
+                        ? 'border-accent font-semibold text-fg'
+                        : 'border-transparent text-muted hover:text-fg'
+                "
+                @click="tab = item.id"
+            >
+                {{ item.label
+                }}<span v-if="item.count !== undefined" class="ml-1 font-mono text-[11px] text-faint">{{
+                    item.count
+                }}</span>
+            </button>
+        </div>
     </div>
 </template>

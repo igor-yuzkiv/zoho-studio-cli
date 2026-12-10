@@ -1,20 +1,23 @@
 <script setup lang="ts">
 import { SquareFunction } from '@lucide/vue'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 import { api } from '@web/api/api.client'
 import AppBadge from '@web/components/AppBadge.vue'
 import CodeViewer from '@web/components/CodeViewer.vue'
 import DetailHeader from '@web/components/DetailHeader.vue'
+import DetailsRail from '@web/components/DetailsRail.vue'
 import EmptyState from '@web/components/EmptyState.vue'
-import JsonViewer from '@web/components/JsonViewer.vue'
-import ListDetailLayout from '@web/components/ListDetailLayout.vue'
 import ExplorerItem from '@web/components/ExplorerItem.vue'
 import ExplorerSection from '@web/components/ExplorerSection.vue'
-import TabBar from '@web/components/TabBar.vue'
+import JsonViewer from '@web/components/JsonViewer.vue'
+import ListDetailLayout from '@web/components/ListDetailLayout.vue'
 import { useApiData } from '@web/composables/useApiData'
+import { useArtifactActions } from '@web/composables/useArtifactActions'
+import { useListSelection } from '@web/composables/useListSelection'
+import { useOpenArtifactName } from '@web/composables/useOpenArtifactName'
 import { useProjectStore } from '@web/stores/project.store'
-import { bundleEntries, formatDate, joinAbsolutePath, matchesFilter } from '@web/utils/bundle.utils'
+import { bundleEntries, formatDate, joinAbsolutePath, matchesFilter, type BundleEntry } from '@web/utils/bundle.utils'
 
 import { crmArea } from './crm.config'
 
@@ -22,6 +25,7 @@ type FunctionMetadata = {
     id: string
     name: string
     api_name: string
+    display_name?: string
     category?: string
     language?: string
     state?: string
@@ -31,13 +35,14 @@ type FunctionMetadata = {
     arguments?: { name: string; type: string }[]
 }
 
+type FunctionTab = 'code' | 'arguments' | 'metadata'
+
 const projectStore = useProjectStore()
+const artifactActions = useArtifactActions()
 const group = computed(() => projectStore.findGroup(crmArea, 'functions'))
 const filter = ref('')
-const selectedPath = ref<string | null>(null)
-const tab = ref<'code' | 'arguments' | 'metadata'>('code')
 
-const { data: bundle } = useApiData(() => api.getJson('zoho-crm/functions'))
+const { data: bundle, loading, error } = useApiData(() => api.getJson('zoho-crm/functions'))
 
 const functions = computed(() =>
     bundleEntries<FunctionMetadata>(bundle.value, '.metadata.json').sort((left, right) =>
@@ -45,10 +50,10 @@ const functions = computed(() =>
     )
 )
 const sections = computed(() => {
-    const byCategory = new Map<string, typeof functions.value>()
+    const byCategory = new Map<string, BundleEntry<FunctionMetadata>[]>()
 
     for (const entry of functions.value) {
-        if (matchesFilter(filter.value, entry.value.name, entry.value.api_name)) {
+        if (matchesFilter(filter.value, entry.value.name, entry.value.api_name, entry.value.display_name)) {
             const category = entry.value.category ?? 'other'
             byCategory.set(category, [...(byCategory.get(category) ?? []), entry])
         }
@@ -57,19 +62,25 @@ const sections = computed(() => {
     return [...byCategory.entries()].sort(([left], [right]) => left.localeCompare(right))
 })
 const visibleCount = computed(() => sections.value.reduce((sum, [, entries]) => sum + entries.length, 0))
-const selected = computed(() => functions.value.find(({ path }) => path === selectedPath.value) ?? null)
+
+const { selected, selectedKey, select, tab, tabs } = useListSelection<BundleEntry<FunctionMetadata>, FunctionTab>(
+    functions,
+    (entry) => entry.path,
+    (entry) => [
+        { id: 'code', label: 'Code' },
+        { id: 'arguments', label: 'Arguments', count: entry?.value.arguments?.length ?? 0 },
+        { id: 'metadata', label: 'Metadata JSON' },
+    ],
+    { matches: (entry, requested) => requested === entry.path.replace(/\.metadata\.json$/, '.deluge') }
+)
+
 const codePath = computed(() => selected.value?.path.replace(/\.metadata\.json$/, '.deluge') ?? null)
-
-watch(functions, (entries) => {
-    if (!entries.some(({ path }) => path === selectedPath.value)) {
-        selectedPath.value = entries[0]?.path ?? null
-    }
-})
-
 const { data: code } = useApiData(
     () => (codePath.value ? api.getFileText(codePath.value) : Promise.resolve('')),
     [codePath]
 )
+
+useOpenArtifactName(() => (selected.value ? (selected.value.value.display_name ?? selected.value.value.name) : null))
 </script>
 
 <template>
@@ -79,7 +90,18 @@ const { data: code } = useApiData(
         message="Pull them to browse their code here."
         :group="group"
     />
-    <ListDetailLayout v-else v-model:filter="filter" :item-count="visibleCount">
+    <ListDetailLayout
+        v-else
+        v-model:filter="filter"
+        width-key="functions"
+        filter-placeholder="Filter functions"
+        noun="functions"
+        :item-count="visibleCount"
+        :total-count="functions.length"
+        :loading="loading"
+        :error="error"
+        empty-message="No functions in this organization."
+    >
         <template #list>
             <ExplorerSection
                 v-for="[category, entries] in sections"
@@ -92,66 +114,80 @@ const { data: code } = useApiData(
                     :key="entry.path"
                     :label="entry.value.name"
                     :icon="SquareFunction"
-                    :active="entry.path === selectedPath"
-                    @click="selectedPath = entry.path"
+                    :meta="entry.value.state === 'active' ? undefined : entry.value.state"
+                    :active="entry.path === selectedKey"
+                    @click="select(entry)"
                 />
             </ExplorerSection>
         </template>
         <template #detail>
             <template v-if="selected">
                 <DetailHeader
-                    :title="selected.value.name"
-                    :subtitle="selected.value.api_name"
-                    :path="joinAbsolutePath(projectStore.project?.dataPath, selected.directory)"
-                    mono
+                    v-model:tab="tab"
+                    :title="selected.value.display_name ?? selected.value.name"
+                    :api-name="selected.value.api_name"
+                    :tabs="tabs"
+                    :actions="
+                        artifactActions({
+                            name: selected.value.name,
+                            apiName: selected.value.api_name,
+                            relativePath: codePath ?? selected.path,
+                        })
+                    "
                 >
                     <template #badges>
                         <AppBadge v-if="selected.value.category">{{ selected.value.category }}</AppBadge>
                         <AppBadge :tone="selected.value.state === 'active' ? 'ok' : 'neutral'">
                             {{ selected.value.state ?? 'unknown' }}
                         </AppBadge>
-                        <AppBadge>
-                            modified {{ formatDate(selected.value.modified_time) }}
-                            <template v-if="selected.value.modified_by?.name">
-                                by {{ selected.value.modified_by.name }}</template
-                            >
-                        </AppBadge>
                     </template>
                 </DetailHeader>
-                <p v-if="selected.value.description" class="border-b border-line bg-surface px-6 py-3 text-muted">
-                    {{ selected.value.description }}
-                </p>
-                <TabBar
-                    v-model="tab"
-                    :tabs="[
-                        { id: 'code', label: 'Code' },
-                        { id: 'arguments', label: `Arguments · ${selected.value.arguments?.length ?? 0}` },
-                        { id: 'metadata', label: 'Metadata JSON' },
-                    ]"
-                />
-                <CodeViewer v-if="tab === 'code'" :source="code ?? ''" language="deluge" />
-                <div v-else-if="tab === 'arguments'" class="m-4 rounded-[10px] border border-line bg-surface px-4 py-3">
-                    <p v-if="!selected.value.arguments?.length" class="text-muted">No arguments.</p>
-                    <table v-else class="w-full text-[13px]">
-                        <thead>
-                            <tr class="text-left text-faint">
-                                <th class="py-1.5 font-medium">Name</th>
-                                <th class="py-1.5 font-medium">Type</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr
-                                v-for="argument in selected.value.arguments"
-                                :key="argument.name"
-                                class="border-t border-line"
-                            >
-                                <td class="py-1.5 font-mono">{{ argument.name }}</td>
-                                <td class="py-1.5 text-muted">{{ argument.type }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="detail-body">
+                    <div class="min-w-0 space-y-3">
+                        <p v-if="selected.value.description" class="text-muted">{{ selected.value.description }}</p>
+                        <CodeViewer v-if="tab === 'code'" :source="code ?? ''" language="deluge" flush />
+                        <div
+                            v-else-if="tab === 'arguments'"
+                            class="rounded-[10px] border border-line bg-surface px-4 py-3"
+                        >
+                            <p v-if="!selected.value.arguments?.length" class="text-muted">No arguments.</p>
+                            <table v-else class="w-full text-[13px]">
+                                <thead>
+                                    <tr class="text-left text-faint">
+                                        <th class="py-1.5 font-medium">Name</th>
+                                        <th class="py-1.5 font-medium">Type</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr
+                                        v-for="argument in selected.value.arguments"
+                                        :key="argument.name"
+                                        class="border-t border-line"
+                                    >
+                                        <td class="py-1.5 font-mono">{{ argument.name }}</td>
+                                        <td class="py-1.5 text-muted">{{ argument.type }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <JsonViewer v-else :value="selected.value" flush />
+                    </div>
+                    <DetailsRail
+                        :facts="[
+                            { label: 'Category', value: selected.value.category },
+                            { label: 'Language', value: selected.value.language },
+                            { label: 'State', value: selected.value.state },
+                            {
+                                label: 'Modified',
+                                value: selected.value.modified_time ? formatDate(selected.value.modified_time) : null,
+                            },
+                            { label: 'By', value: selected.value.modified_by?.name },
+                            { label: 'ID', value: selected.value.id, mono: true },
+                        ]"
+                        :relative-path="codePath ?? selected.path"
+                        :absolute-path="joinAbsolutePath(projectStore.project?.dataPath, codePath ?? selected.path)"
+                    />
                 </div>
-                <JsonViewer v-else :value="selected.value" />
             </template>
             <EmptyState v-else title="No function selected" />
         </template>

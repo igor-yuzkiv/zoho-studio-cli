@@ -90,9 +90,11 @@ onMounted(async () => {
         <ListDetailLayout
             v-model:filter="query"
             class="min-h-0 flex-1"
-            list-width="380px"
-            filter-placeholder="Search operations…"
+            width-key="docs"
+            filter-placeholder="Search operations"
+            noun="operations"
             :item-count="operations.length"
+            :error="error"
         >
             <template #list>
                 <p v-if="error" class="px-3 py-2 text-xs text-err">{{ error }}</p>
