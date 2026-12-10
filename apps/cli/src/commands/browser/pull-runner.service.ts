@@ -1,5 +1,5 @@
 import { AuthError } from '@zoho-studio/auth'
-import type { PullProgress } from '@zoho-studio/core'
+import { trackPullChanges, type PullProgress } from '@zoho-studio/core'
 
 import type { ArtifactGroup } from './artifact-groups.service'
 import type { PullOptionName, PullRun } from './browser.types'
@@ -22,6 +22,8 @@ export class PullRunner {
     private readonly runs: PullRun[] = []
     private readonly listeners = new Set<RunListener>()
     private nextRunNumber = 1
+
+    constructor(private readonly projectPath: string) {}
 
     get currentRun(): PullRun | undefined {
         return this.runs.find((run) => run.status === 'running')
@@ -57,6 +59,7 @@ export class PullRunner {
             startedAt: new Date().toISOString(),
             finishedAt: null,
             authRequired: false,
+            changesId: null,
         }
 
         this.runs.push(run)
@@ -90,20 +93,33 @@ export class PullRunner {
         }
 
         try {
-            const result = await group.pull(options, progress)
+            const tracked = await trackPullChanges(
+                { projectPath: this.projectPath, source: 'browser', command: run.command, groups: [group] },
+                () => group.pull(options, progress)
+            )
 
-            run.log.push(...result.summary)
-            run.status = result.failedCount > 0 ? 'partial' : 'done'
+            run.changesId = tracked.record.id
+
+            if (tracked.result) {
+                run.log.push(...tracked.result.summary)
+                run.status = tracked.result.failedCount > 0 ? 'partial' : 'done'
+            } else {
+                this.fail(run, tracked.error)
+            }
         } catch (error) {
-            const message = error instanceof Error ? error.message : String(error)
-
-            run.log.push(message)
-            run.status = 'failed'
-            run.authRequired = isAuthFailure(error, message)
+            this.fail(run, error)
         }
 
         run.finishedAt = new Date().toISOString()
         this.publish(run)
+    }
+
+    private fail(run: PullRun, error: unknown) {
+        const message = error instanceof Error ? error.message : String(error)
+
+        run.log.push(message)
+        run.status = 'failed'
+        run.authRequired = isAuthFailure(error, message)
     }
 
     private publish(run: PullRun) {

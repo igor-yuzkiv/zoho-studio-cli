@@ -1,6 +1,7 @@
 import { Command } from 'commander'
 
-import { createCliPullProgress, reportPullResult } from '@zoho-studio/core'
+import { createCliPullProgress, reportPullResult, trackCliPullChanges } from '@zoho-studio/core'
+import { crmArtifactGroups } from '@zoho-studio/zoho-crm'
 import { pullLayouts, type PullLayoutsOptions } from '@zoho-studio/zoho-crm/layout'
 
 export const pullLayoutsCommand = new Command('z-crm:layouts:pull')
@@ -9,5 +10,5 @@ export const pullLayoutsCommand = new Command('z-crm:layouts:pull')
     )
     .option('--module <api_name>', 'Pull the layouts of a single module')
     .action(async (options: PullLayoutsOptions) => {
-        reportPullResult(await pullLayouts(options, createCliPullProgress('layouts')))
+        reportPullResult(await trackCliPullChanges(crmArtifactGroups.layouts, () => pullLayouts(options, createCliPullProgress('layouts'))))
     })

@@ -87,6 +87,8 @@ export type PullRun = {
     finishedAt: string | null
     /** The pull failed because the project has no usable tokens; logging in again should fix it. */
     authRequired: boolean
+    /** Id of the change record the run saved, for `GET /api/pulls/changes?run=<id>`; null until the run finishes. */
+    changesId: string | null
 }
 
 export type LoginState =
@@ -159,3 +161,11 @@ export type WidgetCall = {
 }
 
 export type { ApiDocsServiceSummary, ApiOperationCard, ApiOperationEntry, ApiOperationField } from '@zoho-studio/docs'
+
+export type {
+    PullChangeItem,
+    PullChangeRecord,
+    PullChangeSource,
+    PullChangeStatus,
+    PullGroupChanges,
+} from '@zoho-studio/core'

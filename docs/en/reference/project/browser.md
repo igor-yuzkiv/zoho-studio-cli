@@ -25,6 +25,17 @@ at a time: the pulls share the project folders and the token store, so a second 
 until the first finishes. The page shows the progress and, at the end, the same summary the
 command prints.
 
+## What a pull changed
+
+Every pull — started from the page or run as a `z-crm:*:pull` command — records which artifacts it added, changed and removed, so the page can show what the last pull changed. The record compares the group's files on disk before and after the pull; it does not read the reports in `changes/zoho-crm/`.
+
+- **One artifact is one matched file** of its group: `<name>.metadata.json` of a module, one `.json` of a field, layout, workflow rule, blueprint and the rest.
+- **A function, a client script and a static resource own their folder.** Such an artifact counts as changed when any file directly in its folder changed, so an edited `.deluge` or `.js` shows up even when its `.metadata.json` stayed the same.
+- **Changed means different content.** The CLI hashes each file, so a file rewritten with the same content is not a change.
+- **The whole group is compared,** also when `--module` or `--type` narrows the pull.
+
+The records are JSON files in `logs/pulls/`, one per run, and the CLI keeps the newest 50. A pull that changed nothing still gets a record, with empty lists; a failed pull gets one with `status: "failed"`, because it may have written part of its files. The format is described in [ADR 0004](../../adr/0004-pull-change-records-in-logs-pulls.md).
+
 ## The log
 
 The overview ends with the project log — the file every command writes to, `logs.file` in the
@@ -98,6 +109,9 @@ would leave `data/` is refused.
 | `GET /api/json?path=` | every JSON file below a path, parsed, keyed by its path |
 | `GET /api/pulls` | the recent pulls, newest first |
 | `POST /api/pulls` | starts a pull: `{ "area": "crm", "group": "fields", "options": { "module": "Leads" } }`; `409` while another one runs |
+| `GET /api/pulls/changes` | the recorded pull changes, newest first, up to 50 |
+| `GET /api/pulls/changes?run=<id>` | one change record by its id — `changesId` of a pull run; `404` when there is none |
+| `GET /api/pulls/changes/latest` | the newest change record, or `null` before the first pull |
 | `GET /api/logs?before=&limit=` | the project log, newest first, a page at a time; `nextCursor` reads the older page |
 | `GET /api/login` | the state of the login started from the page |
 | `GET /api/profiles` | the stored credential profiles, name and client id only |
