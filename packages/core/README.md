@@ -9,6 +9,7 @@ The base of every zoho-studio package: the project, its settings, and the files 
 - `resolveSourcePath`, `resolveWorkspaceMigrationsPath`, `resolveWorkspaceWidgetsPath` — `src/`, `migrations/`, `widgets/`.
 - `writeArtifactJson`, `writeArtifactText` — write under `data/` with the same formatting as the CLI's pulls.
 - `createCommandLogger(name)` — a logger that writes to the project's `logs/`.
+- `listPullChangeRecords(projectPath)`, `readPullChangeRecord(projectPath, id)` — what each pull added, changed and removed, from `logs/pulls/`, newest first. `trackCliPullChanges` wraps a pull so it writes such a record, the way the CLI's pull commands do.
 
 The full list is `src/index.ts` and the files it re-exports.
 
