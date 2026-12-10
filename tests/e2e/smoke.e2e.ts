@@ -37,7 +37,10 @@ for (const theme of themes) {
 
         test('login dialog opens', async ({ page }) => {
             await openScreen(page, '/', theme)
-            await page.getByRole('button', { name: /log in/i }).first().click()
+            await page
+                .getByRole('button', { name: /log in/i })
+                .first()
+                .click()
             await expect(page.getByRole('dialog')).toBeVisible()
             await keepScreenshot(page, `login-dialog-${theme}`)
         })

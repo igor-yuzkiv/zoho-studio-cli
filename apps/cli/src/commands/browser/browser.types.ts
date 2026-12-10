@@ -23,6 +23,14 @@ export type ArtifactGroupSummary = {
     pulledAt: string | null
 }
 
+/** One artifact in the page's global search; `path` is the artifact's file, relative to the project's `data/`. */
+export type ArtifactIndexEntry = {
+    area: AreaId
+    group: string
+    name: string
+    path: string
+}
+
 /** Authorized means a refresh token is stored; whether Zoho still accepts it shows on the next request. */
 export type AuthStatus = 'authorized' | 'missing'
 

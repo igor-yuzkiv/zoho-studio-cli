@@ -1,5 +1,5 @@
 import { stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 
 import { resolveWorkspaceDataPath } from '@zoho-studio/core'
 import type { PullProgress, PullResult } from '@zoho-studio/core'
@@ -17,7 +17,7 @@ import { pullWebhooks } from '@zoho-studio/zoho-crm/webhook'
 import { pullWorkflowActions } from '@zoho-studio/zoho-crm/workflow-action'
 import { pullWorkflows } from '@zoho-studio/zoho-crm/workflow-rule'
 
-import type { AreaId, ArtifactGroupSummary, PullOptionName } from './browser.types'
+import type { AreaId, ArtifactGroupSummary, ArtifactIndexEntry, PullOptionName } from './browser.types'
 
 type PullOptions = Partial<Record<PullOptionName, string>>
 
@@ -95,4 +95,24 @@ export async function summarizeArtifactGroup(projectPath: string, group: Artifac
     }
 
     return { ...base, count, pulledAt: newestModifiedAt ? new Date(newestModifiedAt).toISOString() : null }
+}
+
+/** Every artifact of a group by its file, named after the file: what the page's global search looks through. */
+export async function listGroupArtifacts(projectPath: string, group: ArtifactGroup): Promise<ArtifactIndexEntry[]> {
+    const absolutePath = join(resolveWorkspaceDataPath(projectPath), group.relativePath)
+
+    if (!(await stat(absolutePath).catch(() => null))) {
+        return []
+    }
+
+    const entries: ArtifactIndexEntry[] = []
+
+    for await (const filePath of new Bun.Glob(group.artifactPattern).scan({ cwd: absolutePath, onlyFiles: true })) {
+        const segments = filePath.split(sep)
+        const name = segments.at(-1)!.replace(/(\.metadata)?\.(json|js)$/, '')
+
+        entries.push({ area: group.area, group: group.id, name, path: [group.relativePath, ...segments].join('/') })
+    }
+
+    return entries
 }

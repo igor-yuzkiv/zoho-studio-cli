@@ -1,114 +1,188 @@
 <script setup lang="ts">
-import type { AreaId } from '@cli/commands/browser/browser.types'
+import type { ArtifactGroupSummary } from '@cli/commands/browser/browser.types'
 import { PanelLeftClose, PanelLeftOpen } from '@lucide/vue'
-import { ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
-import { areaLabels, useProjectStore } from '@web/stores/project.store'
-import { docsIcon, groupIcon, overviewIcon, widgetsIcon } from '@web/utils/group-icons'
+import { useProjectStore } from '@web/stores/project.store'
+import { crmNavigation, groupRoute, homeIcon, studioScreens, type NavItem } from '@web/utils/navigation'
 import { formatCount } from '@web/utils/time.utils'
+
+import SidebarItem from './SidebarItem.vue'
 
 const storageKey = 'zoho-studio:sidebar-expanded'
 
+const route = useRoute()
 const projectStore = useProjectStore()
-const areas: AreaId[] = ['crm']
-const expanded = ref(localStorage.getItem(storageKey) === 'true')
+// Expanded by default; only an explicit collapse is remembered.
+const collapsed = ref(localStorage.getItem(storageKey) === 'false')
+watch(collapsed, (value) => localStorage.setItem(storageKey, String(!value)))
 
-watch(expanded, (value) => localStorage.setItem(storageKey, String(value)))
+const openItems = reactive<Record<string, boolean>>({})
 
-const activeClass = '!bg-accent !text-on-accent'
+const currentGroupId = computed(() => (route.name === 'group' ? String(route.params.group) : null))
+const currentService = computed(() => (typeof route.params.service === 'string' ? route.params.service : null))
+
+// The item of the open screen expands, so its sub-items show where you are.
+watch(
+    currentGroupId,
+    (groupId) => {
+        const item = crmNavigation
+            .flatMap(({ items }) => items)
+            .find((candidate) => candidate.groupIds.includes(groupId ?? ''))
+        if (item?.children) openItems[item.id] = true
+    },
+    { immediate: true }
+)
+watch(
+    () => route.name,
+    (name) => name === 'docs' && (openItems.docs = true),
+    { immediate: true }
+)
+
+const organization = computed(() => projectStore.project?.organization ?? null)
+const projectTitle = computed(() =>
+    String(organization.value?.company_name ?? projectStore.project?.name ?? 'Zoho Studio')
+)
+const projectSubtitle = computed(() =>
+    [projectStore.project?.name, organization.value?.domain_name].filter(Boolean).join(' · ')
+)
+
+function summaryOf(groupId: string): ArtifactGroupSummary | undefined {
+    return projectStore.findGroup('crm', groupId)
+}
+
+function countOf(groupId: string): string | undefined {
+    const count = summaryOf(groupId)?.count
+    return count === null || count === undefined ? undefined : formatCount(count)
+}
+
+/** Known and never pulled; a group the server has not listed yet shows nothing rather than a false warning. */
+function isNotPulled(groupId: string): boolean {
+    return summaryOf(groupId)?.count === null
+}
+
+function itemProps(item: NavItem) {
+    return {
+        label: item.label,
+        icon: item.icon,
+        to: groupRoute('crm', item.groupIds[0]!),
+        active: item.groupIds.includes(currentGroupId.value ?? ''),
+        count: item.children
+            ? item.groupIds.map((groupId) => countOf(groupId) ?? '—').join(' · ')
+            : countOf(item.groupIds[0]!),
+        notPulled: !item.children && isNotPulled(item.groupIds[0]!),
+        children: item.children?.map((child) => ({
+            label: child.label,
+            to: groupRoute('crm', child.groupId),
+            active: currentGroupId.value === child.groupId,
+            count: countOf(child.groupId),
+            notPulled: isNotPulled(child.groupId),
+        })),
+        section: 'Zoho CRM',
+    }
+}
+
+const builtServices = computed(() => projectStore.docsServices.filter((service) => service.built))
+const docsChildren = computed(() =>
+    builtServices.value.map((service) => ({
+        label: service.title.replace(/^Zoho /, ''),
+        to: { name: 'docs', params: { service: service.name } },
+        active: currentService.value === service.name,
+        count: formatCount(service.operationCount),
+    }))
+)
 </script>
 
 <template>
+    <!-- Collapsed, the hover menus stick out of the bar, so it cannot clip its overflow. -->
     <aside
-        class="flex min-h-0 flex-col gap-1 overflow-x-hidden overflow-y-auto border-r border-line bg-surface py-2 transition-[width] duration-150"
-        :class="expanded ? 'w-56 px-2' : 'w-12 items-center'"
-        aria-label="Artifact groups"
+        class="flex min-h-0 flex-col gap-0.5 border-r border-line bg-surface p-2 transition-[width] duration-150"
+        :class="collapsed ? 'w-[52px] items-center overflow-visible' : 'w-[232px] overflow-x-hidden overflow-y-auto'"
+        aria-label="Navigation"
+        data-testid="sidebar"
+        :data-collapsed="collapsed"
     >
-        <RouterLink
-            :to="{ name: 'overview' }"
-            class="nav-link group"
-            :class="expanded ? 'w-full px-2' : 'size-9 justify-center'"
-            :exact-active-class="activeClass"
-            aria-label="Overview"
+        <div
+            class="mb-2 flex items-center gap-2 rounded-lg"
+            :class="collapsed ? '' : 'border border-line p-1.5'"
+            :title="collapsed ? projectTitle : undefined"
         >
-            <component :is="overviewIcon" :size="18" class="shrink-0" />
-            <span v-if="expanded">Overview</span>
-            <span v-else class="activity-tooltip">Overview</span>
-        </RouterLink>
+            <span class="grid size-[26px] shrink-0 place-items-center rounded-md bg-accent font-bold text-on-accent">
+                {{ projectTitle.charAt(0).toUpperCase() }}
+            </span>
+            <span v-if="!collapsed" class="min-w-0 leading-tight">
+                <span class="block truncate font-semibold">{{ projectTitle }}</span>
+                <span class="block truncate text-[11px] text-faint">{{ projectSubtitle }}</span>
+            </span>
+        </div>
 
-        <template v-for="area in areas" :key="area">
-            <div
-                v-if="expanded"
-                class="flex items-center gap-1.5 px-2 pt-3 pb-1 text-[11px] font-semibold tracking-wider text-faint uppercase"
-            >
-                <span class="size-1.5 rounded-full bg-crm" />
-                {{ areaLabels[area] }}
-            </div>
-            <template v-else>
-                <div class="my-1 h-px w-6 bg-line" />
-                <span class="size-1.5 rounded-full bg-crm" :title="areaLabels[area]" />
-            </template>
-            <RouterLink
-                v-for="group in projectStore.navigationGroupsOf(area)"
-                :key="group.id"
-                :to="{ name: 'group', params: { area, group: group.id } }"
-                class="nav-link group"
-                :class="expanded ? 'w-full px-2' : 'size-9 justify-center'"
-                :active-class="activeClass"
-                :aria-label="`${group.label}, ${formatCount(group.count)}`"
-            >
-                <component :is="groupIcon(group.id)" :size="18" class="shrink-0" />
-                <template v-if="expanded">
-                    <span class="truncate">{{ group.label }}</span>
-                    <span v-if="group.count === null" class="size-1.5 shrink-0 rounded-full bg-warn" />
-                    <span class="ml-auto font-mono text-xs opacity-70">{{ formatCount(group.count) }}</span>
-                </template>
-                <template v-else>
-                    <span v-if="group.count === null" class="absolute top-1 right-1 size-1.5 rounded-full bg-warn" />
-                    <span class="activity-tooltip">
-                        {{ areaLabels[area] }} · {{ group.label }}
-                        <span class="font-mono opacity-70">{{ formatCount(group.count) }}</span>
-                    </span>
-                </template>
-            </RouterLink>
+        <SidebarItem
+            label="Home"
+            :icon="homeIcon"
+            :to="{ name: 'home' }"
+            :active="route.name === 'home'"
+            :collapsed="collapsed"
+        />
+
+        <div class="sidebar-section" :class="collapsed && 'justify-center'">
+            <span class="size-1.5 rounded-full bg-crm" :title="collapsed ? 'Zoho CRM' : undefined" />
+            <span v-if="!collapsed">Zoho CRM</span>
+        </div>
+        <template v-for="subgroup in crmNavigation" :key="subgroup.title">
+            <div v-if="!collapsed" class="px-2 pt-2 pb-0.5 text-[10.5px] text-faint">{{ subgroup.title }}</div>
+            <SidebarItem
+                v-for="item in subgroup.items"
+                :key="item.id"
+                v-bind="itemProps(item)"
+                v-model:open="openItems[item.id]"
+                :collapsed="collapsed"
+            />
         </template>
 
-        <RouterLink
+        <div class="sidebar-section" :class="collapsed && 'justify-center'">
+            <span class="size-1.5 rounded-full bg-studio" :title="collapsed ? 'Studio' : undefined" />
+            <span v-if="!collapsed">Studio</span>
+        </div>
+        <SidebarItem
+            :label="studioScreens.widgets.label"
+            :icon="studioScreens.widgets.icon"
             :to="{ name: 'widgets' }"
-            class="nav-link group"
-            :class="expanded ? 'w-full px-2 mt-3' : 'size-9 justify-center mt-2'"
-            :active-class="activeClass"
-            aria-label="Widgets"
-        >
-            <component :is="widgetsIcon" :size="18" class="shrink-0" />
-            <span v-if="expanded">Widgets</span>
-            <span v-else class="activity-tooltip">Widgets</span>
-        </RouterLink>
-
-        <RouterLink
+            :active="route.name === 'widgets'"
+            :collapsed="collapsed"
+            section="Studio"
+        />
+        <SidebarItem
+            v-model:open="openItems.docs"
+            :label="studioScreens.docs.label"
+            :icon="studioScreens.docs.icon"
             :to="{ name: 'docs' }"
-            class="nav-link group"
-            :class="expanded ? 'w-full px-2 mt-1' : 'size-9 justify-center mt-2'"
-            :active-class="activeClass"
-            aria-label="Docs"
-        >
-            <component :is="docsIcon" :size="18" class="shrink-0" />
-            <span v-if="expanded">Docs</span>
-            <span v-else class="activity-tooltip">Docs</span>
-        </RouterLink>
+            :active="route.name === 'docs'"
+            :collapsed="collapsed"
+            :children="docsChildren"
+            section="Studio"
+        />
+        <SidebarItem
+            :label="studioScreens.pulls.label"
+            :icon="studioScreens.pulls.icon"
+            :to="{ name: 'pulls' }"
+            :active="route.name === 'pulls'"
+            :collapsed="collapsed"
+            section="Studio"
+        />
 
-        <button
-            type="button"
-            class="nav-link group mt-auto"
-            :class="expanded ? 'w-full px-2' : 'size-9 justify-center'"
-            :aria-label="expanded ? 'Collapse the menu' : 'Expand the menu'"
-            :aria-expanded="expanded"
-            @click="expanded = !expanded"
-        >
-            <component :is="expanded ? PanelLeftClose : PanelLeftOpen" :size="18" class="shrink-0" />
-            <span v-if="expanded">Collapse</span>
-            <span v-else class="activity-tooltip">Expand the menu</span>
-        </button>
+        <div class="mt-auto w-full border-t border-line pt-1.5" :class="collapsed && 'flex justify-center'">
+            <button
+                type="button"
+                class="nav-link"
+                :class="collapsed ? 'size-9 justify-center' : 'w-full px-2'"
+                :aria-label="collapsed ? 'Expand the menu' : 'Collapse the menu'"
+                :aria-expanded="!collapsed"
+                @click="collapsed = !collapsed"
+            >
+                <component :is="collapsed ? PanelLeftOpen : PanelLeftClose" :size="16" class="shrink-0" />
+                <span v-if="!collapsed">Collapse</span>
+            </button>
+        </div>
     </aside>
 </template>

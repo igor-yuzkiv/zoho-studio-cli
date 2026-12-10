@@ -11,6 +11,7 @@ export const useUiStore = defineStore('ui', () => {
     const pullDialogTarget = ref<PullDialogTarget | null>(null)
     const pullPanelOpen = ref(false)
     const loginDialogOpen = ref(false)
+    const paletteOpen = ref(false)
 
     function openPullDialog(group: ArtifactGroupSummary, presetOptions: PullDialogTarget['presetOptions'] = {}) {
         pullDialogTarget.value = { group, presetOptions }
@@ -20,5 +21,5 @@ export const useUiStore = defineStore('ui', () => {
         pullDialogTarget.value = null
     }
 
-    return { pullDialogTarget, pullPanelOpen, loginDialogOpen, openPullDialog, closePullDialog }
+    return { pullDialogTarget, pullPanelOpen, loginDialogOpen, paletteOpen, openPullDialog, closePullDialog }
 })

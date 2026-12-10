@@ -124,6 +124,20 @@ describe('browser server', () => {
         expect(functions?.absolutePath).toBe(join(projectPath, 'data/zoho-crm/functions'))
     })
 
+    test('lists every artifact by its file for the global search', async () => {
+        const { origin, projectPath } = await startProject()
+        await writeDataFile(projectPath, 'zoho-crm/functions/first/first.metadata.json', {})
+        await writeDataFile(projectPath, 'zoho-crm/functions/first/first.deluge', 'void x() {}')
+        await writeDataFile(projectPath, 'zoho-crm/workflows/Big Deal.json', {})
+
+        const artifacts = await (await fetch(`${origin}/api/artifacts`)).json()
+
+        expect(artifacts).toEqual([
+            { area: 'crm', group: 'functions', name: 'first', path: 'zoho-crm/functions/first/first.metadata.json' },
+            { area: 'crm', group: 'workflows', name: 'Big Deal', path: 'zoho-crm/workflows/Big Deal.json' },
+        ])
+    })
+
     test('reads trees, files and JSON bundles below data', async () => {
         const { origin, projectPath } = await startProject()
         await writeDataFile(projectPath, 'zoho-crm/workflows/Big Deal.json', { name: 'Big Deal' })

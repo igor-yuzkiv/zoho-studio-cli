@@ -34,8 +34,9 @@ status bar.
   in the sidebar, never by a tab strip or a segmented switch above the list.
 - Every item shows its count on the right. A group that was never pulled shows a `not pulled` pill
   instead of a bare dot.
-- Bottom: Settings, Collapse. The menu is expanded by default; collapsed, it shows icons only,
-  without sub-items, with the section name in the tooltip.
+- Bottom: Collapse. The menu is expanded by default; collapsed, it shows icons only, and hovering
+  an icon shows a small menu with its name and its sub-items. A Settings item appears only when
+  there is a settings screen to open.
 
 ### Header
 
@@ -47,7 +48,8 @@ Left to right:
 3. Global search, `Ctrl/Cmd+K`: artifacts of every group, API operations, and commands (Pull…,
    Log in, Open in VS Code, switch theme).
 4. Right: data freshness of the current screen, `Pull` (scoped to the screen; `▾` lists the groups
-   it covers), Open project in VS Code, auth state.
+   it covers), the last pull's state (opens its progress panel), Open project in VS Code, auth
+   state, theme switch.
 
 ## Screens
 
@@ -100,8 +102,9 @@ An error never looks like an empty list. An empty state says what to do next.
   faint `#a3a5ae`, hover `#383a41`; code colours are lightened (keyword `#d8a8ff`, function
   `#8cc4ff`, string `#8fdc9a`).
 
-## Open questions
+## Decisions
 
-- Reading the change report of the last pull for Home — whether the server can rely on it.
-- Switching between projects from the project card.
-- How sub-items are reached when the sidebar is collapsed.
+- What the last pull changed comes from the server's own records of each pull (`logs/pulls/`), not
+  from the change reports in `changes/`.
+- The project card does not switch projects: one server serves one project.
+- With the sidebar collapsed, sub-items are reached from the menu that opens on hover.

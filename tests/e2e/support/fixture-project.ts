@@ -20,8 +20,20 @@ const fields = [
         data_type: 'picklist',
         pick_list_values: [{ display_value: 'New' }, { display_value: 'Contacted' }, { display_value: 'Qualified' }],
     },
-    { api_name: 'Account_Ref', field_label: 'Account', data_type: 'lookup', custom_field: true, lookup: { module: { api_name: 'Accounts' } } },
-    { api_name: 'Score_Total', field_label: 'Score total', data_type: 'formula', custom_field: true, formula: { return_type: 'double' } },
+    {
+        api_name: 'Account_Ref',
+        field_label: 'Account',
+        data_type: 'lookup',
+        custom_field: true,
+        lookup: { module: { api_name: 'Accounts' } },
+    },
+    {
+        api_name: 'Score_Total',
+        field_label: 'Score total',
+        data_type: 'formula',
+        custom_field: true,
+        formula: { return_type: 'double' },
+    },
 ]
 
 const layout = {
@@ -69,8 +81,12 @@ function workflowRule(name: string, moduleName: string, active: boolean, actions
             {
                 id: '1000000000000003001',
                 sequence_number: 1,
-                criteria_details: { criteria: { comparator: 'equal', field: { api_name: 'Lead_Status' }, value: 'New' } },
-                instant_actions: { actions: actions.map((action, index) => ({ id: `100000000000000400${index}`, ...action })) },
+                criteria_details: {
+                    criteria: { comparator: 'equal', field: { api_name: 'Lead_Status' }, value: 'New' },
+                },
+                instant_actions: {
+                    actions: actions.map((action, index) => ({ id: `100000000000000400${index}`, ...action })),
+                },
             },
         ],
     }
@@ -180,13 +196,14 @@ export const fixtureFiles: Record<string, unknown> = {
     },
 
     'data/zoho-crm/client-scripts/Leads/module_create.Standard__s/page.metadata.json': { id: '1000000000000008000' },
-    'data/zoho-crm/client-scripts/Leads/module_create.Standard__s/Validate email.1000000000000008001/Validate email.metadata.json': {
-        id: '1000000000000008001',
-        name: 'Validate email',
-        state: 'active',
-        description: 'Checks the email field before save.',
-        static_resources: [{ id: '1000000000000009001', name: 'helpers' }],
-    },
+    'data/zoho-crm/client-scripts/Leads/module_create.Standard__s/Validate email.1000000000000008001/Validate email.metadata.json':
+        {
+            id: '1000000000000008001',
+            name: 'Validate email',
+            state: 'active',
+            description: 'Checks the email field before save.',
+            static_resources: [{ id: '1000000000000009001', name: 'helpers' }],
+        },
     'data/zoho-crm/client-scripts/Leads/module_create.Standard__s/Validate email.1000000000000008001/Validate email.js':
         "const email = ZDK.Page.getField('Email').getValue();\nif (!email) {\n    ZDK.Client.showAlert('Email is required');\n}\n",
     'data/zoho-crm/static-resources/crm/helpers.1000000000000009001/helpers.metadata.json': {
@@ -195,7 +212,8 @@ export const fixtureFiles: Record<string, unknown> = {
         file_name: 'helpers.js',
         type: 'js',
     },
-    'data/zoho-crm/static-resources/crm/helpers.1000000000000009001/helpers.js': 'export const isBlank = (value) => !value;\n',
+    'data/zoho-crm/static-resources/crm/helpers.1000000000000009001/helpers.js':
+        'export const isBlank = (value) => !value;\n',
 
     'widgets/zoho-crm/lead-card/widget.json': {
         name: 'lead-card',

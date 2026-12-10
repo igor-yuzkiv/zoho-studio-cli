@@ -19,7 +19,7 @@ import {
 } from '@zoho-studio/zoho-crm/widget'
 
 import { readFileTree, readJsonBundle, resolveRequestedPath } from './artifact-files.service'
-import { artifactGroups, findArtifactGroup, summarizeArtifactGroup } from './artifact-groups.service'
+import { artifactGroups, findArtifactGroup, listGroupArtifacts, summarizeArtifactGroup } from './artifact-groups.service'
 import type {
     ApiError,
     AuthStatus,
@@ -66,6 +66,11 @@ export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserS
             '/api/groups': async () =>
                 Response.json(
                     await Promise.all(artifactGroups.map((group) => summarizeArtifactGroup(projectPath, group)))
+                ),
+
+            '/api/artifacts': async () =>
+                Response.json(
+                    (await Promise.all(artifactGroups.map((group) => listGroupArtifacts(projectPath, group)))).flat()
                 ),
 
             '/api/tree': async (request) => {

@@ -3,15 +3,24 @@ import { onMounted, onUnmounted, watchEffect } from 'vue'
 import { RouterView } from 'vue-router'
 
 import AppSidebar from '@web/components/AppSidebar.vue'
-import AppStatusBar from '@web/components/AppStatusBar.vue'
 import AppTopbar from '@web/components/AppTopbar.vue'
+import CommandPalette from '@web/components/CommandPalette.vue'
 import LoginDialog from '@web/components/LoginDialog.vue'
 import PullDialog from '@web/components/PullDialog.vue'
 import PullPanel from '@web/components/PullPanel.vue'
 import { useProjectStore } from '@web/stores/project.store'
+import { useUiStore } from '@web/stores/ui.store'
 
 const projectStore = useProjectStore()
+const ui = useUiStore()
 let stopListening = () => {}
+
+function onKeydown(event: KeyboardEvent) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        ui.paletteOpen = !ui.paletteOpen
+    }
+}
 
 // Several projects can be open in tabs side by side, so the tab names the project.
 watchEffect(() => {
@@ -21,14 +30,20 @@ watchEffect(() => {
 onMounted(() => {
     void projectStore.load()
     stopListening = projectStore.listen()
+    // Breadcrumbs name the open artifact from the index, so it is read up front rather than on first search.
+    void projectStore.loadArtifactIndex().catch(() => {})
+    window.addEventListener('keydown', onKeydown)
 })
 
-onUnmounted(() => stopListening())
+onUnmounted(() => {
+    stopListening()
+    window.removeEventListener('keydown', onKeydown)
+})
 </script>
 
 <template>
     <div class="flex h-full flex-col">
-        <div class="grid min-h-0 flex-1 grid-cols-[auto_1fr]">
+        <div class="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)]">
             <AppSidebar />
             <main class="flex min-h-0 min-w-0 flex-col">
                 <AppTopbar />
@@ -43,9 +58,9 @@ onUnmounted(() => stopListening())
                 </div>
             </main>
         </div>
-        <AppStatusBar />
     </div>
     <PullDialog />
     <PullPanel />
     <LoginDialog />
+    <CommandPalette />
 </template>

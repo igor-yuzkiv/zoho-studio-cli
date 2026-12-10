@@ -1,6 +1,8 @@
 import type {
     AreaId,
+    ApiDocsServiceSummary,
     ArtifactGroupSummary,
+    ArtifactIndexEntry,
     LoginRequest,
     LoginState,
     ProjectInfo,
@@ -16,14 +18,6 @@ export const areaLabels: Record<AreaId, string> = {
     crm: 'Zoho CRM',
 }
 
-/** Fields and layouts are browsed inside their module, so they have no entry of their own in the sidebar. */
-const groupsHiddenFromNavigation = new Set(['fields', 'layouts'])
-
-/** Groups whose artifacts a screen shows, so its Pull offers each of them. */
-export const pullGroupsByScreen: Record<string, string[]> = {
-    modules: ['modules', 'fields', 'layouts'],
-}
-
 type QueuedPull = { group: ArtifactGroupSummary; options: Partial<Record<PullOptionName, string>> }
 
 export const useProjectStore = defineStore('project', () => {
@@ -36,8 +30,12 @@ export const useProjectStore = defineStore('project', () => {
     const pendingPulls = ref<QueuedPull[]>([])
     const loginState = ref<LoginState>({ status: 'idle' })
 
-    function navigationGroupsOf(area: AreaId): ArtifactGroupSummary[] {
-        return groups.value.filter((group) => group.area === area && !groupsHiddenFromNavigation.has(group.id))
+    const docsServices = ref<ApiDocsServiceSummary[]>([])
+    /** Read when the global search first opens and again after every pull. */
+    const artifactIndex = ref<ArtifactIndexEntry[] | null>(null)
+
+    async function loadArtifactIndex() {
+        artifactIndex.value = await api.getArtifacts()
     }
 
     const currentRun = computed(() => runs.value.find((run) => run.status === 'running') ?? null)
@@ -56,6 +54,7 @@ export const useProjectStore = defineStore('project', () => {
             runs.value = recentRuns
             loginState.value = currentLogin
             loadError.value = null
+            docsServices.value = await api.getApiDocsServices().catch(() => [])
         } catch (error) {
             loadError.value = error instanceof Error ? error.message : String(error)
         }
@@ -147,6 +146,7 @@ export const useProjectStore = defineStore('project', () => {
             if (event.run.status !== 'running' && previousStatus !== event.run.status) {
                 await refreshGroups()
                 dataVersion.value++
+                if (artifactIndex.value) await loadArtifactIndex()
                 await startNextQueuedPull().catch((error) => {
                     loadError.value = error instanceof Error ? error.message : String(error)
                 })
@@ -162,7 +162,9 @@ export const useProjectStore = defineStore('project', () => {
         dataVersion,
         pendingPulls,
         loginState,
-        navigationGroupsOf,
+        docsServices,
+        artifactIndex,
+        loadArtifactIndex,
         currentRun,
         latestRun,
         load,

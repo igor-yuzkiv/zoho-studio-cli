@@ -18,6 +18,12 @@ The server listens on `127.0.0.1` only. It can run pulls with the project's stor
 is never reachable from other machines, and it answers only its own page: a request from another
 site open in the same browser, or one addressed to another host name, is refused. It keeps running until you stop it with Ctrl+C.
 
+## The window
+
+The sidebar on the left lists the project's groups under **Zoho CRM**, sorted into Data model, Automation, Client scripts and Access, and the tool's own screens under **Studio**: Widgets, API docs and Pull history. Groups that only make sense together are one item with sub-items: **Workflows** holds Rules and Actions, **Client scripts** holds Scripts and Static resources, and **API docs** holds one sub-item per service. Each item shows how many artifacts its group holds, or `not pulled` for a group that was never pulled. **Collapse** at the bottom leaves only the icons; hovering an icon shows its name and its sub-items. The page remembers a collapsed menu.
+
+The header shows the organization type (`sandbox` or `production`), where you are, the search, and on the right: when the open group was pulled, **Pull** for that group (with a menu when the screen covers several groups, such as Workflows or Modules), the last pull's state, the login state, and the theme switch. `Ctrl+K` (`⌘K` on macOS) or a click on the search opens a palette that finds artifacts by name in every group, API operations, and commands.
+
 ## Pulling from the page
 
 A pull started from the page runs the same code as the matching `z-crm:*:pull` command, with the same options and the same files written. Only one pull runs
@@ -34,7 +40,7 @@ Every pull — started from the page or run as a `z-crm:*:pull` command — reco
 - **Changed means different content.** The CLI hashes each file, so a file rewritten with the same content is not a change.
 - **The whole group is compared,** also when `--module` or `--type` narrows the pull.
 
-The records are JSON files in `logs/pulls/`, one per run, and the CLI keeps the newest 50. A pull that changed nothing still gets a record, with empty lists; a failed pull gets one with `status: "failed"`, because it may have written part of its files. The format is described in [ADR 0004](../../adr/0004-pull-change-records-in-logs-pulls.md).
+The records are JSON files in `logs/pulls/`, one per run, and the CLI keeps the newest 50. A pull that changed nothing still gets a record, with empty lists; a failed pull gets one with `status: "failed"`, because it may have written part of its files. If the record cannot be written, the pull still finishes with its own result, without a record. The format is described in [ADR 0004](../../adr/0004-pull-change-records-in-logs-pulls.md).
 
 ## The log
 
@@ -44,7 +50,7 @@ opens to show the rest of its fields.
 
 ## Logging in from the page
 
-The status bar shows whether the project has a refresh token stored, with a button that opens the
+The header shows whether the project has a refresh token stored, with a button that opens the
 same login as [`zoho-studio login`](login.md). The dialog asks which credential profile to
 log in with. The last entry of the profile list creates a new
 profile from a name, a client id, and a client secret before the login starts.
@@ -63,9 +69,9 @@ lists every SDK call with its arguments and answer as the widget makes it, and s
 The widget runs on a second port, picked when the first widget is opened, so its code cannot call
 this server's API.
 
-## Docs
+## API docs
 
-The **Docs** tab shows the [agent docs](../../guides/agent-docs.md) that `bun run setup` built. The services across the top show how many operations each holds; a service whose docs are not built is greyed out. Without a search the list holds every operation of the service; a search finds operations holding every word, across all services, the same way as [`docs:api:search`](../docs/api-search.md), up to 200 of them. Picking an operation shows its card, as [`docs:api:show`](../docs/api-show.md) prints it: scopes, parameters, the body, and the answers with their error codes. **Copy id** copies the operation id; for the CRM the card ends with the path to Zoho's markdown of the operation. The tab only reads the built docs: they are updated by `bun run setup`, not from the page.
+The **API docs** screen shows the [agent docs](../../guides/agent-docs.md) that `bun run setup` built. The services are sub-items of **API docs** in the sidebar, each with how many operations it holds; a service whose docs are not built is not listed. Without a search the list holds every operation of the service; a search finds operations holding every word, across all services, the same way as [`docs:api:search`](../docs/api-search.md), up to 200 of them. Picking an operation shows its card, as [`docs:api:show`](../docs/api-show.md) prints it: scopes, parameters, the body, and the answers with their error codes. **Copy id** copies the operation id; for the CRM the card ends with the path to Zoho's markdown of the operation. The screen only reads the built docs: they are updated by `bun run setup`, not from the page.
 
 ## Running from source
 
@@ -104,6 +110,7 @@ would leave `data/` is refused.
 |---|---|
 | `GET /api/project` | project name and paths, the stored organization, whether a refresh token is stored |
 | `GET /api/groups` | every artifact group with its pull command, options, folder, artifact count and newest file time |
+| `GET /api/artifacts` | every artifact of every group by its file — group, name, path — for the search |
 | `GET /api/tree?path=&depth=` | the files and folders below a path |
 | `GET /api/file?path=` | one file as it is on disk, always as plain text |
 | `GET /api/json?path=` | every JSON file below a path, parsed, keyed by its path |
