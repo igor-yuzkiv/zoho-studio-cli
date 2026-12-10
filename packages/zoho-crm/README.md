@@ -13,6 +13,7 @@ Zoho CRM for zoho-studio projects: the API client, a request function per endpoi
 - Folder names: `zohoCrmDirName`, `modulesDirName`, `fieldsDirName`, `layoutsDirName`, `functionsDirName`, … (`src/zoho-crm.config.ts`) — combine them with `resolveArtifactPath` from `@zoho-studio/core`.
 - `allowCrmWrites()`, `disallowCrmWrites()` — turn writes on and back off.
 - `describeRequestError(error)` — Zoho's own message for a rejected request, instead of the HTTP status.
+- `crmArtifactGroups` — every pulled CRM group with its folder under `data/` and the files that make one artifact; pass one to `trackCliPullChanges` from `@zoho-studio/core` to record what a scripted pull changed.
 - `runMigrationScript()` — the whole `bun run migrate` (`scripts/migrate.ts`).
 - `@zoho-studio/zoho-crm/widget-testing` — Playwright fixtures for widgets; see `zoho-studio instructions z-crm:widgets`.
 

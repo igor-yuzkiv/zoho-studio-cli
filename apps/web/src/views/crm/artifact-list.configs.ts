@@ -1,3 +1,5 @@
+import { actionFunctionRelation, actionRulesRelation, type Relation } from '@web/utils/crm-relations'
+
 import type { ArtifactListConfig } from './ArtifactListView.vue'
 
 /** The folder right below the group, such as the action type or the resource source. */
@@ -11,6 +13,12 @@ export const artifactListConfigs: Record<string, ArtifactListConfig> = {
         relativePath: 'zoho-crm/workflow-actions',
         metadataSuffix: '.json',
         sectionOf: sectionFromFolder,
+        relatedPaths: ['zoho-crm/workflows', 'zoho-crm/functions'],
+        relationsOf: (entry, related) =>
+            [
+                actionRulesRelation(entry, related['zoho-crm/workflows'] ?? null),
+                actionFunctionRelation(entry.value, related['zoho-crm/functions'] ?? null),
+            ].filter((relation): relation is Relation => relation !== null),
     },
     blueprints: {
         groupId: 'blueprints',
@@ -62,9 +70,8 @@ export const artifactListConfigs: Record<string, ArtifactListConfig> = {
             const fileName = typeof value.file_name === 'string' ? value.file_name : null
 
             // Compressed bundles are binary; only readable text is offered as source.
-            return fileName && /\.(js|css|html|json|txt|svg)$/.test(fileName) ? `${directory}/${fileName}` : null
+            return fileName && /\.(js|mjs|css|html|json|txt|svg|md)$/.test(fileName) ? `${directory}/${fileName}` : null
         },
-        sourceLanguage: 'javascript',
         sectionOf: sectionFromFolder,
     },
 }

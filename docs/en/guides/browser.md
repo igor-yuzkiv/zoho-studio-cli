@@ -17,10 +17,13 @@ The app runs until you press Ctrl+C in the terminal. It is reachable only from y
   the expression of every formula field — and **Pull this module** pulls both for that module.
 - **Pull again** any group; the page shows the progress and the same summary the command prints.
   One pull runs at a time.
-- **Read the log** of every command, newest first, at the bottom of the overview.
-- **Log in** from the status bar when the project is not logged in yet, the same way as
+- **Start from Home**: recently opened artifacts, what the last pull changed, how fresh each group is, and what needs attention.
+- **Read the history** of pulls in **Pull history**: what each pull changed, its log, and the project log of every command.
+- **See the git state** from the header: the branch, commits to push and pull, and the uncommitted files named as artifacts, plus the recent commits.
+- **Find anything** with `Ctrl+K` (`⌘K` on macOS): an artifact of any group, an API operation, or a command such as a pull, logging in, or switching the theme.
+- **Log in** from the header when the project is not logged in yet, the same way as
   `zoho-studio login`.
-- **Look up Zoho APIs** in **Docs**: the operations of CRM, Desk, WorkDrive, Books and Inventory,
+- **Look up Zoho APIs** in **API docs**: the operations of CRM, Desk, WorkDrive, Books and Inventory,
   searchable, each with its scopes, parameters, body and error codes — the
   [agent docs](agent-docs.md) `bun run setup` installed.
 

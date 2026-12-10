@@ -58,6 +58,11 @@ export async function readJsonBundle(projectPath: string, relativePath: string):
     const bundle: JsonBundle = {}
     const glob = new Bun.Glob('**/*.json')
 
+    // A group that was never pulled has no folder yet; it reads as empty, not as a bad request.
+    if (!(await stat(rootPath).catch(() => null))) {
+        return bundle
+    }
+
     for await (const filePath of glob.scan({ cwd: rootPath, onlyFiles: true })) {
         const absolutePath = join(rootPath, filePath)
         bundle[toRelativePath(projectPath, absolutePath)] = await Bun.file(absolutePath)

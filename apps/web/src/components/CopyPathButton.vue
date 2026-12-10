@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Check, Copy } from '@lucide/vue'
 import { ref } from 'vue'
 
 const props = withDefaults(defineProps<{ path: string; label?: string }>(), { label: 'Copy path' })
@@ -19,7 +20,7 @@ async function copy() {
         :aria-label="`${label}: ${path}`"
         @click.stop="copy"
     >
-        <span aria-hidden="true">{{ copied ? '✓' : '⧉' }}</span>
+        <component :is="copied ? Check : Copy" :size="13" aria-hidden="true" />
         {{ copied ? 'Copied' : label }}
     </button>
 </template>

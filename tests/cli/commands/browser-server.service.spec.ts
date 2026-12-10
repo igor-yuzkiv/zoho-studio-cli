@@ -6,6 +6,7 @@ import type {
     ArtifactGroupSummary,
     FileEntry,
     ProjectInfo,
+    PullChangeRecord,
     PullRun,
     WidgetSession,
 } from '@/commands/browser/browser.types'
@@ -123,6 +124,20 @@ describe('browser server', () => {
         expect(functions?.absolutePath).toBe(join(projectPath, 'data/zoho-crm/functions'))
     })
 
+    test('lists every artifact by its file for the global search', async () => {
+        const { origin, projectPath } = await startProject()
+        await writeDataFile(projectPath, 'zoho-crm/functions/first/first.metadata.json', {})
+        await writeDataFile(projectPath, 'zoho-crm/functions/first/first.deluge', 'void x() {}')
+        await writeDataFile(projectPath, 'zoho-crm/workflows/Big Deal.json', {})
+
+        const artifacts = await (await fetch(`${origin}/api/artifacts`)).json()
+
+        expect(artifacts).toEqual([
+            { area: 'crm', group: 'functions', name: 'first', path: 'zoho-crm/functions/first/first.metadata.json' },
+            { area: 'crm', group: 'workflows', name: 'Big Deal', path: 'zoho-crm/workflows/Big Deal.json' },
+        ])
+    })
+
     test('reads trees, files and JSON bundles below data', async () => {
         const { origin, projectPath } = await startProject()
         await writeDataFile(projectPath, 'zoho-crm/workflows/Big Deal.json', { name: 'Big Deal' })
@@ -134,6 +149,15 @@ describe('browser server', () => {
         expect(tree.children?.[0]?.children?.[0]?.path).toBe('zoho-crm/workflows/Big Deal.json')
         expect(await file.json()).toEqual({ name: 'Big Deal' })
         expect(bundle).toEqual({ 'zoho-crm/workflows/Big Deal.json': { name: 'Big Deal' } })
+    })
+
+    test('reads the bundle of a group that was never pulled as empty', async () => {
+        const { origin } = await startProject()
+
+        const response = await fetch(`${origin}/api/json?path=zoho-crm/profiles`)
+
+        expect(response.status).toBe(200)
+        expect(await response.json()).toEqual({})
     })
 
     test('refuses a path that leaves data', async () => {
@@ -164,6 +188,44 @@ describe('browser server', () => {
         expect(await Bun.file(join(projectPath, 'data/zoho-crm/functions/first/first.metadata.json')).exists()).toBe(
             true
         )
+    })
+
+    test('records what a pull changed and serves it by run, as the list and as the latest', async () => {
+        const { origin, projectPath } = await startProject((request) =>
+            new URL(request.url).pathname.endsWith('/settings/functions')
+                ? Response.json({ functions: twoFunctions, info: { more_records: false } })
+                : Response.json({ functions: [{ script: 'void f() {}' }] })
+        )
+        await writeDataFile(projectPath, 'zoho-crm/functions/gone/gone.metadata.json', { id: '9' })
+
+        expect(await (await fetch(`${origin}/api/pulls/changes/latest`)).json()).toBeNull()
+
+        const response = await fetch(`${origin}/api/pulls`, {
+            method: 'POST',
+            headers: jsonHeaders,
+            body: JSON.stringify({ area: 'crm', group: 'functions', options: {} }),
+        })
+        const run = await waitForRun(origin, ((await response.json()) as PullRun).id)
+        const record = (await (
+            await fetch(`${origin}/api/pulls/changes?run=${run.changesId}`)
+        ).json()) as PullChangeRecord
+
+        expect(record).toMatchObject({ id: run.changesId, source: 'browser', command: 'z-crm:functions:pull' })
+        expect(record.changes).toEqual([
+            {
+                group: 'functions',
+                label: 'Functions',
+                added: [
+                    { name: 'first', path: 'zoho-crm/functions/first/first.metadata.json' },
+                    { name: 'second', path: 'zoho-crm/functions/second/second.metadata.json' },
+                ],
+                changed: [],
+                removed: [{ name: 'gone', path: 'zoho-crm/functions/gone/gone.metadata.json' }],
+            },
+        ])
+        expect(await (await fetch(`${origin}/api/pulls/changes`)).json()).toEqual([record])
+        expect(await (await fetch(`${origin}/api/pulls/changes/latest`)).json()).toEqual(record)
+        expect((await fetch(`${origin}/api/pulls/changes?run=missing`)).status).toBe(404)
     })
 
     test('refuses a second pull while one is running', async () => {
@@ -415,8 +477,13 @@ describe('agent docs', () => {
     test('gives the card of an operation, and 404 for an unknown one', async () => {
         const { origin } = await startWithDocs()
 
-        const card = (await (await fetch(`${origin}/api/docs/api/operation?service=workdrive&id=Create_Folder`)).json()) as ApiOperationCard
-        expect(card).toMatchObject({ scopes: ['WorkDrive.files.CREATE'], responses: [{ status: '200' }, { status: '409', codes: ['R801 Resource with same name exists'] }] })
+        const card = (await (
+            await fetch(`${origin}/api/docs/api/operation?service=workdrive&id=Create_Folder`)
+        ).json()) as ApiOperationCard
+        expect(card).toMatchObject({
+            scopes: ['WorkDrive.files.CREATE'],
+            responses: [{ status: '200' }, { status: '409', codes: ['R801 Resource with same name exists'] }],
+        })
         expect((await fetch(`${origin}/api/docs/api/operation?service=workdrive&id=Nope`)).status).toBe(404)
     })
 })

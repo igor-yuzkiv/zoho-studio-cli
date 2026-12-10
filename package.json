@@ -1,6 +1,6 @@
 {
   "name": "zoho-studio-cli",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "module": "apps/cli/src/index.ts",
   "type": "module",
   "private": true,
@@ -59,10 +59,11 @@
     "link": "for d in packages/*/; do (cd \"$d\" && bun link); done",
     "unlink": "for d in packages/*/; do (cd \"$d\" && bun unlink); done",
     "setup": "bun scripts/setup.ts",
-    "lint": "eslint packages apps tests scripts vite.config.ts",
+    "lint": "eslint packages apps tests scripts vite.config.ts playwright.config.ts",
     "typecheck": "tsc --noEmit && vue-tsc --noEmit -p apps/web/tsconfig.json",
     "test": "bun test",
     "test:watch": "bun test --watch",
+    "test:e2e": "bun run build:web && playwright test",
     "check": "bun run lint && bun run typecheck && bun test",
     "dev:web": "vite",
     "build:web": "bun --bun vite build"

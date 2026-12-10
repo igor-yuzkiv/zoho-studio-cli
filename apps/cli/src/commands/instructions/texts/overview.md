@@ -25,6 +25,9 @@ current folder, so they work from any subfolder; outside a project they stop and
 - `.zoho-studio/settings.json` — data center, scopes, presets, naming. No secrets: tokens and client
   secrets live in `~/.zoho-studio`, outside the project.
 - `logs/zoho-studio-cli.log` — structured JSON log of every command; details of a failure are there.
+- `logs/pulls/<id>.json` — one record per pull (CLI or browser): which artifacts of the pulled
+  group were added, changed and removed, by content; the newest 50 are kept. Read the newest file
+  to answer "what did the last pull change".
 - `findings/` — the project's findings: how Zoho really behaves where it differs from the docs
   (`findings/zoho/<service>/`), and where zoho-studio works unlike what is described
   (`findings/zoho-studio/`). No command reads or writes it; the `/zoho-studio:findings` skill of the plugin keeps it.

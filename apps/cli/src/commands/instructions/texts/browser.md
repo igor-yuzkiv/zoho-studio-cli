@@ -1,7 +1,9 @@
 # browser
 
-Starts a local web app (on `127.0.0.1` only) to browse the artifacts under `data/`, rerun pulls,
-read the project log, log in, and open widgets on the emulator. Runs until Ctrl+C.
+Starts a local web app (on `127.0.0.1` only) to browse the artifacts under `data/` and how they
+are linked, rerun pulls, see what each pull changed (`logs/pulls/`) and the project's git state,
+read the project log, log in, open files in VS Code, and open widgets on the emulator. Runs until
+Ctrl+C.
 
 - **Writes to Zoho:** no (pulls only read). **Needs login:** for pulls.
 
@@ -14,4 +16,5 @@ the background, or not at all.
 ## Side effects
 
 - Pulls started from the page write the same files as the matching `z-crm:*:pull` command.
+- Open in VS Code and Reveal folder start `code` or the file manager on this machine, for paths inside the project only.
 - `--no-open` starts the server without opening a browser; `--port` fixes the port.

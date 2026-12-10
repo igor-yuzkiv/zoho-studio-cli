@@ -97,6 +97,7 @@ bun run lint            # eslint
 bun run typecheck       # tsc --noEmit
 bun test                # tests
 bun run check           # lint + typecheck + tests
+bun run test:e2e        # web app build + Playwright e2e tests on a fixture project
 bun run build           # bun-targeted bundle → dist/
 bun run compile         # web app + standalone executable with the page embedded → dist/
 bun run link            # register packages/* in Bun's link registry, for projects made by `init`
