@@ -154,3 +154,11 @@ export function highlightLines(source: string, language: CodeLanguage): string[]
 
     return html.split('\n')
 }
+
+/** Picks the highlighting for a file by its extension; anything unknown is plain text. */
+export function languageOfFile(path: string): CodeLanguage {
+    if (/\.(m?js|ts)$/.test(path)) return 'javascript'
+    if (/\.json$/.test(path)) return 'json'
+    if (/\.(dg|deluge)$/.test(path)) return 'deluge'
+    return 'text'
+}

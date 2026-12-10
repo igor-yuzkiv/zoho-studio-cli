@@ -2,8 +2,14 @@ import { basename } from 'node:path'
 
 import { resolveWorkspaceOrganizationPath, resolveWorkspaceDataPath } from '@zoho-studio/core'
 import { addProfile, listProfiles, readConnection } from '@zoho-studio/core'
-import { getProjectSettings } from '@zoho-studio/core'
-import { apiDocsServices, findApiOperations, listApiOperations, searchApiOperations, summarizeApiDocs } from '@zoho-studio/docs'
+import { getProjectSettings, listPullChangeRecords, readPullChangeRecord } from '@zoho-studio/core'
+import {
+    apiDocsServices,
+    findApiOperations,
+    listApiOperations,
+    searchApiOperations,
+    summarizeApiDocs,
+} from '@zoho-studio/docs'
 import { workflowActionTypes } from '@zoho-studio/zoho-crm/workflow-action'
 import {
     listLocalWidgets,
@@ -13,12 +19,18 @@ import {
 } from '@zoho-studio/zoho-crm/widget'
 
 import { readFileTree, readJsonBundle, resolveRequestedPath } from './artifact-files.service'
-import { artifactGroups, findArtifactGroup, summarizeArtifactGroup } from './artifact-groups.service'
+import {
+    artifactGroups,
+    findArtifactGroup,
+    listGroupArtifacts,
+    summarizeArtifactGroup,
+} from './artifact-groups.service'
 import type {
     ApiError,
     AuthStatus,
     CreateProfileRequest,
     LoginRequest,
+    OpenRequest,
     ProfileSummary,
     ProjectInfo,
     PullRequest,
@@ -27,8 +39,16 @@ import type {
     WidgetSessionRequest,
     WidgetSummary,
 } from './browser.types'
+import { readGitLog, readGitState, systemGitRunner, type GitRunner } from './git-status.service'
 import { readLogPage } from './log-reader.service'
 import { LoginBusyError, LoginSession } from './login-session.service'
+import {
+    openInProgram,
+    OpenRequestError,
+    editorProgram,
+    systemLauncher,
+    type ProgramLauncher,
+} from './project-opener.service'
 import { PullBusyError, PullRunner } from './pull-runner.service'
 
 export type BrowserServerOptions = {
@@ -36,13 +56,24 @@ export type BrowserServerOptions = {
     port: number
     /** Serves the page; the browser command passes resolveWebAsset. */
     resolveAsset: (pathname: string) => Promise<Blob | null>
+    /** Starts VS Code and the file manager; tests pass a fake. */
+    launcher?: ProgramLauncher
+    /** Reads the project's git state; tests pass a fake. */
+    git?: GitRunner
 }
 
 const maxTreeDepth = 8
 const maxLogPageSize = 500
+const maxGitLogPageSize = 100
 
-export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserServerOptions) {
-    const pullRunner = new PullRunner()
+export function startBrowserServer({
+    projectPath,
+    port,
+    resolveAsset,
+    launcher = systemLauncher,
+    git = systemGitRunner,
+}: BrowserServerOptions) {
+    const pullRunner = new PullRunner(projectPath)
     const loginSession = new LoginSession()
     let widgetEmulator: WidgetEmulator | null = null
 
@@ -55,11 +86,16 @@ export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserS
         // Server-sent event streams stay open for as long as the page does.
         idleTimeout: 0,
         routes: guardRoutes(() => server.port, {
-            '/api/project': async () => Response.json(await readProjectInfo(projectPath)),
+            '/api/project': async () => Response.json(await readProjectInfo(projectPath, launcher)),
 
             '/api/groups': async () =>
                 Response.json(
                     await Promise.all(artifactGroups.map((group) => summarizeArtifactGroup(projectPath, group)))
+                ),
+
+            '/api/artifacts': async () =>
+                Response.json(
+                    (await Promise.all(artifactGroups.map((group) => listGroupArtifacts(projectPath, group)))).flat()
                 ),
 
             '/api/tree': async (request) => {
@@ -107,6 +143,21 @@ export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserS
                     }
                 },
             },
+
+            '/api/pulls/changes': async (request) => {
+                const runId = new URL(request.url).searchParams.get('run')
+
+                if (runId === null) {
+                    return Response.json(await listPullChangeRecords(projectPath))
+                }
+
+                const record = await readPullChangeRecord(projectPath, runId)
+
+                return record ? Response.json(record) : apiError('Not found', 404)
+            },
+
+            '/api/pulls/changes/latest': async () =>
+                Response.json((await listPullChangeRecords(projectPath))[0] ?? null),
 
             '/api/logs': async (request) => {
                 const url = new URL(request.url)
@@ -173,7 +224,10 @@ export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserS
                 }
 
                 try {
-                    if (query) return Response.json(await searchApiOperations(query.split(/\s+/), { service, limit: docsSearchLimit }))
+                    if (query)
+                        return Response.json(
+                            await searchApiOperations(query.split(/\s+/), { service, limit: docsSearchLimit })
+                        )
                     if (!service) return apiError('Pass a service or a query', 400)
                     return Response.json(await listApiOperations(service))
                 } catch (error) {
@@ -184,7 +238,8 @@ export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserS
             '/api/docs/api/operation': async (request) => {
                 const url = new URL(request.url)
                 const service = url.searchParams.get('service') ?? ''
-                if (!apiDocsServices.some((candidate) => candidate.name === service)) return apiError(`Unknown service "${service}"`, 400)
+                if (!apiDocsServices.some((candidate) => candidate.name === service))
+                    return apiError(`Unknown service "${service}"`, 400)
 
                 try {
                     const [card] = await findApiOperations(url.searchParams.get('id') ?? '', { service })
@@ -192,6 +247,34 @@ export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserS
                 } catch (error) {
                     return apiError(error instanceof Error ? error.message : String(error), 409)
                 }
+            },
+
+            '/api/git': async () => Response.json(await readGitState(projectPath, git)),
+
+            '/api/git/log': async (request) => {
+                const url = new URL(request.url)
+                const skip = Math.max(0, Number(url.searchParams.get('skip') ?? 0) || 0)
+                const limit = Math.min(
+                    Math.max(1, Number(url.searchParams.get('limit') ?? 30) || 30),
+                    maxGitLogPageSize
+                )
+
+                return Response.json(await readGitLog(projectPath, { skip, limit }, git))
+            },
+
+            '/api/open': {
+                POST: async (request) => {
+                    try {
+                        await openInProgram(projectPath, (await request.json()) as Partial<OpenRequest>, launcher)
+                        return new Response(null, { status: 204 })
+                    } catch (error) {
+                        if (error instanceof OpenRequestError) {
+                            return apiError(error.message, error.status)
+                        }
+
+                        throw error
+                    }
+                },
             },
 
             '/api/widgets': async () => Response.json(await readWidgetSummaries(projectPath)),
@@ -294,7 +377,7 @@ async function readWidgetSummaries(projectPath: string): Promise<WidgetSummary[]
     )
 }
 
-async function readProjectInfo(projectPath: string): Promise<ProjectInfo> {
+async function readProjectInfo(projectPath: string, launcher: ProgramLauncher): Promise<ProjectInfo> {
     const organizationFile = Bun.file(resolveWorkspaceOrganizationPath(projectPath))
 
     return {
@@ -304,6 +387,7 @@ async function readProjectInfo(projectPath: string): Promise<ProjectInfo> {
         organization: (await organizationFile.exists()) ? await organizationFile.json() : null,
         auth: await readAuthStatus(projectPath),
         workflowActionTypes: [...workflowActionTypes],
+        editorAvailable: launcher.has(editorProgram),
     }
 }
 

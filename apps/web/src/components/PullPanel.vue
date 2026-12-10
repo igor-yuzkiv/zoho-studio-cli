@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { X } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 
 import { useProjectStore } from '@web/stores/project.store'
@@ -66,7 +67,7 @@ watch(
                     class="px-1 text-muted"
                     @click="ui.pullPanelOpen = false"
                 >
-                    ✕
+                    <X :size="15" />
                 </button>
             </header>
             <div class="mx-3.5 mt-2.5 h-1 overflow-hidden rounded bg-surface-2">

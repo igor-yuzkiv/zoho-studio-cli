@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Play } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
 
 import AppBadge from '@web/components/AppBadge.vue'
@@ -91,7 +92,7 @@ function actionLink(action: WorkflowAction) {
                     <div
                         class="grid size-[22px] place-items-center rounded-full border border-line bg-surface text-[11px] text-muted"
                     >
-                        ▶
+                        <Play :size="10" />
                     </div>
                     <div
                         class="min-h-3.5 w-px flex-1 bg-line"

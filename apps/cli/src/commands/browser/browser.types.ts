@@ -17,10 +17,20 @@ export type ArtifactGroupSummary = {
     /** Relative to the project's `data/`. */
     relativePath: string
     absolutePath: string
+    /** A function, client script or static resource owns its folder: any file in it belongs to the artifact. */
+    artifactOwnsFolder: boolean
     /** Null until the group has been pulled at least once. */
     count: number | null
     /** ISO time of the newest file in the group. */
     pulledAt: string | null
+}
+
+/** One artifact in the page's global search; `path` is the artifact's file, relative to the project's `data/`. */
+export type ArtifactIndexEntry = {
+    area: AreaId
+    group: string
+    name: string
+    path: string
 }
 
 /** Authorized means a refresh token is stored; whether Zoho still accepts it shows on the next request. */
@@ -49,6 +59,49 @@ export type ProjectInfo = {
     organization: Record<string, unknown> | null
     auth: AuthStatus
     workflowActionTypes: string[]
+    /** Whether the `code` command of VS Code is on PATH, so `POST /api/open` can open the editor. */
+    editorAvailable: boolean
+}
+
+export type OpenTarget = 'editor' | 'folder'
+
+/** `path` is relative to the project root; an empty string is the project itself. `line` applies to a file in the editor. */
+export type OpenRequest = {
+    target: OpenTarget
+    path: string
+    line?: number
+}
+
+/** One uncommitted file: modified, added (staged or untracked), deleted, or renamed. */
+export type GitChangeStatus = 'M' | 'A' | 'D' | 'R' | 'U'
+
+export type GitChange = {
+    status: GitChangeStatus
+    /** Relative to the project root, with `/` separators. */
+    path: string
+}
+
+/** `GET /api/git`; `available` is false when the project is not in a git repository or git is missing. */
+export type GitState =
+    | { available: false }
+    | {
+          available: true
+          branch: string | null
+          upstream: string | null
+          /** Commits to push and to pull; zero without an upstream. */
+          ahead: number
+          behind: number
+          changes: GitChange[]
+      }
+
+export type GitCommit = {
+    hash: string
+    shortHash: string
+    subject: string
+    author: string
+    date: string
+    /** False for a commit the upstream does not have yet. */
+    pushed: boolean
 }
 
 export type FileEntry = {
@@ -87,6 +140,8 @@ export type PullRun = {
     finishedAt: string | null
     /** The pull failed because the project has no usable tokens; logging in again should fix it. */
     authRequired: boolean
+    /** Id of the change record the run saved, for `GET /api/pulls/changes?run=<id>`; null until the run finishes. */
+    changesId: string | null
 }
 
 export type LoginState =
@@ -159,3 +214,11 @@ export type WidgetCall = {
 }
 
 export type { ApiDocsServiceSummary, ApiOperationCard, ApiOperationEntry, ApiOperationField } from '@zoho-studio/docs'
+
+export type {
+    PullChangeItem,
+    PullChangeRecord,
+    PullChangeSource,
+    PullChangeStatus,
+    PullGroupChanges,
+} from '@zoho-studio/core'

@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import type { FileEntry } from '@cli/commands/browser/browser.types'
-import { Box } from '@lucide/vue'
-import { computed, reactive, ref, watch } from 'vue'
+import { ArrowDown, ArrowUp, Box, Check, ChevronRight } from '@lucide/vue'
+import { computed, reactive, ref } from 'vue'
 
 import { api } from '@web/api/api.client'
 import AppBadge from '@web/components/AppBadge.vue'
 import AppButton from '@web/components/AppButton.vue'
-import CopyPathButton from '@web/components/CopyPathButton.vue'
 import EmptyState from '@web/components/EmptyState.vue'
 import JsonDialog from '@web/components/JsonDialog.vue'
 import JsonViewer from '@web/components/JsonViewer.vue'
@@ -18,6 +17,11 @@ import { useProjectStore } from '@web/stores/project.store'
 import { useUiStore } from '@web/stores/ui.store'
 import { bundleEntries, formatDate, matchesFilter } from '@web/utils/bundle.utils'
 import { formatTimeAgo } from '@web/utils/time.utils'
+import { useRouteQuery } from '@web/composables/useRouteQuery'
+import { useOpenArtifactName } from '@web/composables/useOpenArtifactName'
+import { useArtifactActions } from '@web/composables/useArtifactActions'
+import ArtifactMenu from '@web/components/ArtifactMenu.vue'
+import CopyButton from '@web/components/CopyButton.vue'
 
 import { crmArea } from './crm.config'
 import type { FieldMetadata, LayoutMetadata, ModuleMetadata, WorkflowRule } from './crm.types'
@@ -28,14 +32,21 @@ type FieldColumn = 'field_label' | 'api_name' | 'data_type'
 
 const projectStore = useProjectStore()
 const ui = useUiStore()
+const artifactActions = useArtifactActions()
 const modulesGroup = computed(() => projectStore.findGroup(crmArea, 'modules'))
 const fieldsGroup = computed(() => projectStore.findGroup(crmArea, 'fields'))
 const layoutsGroup = computed(() => projectStore.findGroup(crmArea, 'layouts'))
 
 const moduleFilter = ref('')
 const fieldFilter = ref('')
-const selectedModule = ref<string | null>(null)
-const tab = ref<'fields' | 'layouts' | 'settings' | 'workflows' | 'client-scripts'>('fields')
+type ModuleTab = 'fields' | 'layouts' | 'settings' | 'workflows' | 'client-scripts'
+const moduleTabs: ModuleTab[] = ['fields', 'layouts', 'settings', 'workflows', 'client-scripts']
+const requestedModule = useRouteQuery('module')
+const requestedTab = useRouteQuery('tab')
+const tab = computed<ModuleTab>({
+    get: () => moduleTabs.find((candidate) => candidate === requestedTab.value) ?? 'fields',
+    set: (value) => (requestedTab.value = value),
+})
 const sortColumn = ref<FieldColumn>('field_label')
 const sortDescending = ref(false)
 const rawField = ref<FieldMetadata | null>(null)
@@ -49,7 +60,11 @@ function toggleWorkflow(path: string) {
     }
 }
 
-const { data: modulesTree } = useApiData(() => api.getTree('zoho-crm/modules', 3))
+const {
+    data: modulesTree,
+    loading: modulesLoading,
+    error: modulesError,
+} = useApiData(() => api.getTree('zoho-crm/modules', 3))
 const { data: workflowsBundle } = useApiData(() => api.getJson('zoho-crm/workflows').catch(() => ({})))
 const { data: clientScriptsTree } = useApiData(() => api.getTree('zoho-crm/client-scripts', 4).catch(() => null))
 
@@ -65,11 +80,20 @@ const modules = computed(() =>
 const visibleModules = computed(() => modules.value.filter(({ name }) => matchesFilter(moduleFilter.value, name)))
 const currentModule = computed(() => modules.value.find(({ name }) => name === selectedModule.value) ?? null)
 
-watch(modules, (list) => {
-    if (!list.some(({ name }) => name === selectedModule.value)) {
-        selectedModule.value = list.find(({ name }) => name === 'Leads')?.name ?? list[0]?.name ?? null
-    }
+/** The module in the address, or Leads, or the first one; the default is not written to the address. */
+const selectedModule = computed(() => {
+    const list = modules.value
+    return (
+        list.find(({ name }) => name === requestedModule.value)?.name ??
+        list.find(({ name }) => name === 'Leads')?.name ??
+        list[0]?.name ??
+        null
+    )
 })
+useOpenArtifactName(
+    () => selectedModule.value,
+    () => (selectedModule.value ? `zoho-crm/modules/${selectedModule.value}` : null)
+)
 
 const { data: moduleBundle } = useApiData(
     () => (selectedModule.value ? api.getJson(`zoho-crm/modules/${selectedModule.value}`) : Promise.resolve({})),
@@ -178,7 +202,18 @@ const columns: { id: FieldColumn; label: string }[] = [
         message="Pull the modules first, then their fields."
         :group="modulesGroup"
     />
-    <ListDetailLayout v-else v-model:filter="moduleFilter" list-width="260px" :item-count="visibleModules.length">
+    <ListDetailLayout
+        v-else
+        v-model:filter="moduleFilter"
+        width-key="modules"
+        filter-placeholder="Filter modules"
+        noun="modules"
+        :item-count="visibleModules.length"
+        :total-count="modules.length"
+        :loading="modulesLoading"
+        :error="modulesError"
+        empty-message="No modules pulled yet."
+    >
         <template #list>
             <ExplorerItem
                 v-for="module in visibleModules"
@@ -188,7 +223,7 @@ const columns: { id: FieldColumn; label: string }[] = [
                 :meta="String(module.fieldCount)"
                 :indent="-1"
                 :active="module.name === selectedModule"
-                @click="selectedModule = module.name"
+                @click="requestedModule = module.name"
             />
         </template>
         <template #detail>
@@ -204,8 +239,16 @@ const columns: { id: FieldColumn; label: string }[] = [
                             <AppBadge v-if="metadata?.generated_type === 'custom'" tone="accent">custom</AppBadge>
                         </div>
                     </div>
-                    <CopyPathButton :path="currentModule.entry.absolutePath" />
-                    <AppButton size="sm" @click="pullModule">↓ Pull this module</AppButton>
+                    <AppButton size="sm" @click="pullModule"><Download :size="13" /> Pull this module</AppButton>
+                    <ArtifactMenu
+                        :actions="
+                            artifactActions({
+                                name: metadata?.plural_label ?? currentModule.name,
+                                apiName: currentModule.name,
+                                relativePath: currentModule.entry.path,
+                            })
+                        "
+                    />
                 </div>
 
                 <TabBar
@@ -250,7 +293,12 @@ const columns: { id: FieldColumn; label: string }[] = [
                                         @click="sortBy(column.id)"
                                     >
                                         {{ column.label }}
-                                        <span v-if="sortColumn === column.id">{{ sortDescending ? '↓' : '↑' }}</span>
+                                        <component
+                                            :is="sortDescending ? ArrowDown : ArrowUp"
+                                            v-if="sortColumn === column.id"
+                                            :size="12"
+                                            class="inline"
+                                        />
                                     </th>
                                     <th
                                         class="border-b border-line bg-surface-2 px-3.5 py-2 text-left font-medium text-faint"
@@ -278,12 +326,20 @@ const columns: { id: FieldColumn; label: string }[] = [
                                     :key="field.api_name"
                                     class="border-b border-line last:border-0 hover:bg-hover"
                                 >
-                                    <td class="px-3.5 py-2 whitespace-nowrap">{{ field.field_label }}</td>
-                                    <td class="px-3.5 py-2 font-mono text-xs">{{ field.api_name }}</td>
+                                    <td class="group px-3.5 py-2 whitespace-nowrap">
+                                        {{ field.field_label }}
+                                        <CopyButton :value="field.field_label" what="label" class="align-middle" />
+                                    </td>
+                                    <td class="group px-3.5 py-2 font-mono text-xs whitespace-nowrap">
+                                        {{ field.api_name }}
+                                        <CopyButton :value="field.api_name" what="API name" class="align-middle" />
+                                    </td>
                                     <td class="px-3.5 py-2">
                                         <AppBadge>{{ field.data_type }}</AppBadge>
                                     </td>
-                                    <td class="px-3.5 py-2">{{ field.system_mandatory ? '✓' : '' }}</td>
+                                    <td class="px-3.5 py-2">
+                                        <Check v-if="field.system_mandatory" :size="14" aria-label="mandatory" />
+                                    </td>
                                     <td class="px-3.5 py-2">
                                         <AppBadge v-if="field.custom_field" tone="accent">custom</AppBadge>
                                     </td>
@@ -333,11 +389,11 @@ const columns: { id: FieldColumn; label: string }[] = [
                             :aria-expanded="expandedWorkflows.has(workflow.path)"
                             @click="toggleWorkflow(workflow.path)"
                         >
-                            <span
-                                class="w-3.5 text-faint transition-transform"
+                            <ChevronRight
+                                :size="14"
+                                class="text-faint transition-transform"
                                 :class="expandedWorkflows.has(workflow.path) && 'rotate-90'"
-                                >›</span
-                            >
+                            />
                             {{ workflow.value.name }}
                             <span class="text-xs font-normal text-faint">
                                 {{ workflow.value.execute_when?.type?.replace(/_/g, ' ') }}

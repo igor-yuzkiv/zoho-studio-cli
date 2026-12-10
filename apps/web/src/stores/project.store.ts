@@ -1,9 +1,13 @@
 import type {
     AreaId,
+    ApiDocsServiceSummary,
     ArtifactGroupSummary,
+    ArtifactIndexEntry,
+    GitState,
     LoginRequest,
     LoginState,
     ProjectInfo,
+    PullChangeRecord,
     PullOptionName,
     PullRun,
 } from '@cli/commands/browser/browser.types'
@@ -11,17 +15,10 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
 import { api, ApiRequestError, subscribeToServerEvents } from '@web/api/api.client'
+import { createArtifactLookup, gitStatusByArtifact, groupGitChanges } from '@web/utils/git-changes'
 
 export const areaLabels: Record<AreaId, string> = {
     crm: 'Zoho CRM',
-}
-
-/** Fields and layouts are browsed inside their module, so they have no entry of their own in the sidebar. */
-const groupsHiddenFromNavigation = new Set(['fields', 'layouts'])
-
-/** Groups whose artifacts a screen shows, so its Pull offers each of them. */
-export const pullGroupsByScreen: Record<string, string[]> = {
-    modules: ['modules', 'fields', 'layouts'],
 }
 
 type QueuedPull = { group: ArtifactGroupSummary; options: Partial<Record<PullOptionName, string>> }
@@ -36,9 +33,45 @@ export const useProjectStore = defineStore('project', () => {
     const pendingPulls = ref<QueuedPull[]>([])
     const loginState = ref<LoginState>({ status: 'idle' })
 
-    function navigationGroupsOf(area: AreaId): ArtifactGroupSummary[] {
-        return groups.value.filter((group) => group.area === area && !groupsHiddenFromNavigation.has(group.id))
+    const docsServices = ref<ApiDocsServiceSummary[]>([])
+    const widgetCount = ref<number | null>(null)
+    /** Read when the global search first opens and again after every pull. */
+    const artifactIndex = ref<ArtifactIndexEntry[] | null>(null)
+
+    /** What every recorded pull changed, CLI runs included; newest first. */
+    const pullRecords = ref<PullChangeRecord[]>([])
+
+    async function loadPullRecords() {
+        pullRecords.value = await api.getPullChangeRecords().catch(() => [])
     }
+
+    /** Read on load, after every pull and when the tab gets focus again, since commits happen outside the page. */
+    const git = ref<GitState>({ available: false })
+
+    let gitRequest = 0
+
+    /** Only the newest answer counts: focus, the popover and a finished pull can ask at once. */
+    async function loadGit() {
+        const request = ++gitRequest
+        const state = await api.getGit().catch(() => ({ available: false as const }))
+        if (request !== gitRequest) return
+        git.value = state
+        // Changed files are shown as artifacts, which needs the index.
+        if (git.value.available && git.value.changes.length && !artifactIndex.value) await loadArtifactIndex()
+    }
+
+    async function loadArtifactIndex() {
+        artifactIndex.value = await api.getArtifacts()
+    }
+
+    const findArtifact = computed(() => createArtifactLookup(artifactIndex.value ?? [], groups.value))
+    const gitSections = computed(() =>
+        git.value.available ? groupGitChanges(git.value.changes, findArtifact.value, groups.value) : []
+    )
+    /** By the artifact's file relative to `data/`, for the uncommitted mark in its head. */
+    const gitStatuses = computed(() =>
+        git.value.available ? gitStatusByArtifact(git.value.changes, findArtifact.value) : new Map()
+    )
 
     const currentRun = computed(() => runs.value.find((run) => run.status === 'running') ?? null)
     const latestRun = computed(() => runs.value[0] ?? null)
@@ -56,6 +89,13 @@ export const useProjectStore = defineStore('project', () => {
             runs.value = recentRuns
             loginState.value = currentLogin
             loadError.value = null
+            void loadPullRecords()
+            void loadGit()
+            docsServices.value = await api.getApiDocsServices().catch(() => [])
+            widgetCount.value = await api
+                .getWidgets()
+                .then((widgets) => widgets.length)
+                .catch(() => null)
         } catch (error) {
             loadError.value = error instanceof Error ? error.message : String(error)
         }
@@ -147,6 +187,9 @@ export const useProjectStore = defineStore('project', () => {
             if (event.run.status !== 'running' && previousStatus !== event.run.status) {
                 await refreshGroups()
                 dataVersion.value++
+                if (artifactIndex.value) await loadArtifactIndex()
+                await loadPullRecords()
+                await loadGit()
                 await startNextQueuedPull().catch((error) => {
                     loadError.value = error instanceof Error ? error.message : String(error)
                 })
@@ -162,7 +205,17 @@ export const useProjectStore = defineStore('project', () => {
         dataVersion,
         pendingPulls,
         loginState,
-        navigationGroupsOf,
+        docsServices,
+        widgetCount,
+        artifactIndex,
+        loadArtifactIndex,
+        pullRecords,
+        loadPullRecords,
+        git,
+        loadGit,
+        findArtifact,
+        gitSections,
+        gitStatuses,
         currentRun,
         latestRun,
         load,

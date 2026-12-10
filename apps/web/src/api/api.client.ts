@@ -4,14 +4,19 @@ import type {
     ApiOperationCard,
     ApiOperationEntry,
     ArtifactGroupSummary,
+    ArtifactIndexEntry,
     CreateProfileRequest,
     FileEntry,
+    GitCommit,
+    GitState,
     JsonBundle,
     LogPage,
     LoginRequest,
     LoginState,
+    OpenRequest,
     ProfileSummary,
     ProjectInfo,
+    PullChangeRecord,
     PullRequest,
     WidgetSession,
     WidgetSessionRequest,
@@ -50,9 +55,14 @@ function withPath(endpoint: string, path: string, extra: Record<string, string> 
 export const api = {
     getProject: () => request<ProjectInfo>('api/project'),
     getGroups: () => request<ArtifactGroupSummary[]>('api/groups'),
+    getArtifacts: () => request<ArtifactIndexEntry[]>('api/artifacts'),
+    searchApiOperations: (query: string) =>
+        request<ApiOperationEntry[]>(`api/docs/api/operations?${new URLSearchParams({ q: query })}`),
     getApiDocsServices: () => request<ApiDocsServiceSummary[]>('api/docs/api/services'),
     getApiOperations: (service: string, query: string) =>
-        request<ApiOperationEntry[]>(`api/docs/api/operations?${new URLSearchParams(query ? { service, q: query } : { service })}`),
+        request<ApiOperationEntry[]>(
+            `api/docs/api/operations?${new URLSearchParams(query ? { service, q: query } : { service })}`
+        ),
     getApiOperation: (service: string, id: string) =>
         request<ApiOperationCard>(`api/docs/api/operation?${new URLSearchParams({ service, id })}`),
     getTree: (path: string, depth = 1) => request<FileEntry>(withPath('api/tree', path, { depth: String(depth) })),
@@ -66,7 +76,11 @@ export const api = {
 
         return response.text()
     },
+    getGit: () => request<GitState>('api/git'),
+    getGitLog: (skip: number, limit = 30) =>
+        request<GitCommit[]>(`api/git/log?${new URLSearchParams({ skip: String(skip), limit: String(limit) })}`),
     getPulls: () => request<PullRun[]>('api/pulls'),
+    getPullChangeRecords: () => request<PullChangeRecord[]>('api/pulls/changes'),
     getLogs: (before: number | null, limit = 100) =>
         request<LogPage>(
             `api/logs?${new URLSearchParams({ limit: String(limit), ...(before === null ? {} : { before: String(before) }) })}`
@@ -88,6 +102,16 @@ export const api = {
             headers: jsonHeaders,
             body: JSON.stringify(sessionRequest),
         }),
+    open: async (openRequest: OpenRequest) => {
+        await fetch('api/open', { method: 'POST', headers: jsonHeaders, body: JSON.stringify(openRequest) }).then(
+            async (response) => {
+                if (!response.ok) {
+                    const body = (await response.json().catch(() => null)) as ApiError | null
+                    throw new ApiRequestError(body?.error ?? response.statusText, response.status)
+                }
+            }
+        )
+    },
     startPull: (pullRequest: PullRequest) =>
         request<PullRun>('api/pulls', { method: 'POST', headers: jsonHeaders, body: JSON.stringify(pullRequest) }),
 }

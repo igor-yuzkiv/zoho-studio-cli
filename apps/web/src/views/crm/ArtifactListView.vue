@@ -1,22 +1,29 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { api } from '@web/api/api.client'
 import AppBadge from '@web/components/AppBadge.vue'
 import CodeViewer from '@web/components/CodeViewer.vue'
 import DetailHeader from '@web/components/DetailHeader.vue'
+import DetailsRail from '@web/components/DetailsRail.vue'
 import EmptyState from '@web/components/EmptyState.vue'
 import JsonViewer from '@web/components/JsonViewer.vue'
 import ListDetailLayout from '@web/components/ListDetailLayout.vue'
+import RelationList from '@web/components/RelationList.vue'
 import ExplorerItem from '@web/components/ExplorerItem.vue'
 import ExplorerSection from '@web/components/ExplorerSection.vue'
-import TabBar from '@web/components/TabBar.vue'
 import { useApiData } from '@web/composables/useApiData'
+import { useArtifactActions } from '@web/composables/useArtifactActions'
+import { useListSelection } from '@web/composables/useListSelection'
+import { useOpenArtifactName } from '@web/composables/useOpenArtifactName'
 import { useProjectStore } from '@web/stores/project.store'
 import { groupIcon } from '@web/utils/group-icons'
 import { bundleEntries, formatDate, joinAbsolutePath, matchesFilter, type BundleEntry } from '@web/utils/bundle.utils'
 import type { CodeLanguage } from '@web/utils/highlight.utils'
+import type { Relation } from '@web/utils/crm-relations'
+import type { JsonBundle } from '@cli/commands/browser/browser.types'
+import { languageOfFile } from '@web/utils/highlight.utils'
 
 import { crmArea } from './crm.config'
 
@@ -38,24 +45,34 @@ export type ArtifactListConfig = {
     metadataSuffix: string
     /** Maps an artifact's metadata path to the source file next to it, when it has one. */
     sourcePathOf?: (entry: BundleEntry<ArtifactRecord>) => string | null
+    /** Without it, the language follows the source file's extension. */
     sourceLanguage?: CodeLanguage
     /** Lists artifacts under the folder they sit in, such as the action type or the module. */
     sectionOf?: (entry: BundleEntry<ArtifactRecord>) => string
     isArtifact?: (entry: BundleEntry<ArtifactRecord>) => boolean
     /** A short hint shown at the end of the explorer row. */
     metaOf?: (entry: BundleEntry<ArtifactRecord>) => string | undefined
+    /** Other folders whose artifacts this one relates to, read next to the list. */
+    relatedPaths?: string[]
+    relationsOf?: (entry: BundleEntry<ArtifactRecord>, related: Record<string, JsonBundle | null>) => Relation[]
 }
 
 const props = defineProps<{ config: ArtifactListConfig }>()
 
+type ArtifactTab = 'source' | 'values' | 'json'
+
 const route = useRoute()
+const router = useRouter()
 const projectStore = useProjectStore()
+const artifactActions = useArtifactActions()
 const group = computed(() => projectStore.findGroup(crmArea, props.config.groupId))
 const filter = ref('')
-const selectedPath = ref<string | null>(null)
-const tab = ref<'source' | 'values' | 'json'>('json')
 
-const { data: bundle } = useApiData(() => api.getJson(props.config.relativePath), [() => props.config.relativePath])
+const {
+    data: bundle,
+    loading,
+    error,
+} = useApiData(() => api.getJson(props.config.relativePath), [() => props.config.relativePath])
 
 const entries = computed(() =>
     bundleEntries<ArtifactRecord>(bundle.value, props.config.metadataSuffix)
@@ -75,36 +92,56 @@ const sections = computed(() => {
     return [...bySection.entries()].sort(([left], [right]) => left.localeCompare(right))
 })
 
+const { data: relatedBundles } = useApiData(
+    async () =>
+        Object.fromEntries(
+            await Promise.all(
+                (props.config.relatedPaths ?? []).map(async (path) => [path, await api.getJson(path).catch(() => null)])
+            )
+        ) as Record<string, JsonBundle | null>,
+    [() => props.config.relatedPaths]
+)
+
 const icon = computed(() => groupIcon(props.config.groupId))
 const visibleCount = computed(() => sections.value.reduce((sum, [, sectionEntries]) => sum + sectionEntries.length, 0))
-const selected = computed(() => entries.value.find(({ path }) => path === selectedPath.value) ?? null)
-const sourcePath = computed(() => (selected.value ? (props.config.sourcePathOf?.(selected.value) ?? null) : null))
 
-const tabs = computed(() => [
-    ...(sourcePath.value ? [{ id: 'source' as const, label: 'Source' }] : []),
-    ...(selected.value?.value.pick_list_values
-        ? [{ id: 'values' as const, label: `Values · ${selected.value.value.pick_list_values.length}` }]
-        : []),
-    { id: 'json' as const, label: 'JSON' },
-])
+const { selected, selectedKey, select, tab, tabs } = useListSelection<BundleEntry<ArtifactRecord>, ArtifactTab>(
+    entries,
+    (entry) => entry.path,
+    (entry) => [
+        ...(entry && sourcePathOfEntry(entry) ? [{ id: 'source' as const, label: 'Source' }] : []),
+        ...(entry?.value.pick_list_values
+            ? [{ id: 'values' as const, label: 'Values', count: entry.value.pick_list_values.length }]
+            : []),
+        { id: 'json' as const, label: 'JSON' },
+    ],
+    { matches: (entry, requested) => sourcePathOfEntry(entry) === requested }
+)
 
+
+
+const sourcePath = computed(() => (selected.value ? sourcePathOfEntry(selected.value) : null))
+useOpenArtifactName(
+    () => (selected.value ? labelOf(selected.value) : null),
+    () => sourcePath.value ?? selected.value?.path
+)
+const sourceLanguage = computed(() => props.config.sourceLanguage ?? languageOfFile(sourcePath.value ?? ''))
+
+// Older links name an action by its name and type folder; they are turned into the path the list keys on.
 watch(
     [entries, () => route.query],
     () => {
-        const requested = findRequested()
+        const { name, type, path } = route.query
+        if (typeof name !== 'string' || typeof path === 'string') return
 
-        if (requested) {
-            selectedPath.value = requested.path
-        } else if (!entries.value.some(({ path }) => path === selectedPath.value)) {
-            selectedPath.value = entries.value[0]?.path ?? null
-        }
+        const match = entries.value.find(
+            (entry) => labelOf(entry) === name && (typeof type !== 'string' || entry.directory.endsWith(`/${type}`))
+        )
+        if (match)
+            void router.replace({ query: { ...route.query, name: undefined, type: undefined, path: match.path } })
     },
     { immediate: true }
 )
-
-watch(tabs, (available) => {
-    tab.value = available[0]?.id ?? 'json'
-})
 
 const { data: source } = useApiData(
     () => (sourcePath.value ? api.getFileText(sourcePath.value) : Promise.resolve('')),
@@ -115,32 +152,31 @@ function labelOf(entry: BundleEntry<ArtifactRecord>): string {
     return entry.value.name ?? entry.value.display_label ?? entry.fileName.replace(/\.(metadata\.)?json$/, '')
 }
 
-function findRequested() {
-    const { path, name, type } = route.query
-
-    if (typeof path === 'string') {
-        return entries.value.find((entry) => entry.path === path || sourcePathOfEntry(entry) === path)
-    }
-
-    if (typeof name === 'string') {
-        return entries.value.find(
-            (entry) => labelOf(entry) === name && (typeof type !== 'string' || entry.directory.endsWith(`/${type}`))
-        )
-    }
-
-    return undefined
-}
-
 function sourcePathOfEntry(entry: BundleEntry<ArtifactRecord>) {
     return props.config.sourcePathOf?.(entry) ?? null
+}
+
+function moduleOf(entry: BundleEntry<ArtifactRecord>): string | undefined {
+    const module = entry.value.module as { api_name?: unknown } | undefined
+    return typeof module?.api_name === 'string' ? module.api_name : undefined
 }
 </script>
 
 <template>
     <EmptyState v-if="group && group.count === null" :title="`${group.label} were never pulled`" :group="group" />
-    <ListDetailLayout v-else v-model:filter="filter" :item-count="visibleCount">
+    <ListDetailLayout
+        v-else
+        v-model:filter="filter"
+        :width-key="config.groupId"
+        :filter-placeholder="`Filter ${group?.label.toLowerCase() ?? 'items'}`"
+        :noun="group?.label.toLowerCase() ?? 'items'"
+        :item-count="visibleCount"
+        :total-count="entries.length"
+        :loading="loading"
+        :error="error"
+        :empty-message="`No ${group?.label.toLowerCase() ?? 'items'} in this organization.`"
+    >
         <template #list>
-            <p v-if="entries.length === 0" class="p-4 text-muted">Nothing here yet.</p>
             <template v-for="[section, sectionEntries] in sections" :key="section">
                 <ExplorerSection v-if="section" :title="section" :count="sectionEntries.length">
                     <ExplorerItem
@@ -149,8 +185,8 @@ function sourcePathOfEntry(entry: BundleEntry<ArtifactRecord>) {
                         :label="labelOf(entry)"
                         :icon="icon"
                         :meta="config.metaOf?.(entry)"
-                        :active="entry.path === selectedPath"
-                        @click="selectedPath = entry.path"
+                        :active="entry.path === selectedKey"
+                        @click="select(entry)"
                     />
                 </ExplorerSection>
                 <template v-else>
@@ -160,9 +196,9 @@ function sourcePathOfEntry(entry: BundleEntry<ArtifactRecord>) {
                         :label="labelOf(entry)"
                         :icon="icon"
                         :meta="config.metaOf?.(entry)"
-                        :active="entry.path === selectedPath"
+                        :active="entry.path === selectedKey"
                         :indent="-1"
-                        @click="selectedPath = entry.path"
+                        @click="select(entry)"
                     />
                 </template>
             </template>
@@ -170,9 +206,21 @@ function sourcePathOfEntry(entry: BundleEntry<ArtifactRecord>) {
         <template #detail>
             <template v-if="selected">
                 <DetailHeader
+                    v-model:tab="tab"
                     :title="labelOf(selected)"
-                    :subtitle="config.sectionOf?.(selected)"
-                    :path="joinAbsolutePath(projectStore.project?.dataPath, sourcePath ?? selected.path)"
+                    :api-name="typeof selected.value.api_name === 'string' ? selected.value.api_name : undefined"
+                    :context="config.sectionOf?.(selected)"
+                    :tabs="tabs"
+                    :editor-path="sourcePath ?? selected.path"
+                    :actions="
+                        artifactActions({
+                            name: labelOf(selected),
+                            apiName: typeof selected.value.api_name === 'string' ? selected.value.api_name : undefined,
+                            relativePath: sourcePath ?? selected.path,
+                            group,
+                            module: moduleOf(selected),
+                        })
+                    "
                 >
                     <template #badges>
                         <AppBadge
@@ -181,36 +229,58 @@ function sourcePathOfEntry(entry: BundleEntry<ArtifactRecord>) {
                         >
                             {{ selected.value.state }}
                         </AppBadge>
-                        <AppBadge v-if="selected.value.modified_time">
-                            modified {{ formatDate(selected.value.modified_time) }}
-                        </AppBadge>
+                        <AppBadge v-if="config.metaOf?.(selected)">{{ config.metaOf(selected) }}</AppBadge>
                     </template>
                 </DetailHeader>
-                <p v-if="selected.value.description" class="border-b border-line bg-surface px-6 py-3 text-muted">
-                    {{ selected.value.description }}
-                </p>
-                <TabBar v-model="tab" :tabs="tabs" />
-                <CodeViewer
-                    v-if="tab === 'source'"
-                    :source="source ?? ''"
-                    :language="config.sourceLanguage ?? 'text'"
-                />
-                <ul v-else-if="tab === 'values'" class="divide-y divide-line px-6 py-2">
-                    <li
-                        v-for="(value, index) in selected.value.pick_list_values ?? []"
-                        :key="index"
-                        class="flex gap-3 py-1.5 text-[13px]"
-                    >
-                        {{ value.display_value }}
-                        <span
-                            v-if="value.actual_value && value.actual_value !== value.display_value"
-                            class="ml-auto font-mono text-xs text-faint"
+                <div class="detail-body">
+                    <div class="min-w-0 space-y-3">
+                        <p v-if="selected.value.description" class="text-muted">{{ selected.value.description }}</p>
+                        <CodeViewer v-if="tab === 'source'" :source="source ?? ''" :language="sourceLanguage" flush />
+                        <ul
+                            v-else-if="tab === 'values'"
+                            class="divide-y divide-line rounded-[10px] border border-line bg-surface px-4 py-1"
                         >
-                            {{ value.actual_value }}
-                        </span>
-                    </li>
-                </ul>
-                <JsonViewer v-else :value="selected.value" />
+                            <li
+                                v-for="(value, index) in selected.value.pick_list_values ?? []"
+                                :key="index"
+                                class="group flex items-center gap-3 py-1.5 text-[13px]"
+                            >
+                                {{ value.display_value }}
+                                <span
+                                    v-if="value.actual_value && value.actual_value !== value.display_value"
+                                    class="ml-auto font-mono text-xs text-faint"
+                                >
+                                    {{ value.actual_value }}
+                                </span>
+                            </li>
+                        </ul>
+                        <JsonViewer v-else :value="selected.value" flush />
+                    </div>
+                    <DetailsRail
+                        :facts="[
+                            { label: 'Group', value: config.sectionOf?.(selected) },
+                            { label: 'Module', value: moduleOf(selected) },
+                            { label: 'State', value: selected.value.state },
+                            {
+                                label: 'Modified',
+                                value: selected.value.modified_time ? formatDate(selected.value.modified_time) : null,
+                            },
+                            {
+                                label: 'ID',
+                                value: typeof selected.value.id === 'string' ? selected.value.id : null,
+                                mono: true,
+                            },
+                        ]"
+                        :relative-path="sourcePath ?? selected.path"
+                        :absolute-path="joinAbsolutePath(projectStore.project?.dataPath, sourcePath ?? selected.path)"
+                    >
+                        <RelationList
+                            v-for="relation in config.relationsOf?.(selected, relatedBundles ?? {}) ?? []"
+                            :key="relation.title"
+                            :relation="relation"
+                        />
+                    </DetailsRail>
+                </div>
             </template>
             <EmptyState v-else title="Nothing selected" />
         </template>

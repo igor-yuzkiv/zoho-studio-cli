@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zoho Studio — shell redesign mockup</title>
+<!-- Reference mockup of the browser app shell. Sample data is fictional. See design/README.md. -->
+<style>
+:root{--bg:#f4f4f5;--surface:#fff;--line:#e5e5e7;--fg:#18181b;--muted:#52525b;--faint:#a1a1aa;--hover:#f4f4f5;--accent:#ea580c;--accent-soft:#fff1e8;--ok:#16a34a;--warn:#ca8a04;--err:#dc2626;--crm:#2563eb;--studio:#7c3aed;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+.dark{--bg:#25262b;--surface:#2e3036;--line:#43454d;--fg:#f2f2f4;--muted:#c9cad1;--faint:#a3a5ae;--hover:#383a41;--accent-soft:#4a2a17}
+*{box-sizing:border-box}body{margin:0;font:13px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg);height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:var(--mono)}.faint{color:var(--faint)}.muted{color:var(--muted)}
+/* mockup controls */
+.ctl{display:flex;gap:6px;align-items:center;padding:6px 12px;background:#27272a;color:#fafafa;font-size:12px;flex-wrap:wrap}
+.ctl b{margin:0 4px 0 10px;color:#a1a1aa;font-weight:500}.ctl button{padding:3px 9px;border-radius:5px;background:#3f3f46}.ctl button.on{background:var(--accent)}
+.note{position:relative}.pin{display:inline-flex;width:17px;height:17px;border-radius:50%;background:#7c3aed;color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center;margin-left:4px;vertical-align:middle;cursor:help}
+.notes-off .pin{display:none}
+/* shell */
+.app{flex:1;display:grid;grid-template-columns:auto 1fr;min-height:0}
+aside{width:232px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:auto;padding:8px}
+aside.collapsed{width:52px;align-items:center}
+aside.collapsed .lbl,aside.collapsed .cnt,aside.collapsed .sec-title span,aside.collapsed .sub{display:none}
+.proj{display:flex;gap:8px;align-items:center;padding:6px;border-radius:8px;border:1px solid var(--line);margin-bottom:8px;width:100%}
+.proj .logo{width:26px;height:26px;border-radius:6px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.proj .t{font-weight:600;line-height:1.1}.proj .s{font-size:11px;color:var(--faint)}
+aside.collapsed .proj{border:0;padding:0}aside.collapsed .proj .txt,aside.collapsed .proj .chev{display:none}
+.nav{display:flex;align-items:center;gap:9px;height:30px;padding:0 8px;border-radius:6px;color:var(--muted);width:100%;text-align:left}
+.nav:hover{background:var(--hover)}.nav.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav .cnt{margin-left:auto;font:11px var(--mono);color:var(--faint)}
+.nav svg{flex:none}
+.sec-title{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:14px 8px 4px}
+.sec-title i{width:6px;height:6px;border-radius:50%}
+.sub{font-size:10.5px;color:var(--faint);padding:8px 8px 2px 8px}
+aside.collapsed .sec-title{padding:10px 0 4px;justify-content:center}
+aside.collapsed .nav{width:36px;justify-content:center;padding:0}
+.stale{font-size:10px;color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);border-radius:9px;padding:0 5px;margin-left:auto}
+.nav.kid{height:26px;padding-left:33px;font-size:12.5px}.nav.kid.on{background:var(--accent);color:#fff}.nav.kid.on .cnt{color:#fff;opacity:.8}
+.nav.on:not(.kid):has(+ .kid){background:none}
+.foot{margin-top:auto;border-top:1px solid var(--line);padding-top:6px}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+header{height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+.crumbs{display:flex;align-items:center;gap:6px;color:var(--faint);white-space:nowrap;overflow:hidden}.crumbs b{color:var(--fg);font-weight:600}
+.env{font-size:11px;padding:1px 7px;border-radius:9px;background:#fef3c7;color:#92400e;font-weight:600}
+.env.prod{background:#fee2e2;color:#991b1b}
+.search{flex:1;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:8px;height:30px;border:1px solid var(--line);border-radius:7px;padding:0 10px;color:var(--faint);background:var(--bg);cursor:text}
+.kbd{font:10.5px var(--mono);border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--faint);background:var(--surface)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);white-space:nowrap}
+.btn:hover{background:var(--hover)}.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.icon{width:28px;padding:0;justify-content:center}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);color:var(--muted)}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.content{flex:1;min-height:0;overflow:auto}
+/* list-detail */
+.ld{display:grid;grid-template-columns:var(--listw,300px) 1fr;height:100%}
+.list{border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-height:0;position:relative}
+.list .resize{position:absolute;right:-3px;top:0;bottom:0;width:6px;cursor:col-resize}
+.list .resize:hover{background:var(--accent);opacity:.4}
+.lsearch{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}
+.lsearch .in{flex:1;display:flex;align-items:center;gap:6px;height:28px;border:1px solid var(--line);border-radius:6px;padding:0 8px;color:var(--faint)}
+.items{overflow:auto;flex:1}
+.grp{display:flex;justify-content:space-between;font-size:10.5px;font-weight:600;letter-spacing:.05em;color:var(--faint);padding:8px 10px 3px;text-transform:uppercase}
+.it{display:flex;align-items:center;gap:7px;height:26px;padding:0 10px 0 16px;color:var(--fg);width:100%;text-align:left}
+.it:hover{background:var(--hover)}.it.on{background:var(--accent);color:#fff}.it.focus{outline:2px solid var(--accent);outline-offset:-2px}
+.it .r{margin-left:auto;font:10.5px var(--mono);opacity:.7}
+.it span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lfoot{border-top:1px solid var(--line);padding:5px 10px;font-size:11px;color:var(--faint);display:flex;justify-content:space-between}
+.detail{min-width:0;display:flex;flex-direction:column}
+.dh{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 20px 0}
+.dh .api{font:11.5px var(--mono);color:var(--faint);display:flex;align-items:center;gap:4px}
+.copy{opacity:.55;border-radius:4px;padding:1px 3px}.copy:hover{opacity:1;background:var(--hover)}
+.dh h1{font-size:19px;margin:2px 0 6px;display:flex;align-items:center;gap:6px}
+.dh .row{display:flex;align-items:flex-start;gap:12px}
+.dh .acts{margin-left:auto;display:flex;gap:6px;position:relative}
+.tabs{display:flex;gap:2px;margin-top:10px}.tab{padding:8px 10px;border-bottom:2px solid transparent;color:var(--muted)}.tab.on{border-color:var(--accent);color:var(--fg);font-weight:600}
+.tab .c{font:11px var(--mono);color:var(--faint);margin-left:3px}
+.body{padding:16px 20px;display:grid;grid-template-columns:1fr 260px;gap:16px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.code{font:12.5px/1.7 var(--mono);padding:12px 0}.code div{padding:0 14px;white-space:pre}.code .ln{display:inline-block;width:26px;color:var(--faint);text-align:right;margin-right:14px}
+.kw{color:#9333ea}.fn{color:#2563eb}.st{color:#16a34a}
+.dark .kw{color:#d8a8ff}.dark .fn{color:#8cc4ff}.dark .st{color:#8fdc9a}.dark .link{color:#ff9a5c}
+.meta{padding:12px 14px}.meta h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+.meta dl{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:0 0 14px}.meta dt{color:var(--faint)}.meta dd{margin:0;overflow:hidden;text-overflow:ellipsis}
+.link{color:var(--accent);cursor:pointer}.link:hover{text-decoration:underline}
+.menu{position:absolute;top:32px;right:0;width:250px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:4px;z-index:20;display:none}
+.menu.open{display:block}.menu button{display:flex;width:100%;gap:8px;align-items:center;padding:6px 8px;border-radius:5px;text-align:left}.menu button:hover{background:var(--hover)}
+.menu .k{margin-left:auto}.menu hr{border:0;border-top:1px solid var(--line);margin:4px}
+/* home */
+.home{padding:20px 24px;max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 340px;gap:18px}
+.home h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.home h2 .sp{flex:1}
+.hero{grid-column:1/-1;display:flex;align-items:center;gap:16px}
+.hero h1{font-size:22px;margin:0}.hero .stats{margin-left:auto;display:flex;gap:22px}.hero .stats div{text-align:right}.hero .stats b{display:block;font-size:15px}
+.bigsearch{grid-column:1/-1;display:flex;align-items:center;gap:10px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 14px;color:var(--faint);font-size:14px}
+.rows .r{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}.rows .r:first-child{border-top:0}.rows .r:hover{background:var(--hover)}
+.tag{font-size:10.5px;padding:0 6px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}
+.diff{font:12px/1.6 var(--mono);padding:8px 0}.diff div{padding:0 12px;white-space:pre}.diff .a{background:color-mix(in srgb,var(--ok) 14%,transparent)}.diff .d{background:color-mix(in srgb,var(--err) 14%,transparent)}.diff .h{color:var(--faint)}
+.gitbtn{display:inline-flex;align-items:center;height:26px;padding:0 2px;border:1px solid var(--line);border-radius:7px;font-size:12px;color:var(--muted)}.gitbtn .gseg{display:inline-flex;align-items:center;gap:4px;padding:0 7px}.gitbtn .gseg+.gseg{box-shadow:-1px 0 0 var(--line);}.gitbtn .gseg+.gseg{position:relative}.gitbtn:hover{background:var(--hover);color:var(--fg)}
+.gitmenu{right:0;left:auto;width:360px}.gtabs{display:flex;gap:2px;padding:0 6px;border-bottom:1px solid var(--line)}.gt{padding:6px 8px!important;width:auto!important;border-radius:0!important;border-bottom:2px solid transparent!important;color:var(--muted)}.gt.on{border-color:var(--accent)!important;color:var(--fg);font-weight:600}.gcopy{margin-left:auto;width:auto!important}.glist{max-height:340px;overflow:auto;padding-top:2px}.gitmenu .gh{padding:6px 10px;display:flex;flex-direction:column;gap:2px}.gitmenu .gs{padding:4px 10px 2px;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}.gitmenu button{gap:8px}
+.gm{font:600 10.5px var(--mono);width:14px;text-align:center}.gm.M{color:var(--warn)}.gm.A{color:var(--ok)}.gm.D{color:var(--err)}.gm.U{color:var(--faint)}
+.add{color:var(--ok)}.chg{color:var(--warn)}.del{color:var(--err)}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 12px;text-align:left;border-top:1px solid var(--line)}th{font-size:11px;color:var(--faint);font-weight:500;border-top:0}
+tr.g td{font-size:10.5px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;background:var(--bg)}
+.issue{display:flex;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.issue:first-child{border-top:0}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quick .card{padding:10px 12px;display:flex;gap:8px;align-items:center}
+/* palette */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.25);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:50}.overlay.open{display:flex}
+.pal{width:620px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.25);overflow:hidden}
+.pal .q{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-size:15px}
+.pal .s{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);padding:8px 14px 2px}
+.pal .o{display:flex;gap:10px;align-items:center;padding:7px 14px}.pal .o.on{background:var(--accent-soft)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#18181b;color:#fff;padding:7px 14px;border-radius:7px;font-size:12px;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}
+.sbar{height:24px;display:flex;align-items:center;gap:12px;padding:0 12px;border-top:1px solid var(--line);background:var(--surface);font-size:11px;color:var(--faint)}
+.hidden{display:none!important}
+.flow{display:flex;flex-direction:column;gap:10px}.flow .card{padding:10px 14px}
+.flow small{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-left:8px}.seg button{padding:3px 10px;font-size:12px}.seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.emu{display:grid;grid-template-columns:1fr 300px;height:100%}
+.frame{margin:16px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;background:var(--surface)}
+</style>
+</head>
+<body>
+<div class="ctl">
+  <span style="font-weight:600">Mockup</span>
+  <b>Screen</b><span id="screens"></span>
+  <b>Sidebar</b><button data-sb="A" class="on">A: sections + subgroups</button><button data-sb="B">B: flat sections</button><button data-sb="C">collapsed</button>
+  <b>Env</b><button data-env="sandbox" class="on">sandbox</button><button data-env="prod">production</button>
+  <b></b><button id="theme">theme</button><button id="notes" class="on">notes ●</button>
+</div>
+
+<div class="app">
+<aside id="side"></aside>
+<main>
+  <header>
+    <div class="crumbs" id="crumbs"></div>
+    <div class="search" id="openPal">⌕ <span>Search artifacts, API operations, commands</span><span class="kbd" style="margin-left:auto">Ctrl K</span><span class="pin" title="Global search / command palette: artifacts of every group, Docs operations, actions (Pull…, Log in, Open in VS Code, theme). Replaces 'where is it?' clicking.">1</span></div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <div class="acts" style="position:relative"><button class="gitbtn" data-menu title="main · 2 commits not pushed · 7 uncommitted files"><span class="gseg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-11 5.5"/></svg></span><span class="gseg faint">↑2 ↓0</span><span class="gseg" style="color:var(--warn)">● 7</span></button>
+       <div class="menu gitmenu" id="gitpop"><div class="gh"><b>⎇ main</b><span class="faint">↑2 to push · ↓0 to pull · origin/main</span></div>
+        <div class="gtabs"><button class="gt on" data-gtab="changes">Changes · 7</button><button class="gt" data-gtab="history">History</button><button class="gcopy" data-toast="Copied: git status" title="Copy git status">⧉</button></div>
+        <div class="glist" data-gpane="changes">
+         <div class="gs">Functions · 3</div><button data-go="functions"><span class="gm M">M</span>btn_send_test</button><button data-go="functions"><span class="gm M">M</span>createDealRecordInGooglesheet</button><button data-go="functions"><span class="gm D">D</span>test123</button>
+         <div class="gs">Fields · 1</div><button data-go="modules"><span class="gm A">A</span>Deals.Partner_Tier</button>
+         <div class="gs">Workflow rules · 2</div><button data-go="workflows"><span class="gm M">M</span>Customer.Server.Delete</button><button data-go="workflows"><span class="gm M">M</span>Update_Address_In_Routes</button>
+         <div class="gs">Other files · 1</div><button data-toast="code -g changes/zoho-crm/2026-12-07.md"><span class="gm U">U</span><span class="mono" style="font-size:11.5px">changes/zoho-crm/2026-12-07.md</span></button>
+        </div>
+        <div class="glist" data-gpane="history" style="display:none">
+         <button><span class="faint mono">a1b2c3d</span>pull: functions and workflows<span class="k" style="color:var(--warn)">↑</span></button><button><span class="faint mono">9f8e7d6</span>pull: modules<span class="k" style="color:var(--warn)">↑</span></button><button><span class="faint mono">5c4b3a2</span>feat: send test button<span class="k faint">1 w</span></button><button><span class="faint mono">1a2b3c4</span>pull: initial import<span class="k faint">2 w</span></button>
+         <div class="gs" style="text-transform:none;letter-spacing:0">Older commits load as you scroll</div>
+        </div></div></div><span class="pin" title="Git lives only in the header: a split button — git icon | ahead/behind arrows | uncommitted count (warn colour; a check when clean). Click opens a popover, no separate screen: Changes = uncommitted files grouped by artifact group, named as artifacts, a row opens the artifact; History = commits of the branch, ↑ marks not pushed. No diff, no commit/push — read-only. Also opens from the palette ('Git status') and on G.">15</span>
+      <span class="pill" id="pullState" title="Last pull"><span class="dot" style="background:var(--ok)"></span>pulled 3 days ago</span>
+      <button class="btn" id="pullBtn">↓ Pull <span class="faint">▾</span></button>
+      <button class="btn icon" title="Open project in VS Code" data-toast="code /./acme-dev">⌘</button><span class="pin" title="Header right side: freshness + Pull (scoped to the current screen; ▾ lists sub-groups, e.g. rules + actions), Open project in VS Code, auth state. Project name moved to the sidebar top, auth & theme here — the bottom status bar goes away.">2</span>
+      <span class="pill" title="Authorized as …"><span class="dot" style="background:var(--ok)"></span>Authorized</span>
+    </div>
+  </header>
+  <div class="content" id="content"></div>
+</main>
+</div>
+
+<div class="overlay" id="pal"><div class="pal">
+  <div class="q">⌕ <span>clientscr</span><span class="kbd" style="margin-left:auto">Esc</span></div>
+  <div class="s">Artifacts</div>
+  <div class="o on">📄 <span>Deals_onLoad</span><span class="faint">Client scripts · Deals</span><span class="kbd" style="margin-left:auto">↵ open</span></div>
+  <div class="o">📄 <span>Leads_validate_phone</span><span class="faint">Client scripts · Leads</span></div>
+  <div class="o">🗂 <span>shared_utils.js</span><span class="faint">Client scripts · static resource</span></div>
+  <div class="s">Docs</div>
+  <div class="o"><span class="mono">GET</span> <span>/settings/client_scripts</span><span class="faint">CRM API</span></div>
+  <div class="s">Commands</div>
+  <div class="o">↓ <span>Pull client code</span><span class="faint">client scripts + static resources</span></div>
+  <div class="o">⌘ <span>Open project in VS Code</span></div>
+  <div class="o">⎇ <span>Git status</span><span class="faint">main · 7 uncommitted · ↑2</span></div>
+  <div class="o">☾ <span>Switch theme</span></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const S = {screen:'home', sb:'A', env:'sandbox', sel:'functions', wf:'rules', cc:'scripts', svc:'CRM', open:{workflows:true,clientcode:false,docs:false}}
+const KIDS = {workflows:{key:'wf',items:[['rules','Rules','95'],['actions','Actions','109']]}, clientcode:{key:'cc',items:[['scripts','Scripts','101'],['resources','Static resources','15']]}, docs:{key:'svc',items:[['CRM','CRM','573'],['Desk','Desk','1,077'],['WorkDrive','WorkDrive','163'],['Books','Books','900'],['Inventory','Inventory','591']]}}
+const ic = {
+ home:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ sq:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>'}
+const NAV = {
+ crm: [
+  {sub:'Data model', items:[['modules','Modules','92'],['picklists','Global picklists','14']]},
+  {sub:'Automation', items:[['functions','Functions','88'],['workflows','Workflows','95 · 109'],['blueprints','Blueprints','stale'],['webhooks','Webhooks','40']]},
+  {sub:'Client scripts', items:[['clientcode','Client scripts','101 · 15']]},
+  {sub:'Access', items:[['profiles','Profiles','3']]}],
+ studio: [['widgets','Widgets','5'],['docs','API docs',''],['history','Pull history','']]
+}
+const LABEL = {home:'Home',modules:'Modules',picklists:'Global picklists',functions:'Functions',workflows:'Workflows',blueprints:'Blueprints',webhooks:'Webhooks',clientcode:'Client scripts',profiles:'Profiles',widgets:'Widgets',docs:'API docs',history:'Pull history'}
+const navRow = (id,l,c) => `<button class="nav ${S.screen===id?'on':''}" data-go="${id}" title="${l}">${ic.sq}<span class="lbl">${l}</span>${KIDS[id]?`<span class="chev lbl" data-tog="${id}" style="margin-left:auto;padding:0 4px;color:var(--faint)">${S.open[id]?'⌄':'›'}</span>`:c==='stale'?'<span class="stale lbl" title="Never pulled">not pulled</span>':c?`<span class="cnt">${c}</span>`:''}</button>`
+const nav = (id,l,c) => { let h = navRow(id,l,c); const k=KIDS[id]; if(k && S.open[id] && S.sb!=='C') h += k.items.map(([v,lab,n])=>`<button class="nav kid ${S.screen===id&&S[k.key]===v?'on':''}" data-go="${id}" data-${k.key}="${v}"><span class="lbl">${lab}</span><span class="cnt">${n}</span></button>`).join(''); return h }
+function side(){
+ const el=document.getElementById('side'); el.className = S.sb==='C'?'collapsed':''
+ let h=`<button class="proj"><span class="logo">A</span><span class="txt" style="text-align:left;flex:1;min-width:0"><div class="t">Acme Corp</div><div class="s">acme-dev · EU</div></span><span class="chev faint">⇅</span></button>`
+ h+=`<div class="note">${nav('home','Home','')}<span class="pin" style="position:absolute;right:-2px;top:6px" title="Project identity moves to the top of the sidebar (org name, folder, data centre). ⇅ = switch between recent projects (if the server knows them).">3</span></div>`
+ h+=`<div class="sec-title"><i style="background:var(--crm)"></i><span>Zoho CRM</span></div>`
+ NAV.crm.forEach(g=>{ if(S.sb==='A') h+=`<div class="sub">${g.sub}</div>`; g.items.forEach(i=>h+=nav(...i)) })
+ h+=`<div class="sec-title"><i style="background:var(--studio)"></i><span>Studio</span><span class="pin" title="CRM artifacts vs Studio features are visually separate sections. Rules+actions → one 'Workflows' item; client scripts + static resources → one 'Client scripts' item.">4</span></div>`
+ NAV.studio.forEach(i=>h+=nav(...i))
+ h+=`<div class="foot">${nav('settings','Settings','')}<button class="nav" id="col">${ic.sq}<span class="lbl">Collapse</span><span class="cnt lbl">[</span></button></div>`
+ el.innerHTML=h
+}
+function crumbs(){
+ const env=`<span class="env ${S.env==='prod'?'prod':''}">${S.env}</span>`
+ let c = S.screen==='home'?`<b>Home</b>`:
+   ['widgets','docs','history'].includes(S.screen)?(S.screen==='docs'?`Studio <span>/</span> API docs <span>/</span> <b>${S.svc}</b>`:`Studio <span>/</span> <b>${LABEL[S.screen]}</b>`):
+   `Zoho CRM <span>/</span> ${LABEL[S.screen]}${S.screen==='workflows'?' <span>/</span> '+(S.wf==='rules'?'Rules':'Actions'):S.screen==='clientcode'?' <span>/</span> '+(S.cc==='scripts'?'Scripts':'Static resources'):''} <span>/</span> <b>${S.screen==='functions'?'btn_send_test':S.screen==='workflows'?(S.wf==='rules'?'Customer.Server.Delete':'SRV.Customers.Delete'):S.screen==='clientcode'?(S.cc==='scripts'?'Deals_onLoad':'shared_utils.js'):'Accounts'}</b>`
+ document.getElementById('crumbs').innerHTML = env + ' ' + c
+ document.getElementById('pullBtn').style.display = ['widgets','docs','history'].includes(S.screen)?'none':''
+}
+const listItems=(groups)=>groups.map(([g,its])=>`<div class="grp"><span>⌄ ${g}</span><span>${its.length}</span></div>`+its.map(([n,r,on,f])=>`<button class="it ${on?'on':''} ${f?'focus':''}"><span class="faint">▫</span><span class="n">${n}</span>${r?`<span class="r">${r}</span>`:''}</button>`).join('')).join('')
+function listPane(groups,count,extra=''){return `<div class="list"><div class="lsearch"><span class="in">⌕ Filter <span class="kbd" style="margin-left:auto">/</span></span><button class="btn icon" title="Sort / filter by status">⇅</button></div>${extra}<div class="items">${listItems(groups)}</div><div class="lfoot"><span>${count}</span><span>↑↓ to move · ↵ open</span></div><div class="resize" title="Drag to resize; width remembered"></div></div>`}
+function artHeader(api,name,pills,tabs,extra=''){
+ return `<div class="dh"><div class="row"><div style="min-width:0"><div class="api">${api}<button class="copy" data-toast="Copied API name" title="Copy API name">⧉</button></div>
+ <h1>${name}<button class="copy" style="font-size:12px" data-toast="Copied name" title="Copy name">⧉</button></h1><div style="display:flex;gap:6px;flex-wrap:wrap">${pills}</div></div>
+ <div class="acts"><button class="btn" data-toast="code -g ./functions/button/btn_send_test.dg">Open in VS Code</button><button class="btn icon" data-menu>⋯</button><span class="pin" title="One place for artifact actions. Open in VS Code is primary; ⋯ holds copy path / relative path / name / API name / open folder / copy Zoho URL / pull this artifact. The duplicate header 'Copy path' is gone.">5</span>
+ <div class="menu"><button data-toast="code -g <file>">⌘ Open in VS Code<span class="kbd k">E</span></button><button data-toast="Revealed in file manager">📂 Reveal folder</button><hr><button data-toast="Copied absolute path">⧉ Copy path<span class="kbd k">C</span></button><button data-toast="Copied relative path">⧉ Copy relative path<span class="kbd k">⇧C</span></button><button data-toast="Copied API name">⧉ Copy API name<span class="kbd k">N</span></button><button data-toast="Copied Zoho URL">↗ Open in Zoho CRM</button><hr><button data-toast="Pull started">↓ Pull this artifact</button></div></div></div>
+ <div class="tabs">${tabs}</div>${extra}</div>`}
+const code = `<div class="card code"><div><span class="ln">1</span><span class="kw">string</span> <span class="fn">button.btn_send_test</span>(String dealId)</div><div><span class="ln">2</span>{</div><div><span class="ln">3</span><span class="kw">return</span> <span class="st">""</span>;</div><div><span class="ln">4</span>}</div></div>`
+const SCREENS = {
+ home: () => `<div class="home">
+  <div class="hero"><div><h1>Acme Corp</h1><div class="muted">CRM org 1000000000000000001 · <span class="mono">./acme-dev</span> <button class="copy" data-toast="Copied path">⧉</button></div></div>
+   <div class="stats"><div><span class="faint">Artifacts</span><b>2,458</b></div><div><span class="faint">Last pull</span><b>3 days ago</b></div><div><span class="faint">Time zone</span><b>EST</b></div></div></div>
+  <div class="bigsearch" data-pal>⌕ Jump to anything — functions, modules, fields, rules, API operations<span class="kbd" style="margin-left:auto">Ctrl K</span><span class="pin" title="The home page is a launcher, not a wall of counters: search first, then what you were doing, what changed, what needs attention.">6</span></div>
+  <div style="display:flex;flex-direction:column;gap:18px">
+   <section><h2>Recently opened</h2><div class="card rows">
+    ${[['btn_send_test','Function','2 min ago'],['Accounts','Module','1 h ago'],['Customer.Server.Delete','Workflow rule','yesterday'],['dashboard','Widget','yesterday']].map(([n,t,w])=>`<div class="r"><span class="faint">▫</span><b style="font-weight:500">${n}</b><span class="tag">${t}</span><span class="faint" style="margin-left:auto">${w}</span><button class="copy" data-toast="code -g <file>" title="Open in VS Code">⌘</button></div>`).join('')}
+   </div></section>
+   <section><h2>Changed by the last pull<span class="sp"></span><span class="faint" style="text-transform:none;letter-spacing:0">Dec 7 · from changes/zoho-crm/</span><span class="pin" title="Reuses the change report the crm-pull skill writes (changes/zoho-crm/). Assumption: the server can read/diff it — to verify.">7</span></h2><div class="card rows">
+    <div class="r"><span class="add">+ added</span><b style="font-weight:500">Deals.Partner_Tier</b><span class="tag">Field</span></div>
+    <div class="r"><span class="chg">~ changed</span><b style="font-weight:500">createDealRecordInGooglesheet</b><span class="tag">Function</span></div>
+    <div class="r"><span class="chg">~ changed</span><b style="font-weight:500">Update_Address_In_Routes</b><span class="tag">Workflow rule</span></div>
+    <div class="r"><span class="del">− removed</span><b style="font-weight:500">test123</b><span class="tag">Function</span><span class="faint" style="margin-left:auto">+ 9 more</span></div>
+   </div></section>
+   <section><h2>Data freshness<span class="sp"></span><button class="btn" style="text-transform:none;letter-spacing:0;color:var(--fg)">↓ Pull all CRM…</button></h2><div class="card"><table>
+    <tr><th>Group</th><th>Items</th><th>Pulled</th><th></th></tr>
+    <tr class="g"><td colspan="4">Data model</td></tr><tr><td>Modules · fields · layouts</td><td class="mono">92 · 1,824 · 77</td><td>6 days ago</td><td class="link">Pull</td></tr><tr><td>Global picklists</td><td class="mono">14</td><td>6 days ago</td><td class="link">Pull</td></tr>
+    <tr class="g"><td colspan="4">Automation</td></tr><tr><td>Functions</td><td class="mono">88</td><td>3 days ago</td><td class="link">Pull</td></tr><tr><td>Workflows (rules · actions)</td><td class="mono">95 · 109</td><td>3 days · 3 weeks</td><td class="link">Pull</td></tr><tr><td>Blueprints</td><td class="mono">—</td><td><span class="stale" style="margin:0">never</span></td><td class="link">Pull</td></tr><tr><td>Webhooks</td><td class="mono">40</td><td>3 weeks ago</td><td class="link">Pull</td></tr>
+    <tr class="g"><td colspan="4">Client scripts · Access</td></tr><tr><td>Client scripts · static resources</td><td class="mono">101 · 15</td><td>3 weeks · 6 days</td><td class="link">Pull</td></tr><tr><td>Profiles</td><td class="mono">3</td><td>3 weeks ago</td><td class="link">Pull</td></tr>
+   </table></div></section>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:18px">
+   <section><h2>Needs attention</h2><div class="card">
+    <div class="issue"><span style="color:var(--err)">●</span><div><b style="font-weight:500">Static resources pull: 6 files failed</b><div class="faint">Dec 7 14:33 · "Failed to fetch static resource file"</div><span class="link">Open log</span> · <span class="link">Retry</span></div></div>
+    <div class="issue"><span style="color:var(--warn)">●</span><div><b style="font-weight:500">Blueprints never pulled</b><div class="faint">Nothing to browse yet</div><span class="link">Pull blueprints</span></div></div>
+    <div class="issue"><span style="color:var(--warn)">●</span><div><b style="font-weight:500">Profiles are 3 weeks old</b><div class="faint">older than 14 days</div></div></div>
+   </div></section>
+   <section><h2>Git<span class="sp"></span><span class="faint" style="text-transform:none;letter-spacing:0">⎇ main · ↑2 not pushed</span><span class="pin" title="Home shows whether the pulled data is committed: after a pull the usual next step is to review and commit. Grouped by artifact group, like 'Changed by the last pull'.">16</span></h2><div class="card rows">
+    <div class="r"><span class="gm M">M</span><b style="font-weight:500">3 functions</b><span class="faint">btn_send_test, createDealRecord…</span></div>
+    <div class="r"><span class="gm A">A</span><b style="font-weight:500">Deals.Partner_Tier</b><span class="tag">Field</span></div>
+    <div class="r"><span class="gm M">M</span><b style="font-weight:500">2 workflow rules</b><span class="faint">+ 1 other file</span></div>
+    <div class="r"><span class="link" data-gitopen>Review 7 files →</span><span class="faint" style="margin-left:auto">committed 2 days ago</span></div>
+   </div></section>
+   <section><h2>Studio</h2><div class="quick">
+    <div class="card">▣ <div><b style="font-weight:500">Widgets</b><div class="faint">5 registered</div></div></div>
+    <div class="card">📖 <div><b style="font-weight:500">API docs</b><div class="faint">5 services</div></div></div>
+    <div class="card">⌘ <div><b style="font-weight:500">Open in VS Code</b><div class="faint">project folder</div></div></div>
+    <div class="card">⏱ <div><b style="font-weight:500">Pull history</b><div class="faint">12 runs</div></div></div>
+   </div></section>
+   <section><h2>Recent pulls<span class="pin" title="Grouped runs instead of the raw log: one row per run, errors collapsed with a count; the raw log lives in Pull history.">8</span></h2><div class="card rows">
+    <div class="r"><span style="color:var(--warn)">◐</span>preset <span class="faint">partial · 6 errors</span><span class="faint" style="margin-left:auto">Dec 7</span></div>
+    <div class="r"><span style="color:var(--ok)">●</span>functions:pull <span class="faint">88 items</span><span class="faint" style="margin-left:auto">Dec 7</span></div>
+    <div class="r"><span style="color:var(--ok)">●</span>modules:pull <span class="faint">92 items</span><span class="faint" style="margin-left:auto">Dec 4</span></div>
+   </div></section>
+  </div></div>`,
+ functions: () => `<div class="ld">${listPane([['Automation',[['createAccountRecordInGooglesheet'],['createCallRecordInGooglesheet'],['createCampaignRecordInGooglesheet'],['createDealRecordInGooglesheet','M']]],['Button',[['btn_send_test','',1],['btn_send_contract']]],['Standalone',[['test da'],['test123','off'],['Untitled_Function38','off']]]],'88 functions','<div style="padding:6px 8px;display:flex;gap:4px;border-bottom:1px solid var(--line)"><span class="pill">All</span><span class="pill">Active</span><span class="pill">Changed</span></div>')}
+  <div class="detail">${artHeader('btn_send_test','btn_send_test','<span class="pill">Button</span><span class="pill" style="color:var(--ok)"><span class="dot" style="background:var(--ok)"></span>active</span><span class="pill" style="color:var(--warn)" data-gitopen title="The file differs from the last commit — opens its diff">● uncommitted</span>','<span class="tab on">Code</span><span class="tab">Arguments<span class="c">1</span></span><span class="tab">Used by<span class="c">2</span></span><span class="tab">Metadata</span>')}
+  <div class="body">${code}<div class="card meta"><h4>Details<span class="pin" title="Right rail uses the empty space: metadata, file, relations — instead of a narrow code strip in a sea of grey. 'Used by' tab = reverse links (which rules / buttons call this).">9</span></h4><dl><dt>Category</dt><dd>Button</dd><dt>Modified</dt><dd>Oct 19, 2026 · user2</dd><dt>Pulled</dt><dd>3 days ago</dd><dt>Git</dt><dd><span style="color:var(--warn)">modified</span> · last commit 2 days ago<br><span class="faint">fix: send test deal id</span></dd><dt>File</dt><dd class="mono" style="font-size:11px">functions/button/btn_test…dg <button class="copy" data-toast="Copied relative path">⧉</button></dd></dl><h4>Used by</h4><div class="link">Deals · button "Send test"</div><div class="link">Customer.Server.Delete</div></div></div></div></div>`,
+ workflows: () => `<div class="ld">${listPane(S.wf==='rules'?[['Accounts',[['Customer.Server.Delete','',1],['Customer.Server.Upsert']]],['Billing_Events',[['Billing_Events.Server.Delete'],['Billing_Events.Server.Upsert'],['Billing_Events.Edited.Copy_Price']]],['Contractors',[['Contractor.Server.Delete'],['Unassign Routes','off']]]]:[['Webhooks',[['SRV.Customers.Delete','2 rules',1],['SRV.Customers.Upsert','1 rule']]],['Field updates',[['Set status = Active','3 rules'],['Clear Route','0 rules']]],['Email alerts',[['Notify manager','1 rule']]]],S.wf==='rules'?'95 rules':'109 actions')}
+  <div class="detail">${S.wf==='rules'?artHeader('Customer.Server.Delete','Customer.Server.Delete','<span class="pill" style="color:var(--ok)"><span class="dot" style="background:var(--ok)"></span>active</span><span class="pill">Accounts</span><span class="pill">modified Nov 22, 2024</span>','<span class="tab on">Flow</span><span class="tab">JSON</span>')+`<div class="body"><div class="flow"><div class="card"><small>Trigger</small><div>Delete · Accounts</div></div><div class="card"><small>Condition 1</small><div class="mono">All records</div></div><div class="card"><small>Instant actions · 1</small><div><span class="tag">webhook</span> <span class="link" data-wf="actions">SRV.Customers.Delete →</span></div></div></div><div class="card meta"><h4>Details</h4><dl><dt>Module</dt><dd>Accounts</dd><dt>Executes</dt><dd>On delete</dd><dt>Pulled</dt><dd>3 days ago</dd></dl></div></div>`
+  :artHeader('webhook','SRV.Customers.Delete','<span class="pill">Webhook</span><span class="pill">POST</span>','<span class="tab on">Overview</span><span class="tab">Used by<span class="c">2</span></span><span class="tab">JSON</span>')+`<div class="body"><div class="flow"><div class="card"><small>Request</small><div class="mono">POST https://hooks.example.com/customers/delete</div></div><div class="card"><small>Used by rules · 2</small><div class="link" data-wf="rules">← Customer.Server.Delete</div><div class="link">← Contractor.Server.Delete</div></div></div><div class="card meta"><h4>Details</h4><dl><dt>Type</dt><dd>Webhook</dd><dt>Module</dt><dd>Accounts</dd></dl></div></div>`}</div></div>`,
+ clientcode: () => `<div class="ld">${listPane(S.cc==='scripts'?[['Deals',[['Deals_onLoad','create',1],['Deals_onSave','edit']]],['Leads',[['Leads_validate_phone','edit'],['Leads_hide_fields','detail']]]]:[['js',[['shared_utils.js','12 KB',1],['date_helpers.js','4 KB']]],['css',[['portal.css','2 KB']]],['html',[['popup.html','1 KB']]]],S.cc==='scripts'?'101 scripts':'15 resources')}
+  <div class="detail">${artHeader(S.cc==='scripts'?'Deals · create page':'static resource','<span>'+(S.cc==='scripts'?'Deals_onLoad':'shared_utils.js')+'</span>','<span class="pill">'+(S.cc==='scripts'?'onLoad':'JavaScript')+'</span>','<span class="tab on">Code</span><span class="tab">'+(S.cc==='scripts'?'Used resources<span class="c">1</span>':'Used by<span class="c">3</span>')+'</span><span class="tab">Metadata</span>')}<div class="body"><div class="card code"><div><span class="ln">1</span><span class="kw">const</span> utils = ZDK.Apps.CRM.<span class="fn">loadResource</span>(<span class="st">'shared_utils.js'</span>);</div><div><span class="ln">2</span>utils.<span class="fn">init</span>();</div></div><div class="card meta"><h4>${S.cc==='scripts'?'Uses':'Used by'}</h4><div class="link" data-cc="${S.cc==='scripts'?'resources':'scripts'}">${S.cc==='scripts'?'shared_utils.js →':'← Deals_onLoad'}</div></div></div></div></div>`,
+ modules: () => `<div class="ld" style="--listw:260px">${listPane([['Standard',[['Accounts','43',1],['Contacts','32'],['Deals','30']]],['Custom',[['Billing_Events','37'],['Contractors','51']]],['System',[['Actions_Performed','0'],['Analytics','0']]]],'92 modules')}
+  <div class="detail">${artHeader('Accounts','Customers','<span class="pill">43 fields</span><span class="pill">pulled 3 weeks ago</span>','<span class="tab on">Fields<span class="c">43</span></span><span class="tab">Layouts<span class="c">1</span></span><span class="tab">Settings</span><span class="tab">Workflows<span class="c">2</span></span><span class="tab">Client scripts<span class="c">0</span></span>')}<div style="padding:16px 20px"><div class="card"><table><tr><th>Label</th><th>API name</th><th>Type</th><th></th></tr>${[['Billing City','Billing_City','text'],['Billing Contact','Billing_Contact','lookup → Contacts'],['Customer Name','Account_Name','text · required']].map(([a,b,c])=>`<tr><td>${a}</td><td class="mono">${b} <button class="copy" data-toast="Copied ${b}">⧉</button></td><td><span class="tag">${c}</span></td><td class="faint">⋯</td></tr>`).join('')}</table></div><p class="faint">Copy-on-hover for API names in every table <span class="pin" title="Quick copy is everywhere a name appears: hover ⧉ on API names, names, paths; keyboard C / N on the selected item.">12</span></p></div></div></div>`,
+ widgets: () => `<div class="emu" style="grid-template-columns:260px 1fr 300px">${`<div class="list"><div class="lsearch"><span class="in">⌕ Filter</span></div><div class="items">${listItems([['Web tab',[['route-builder-legacy','',1],['route-builder'],['dashboard']]],['Related list',[['shifts-widget']]]])}</div><div class="lfoot"><span>5 widgets</span></div></div>`}
+  <div class="detail">${artHeader('web tab · http://127.0.0.1:8753/admin','route-builder-legacy','<span class="pill">Web Tab</span><span class="pill">scenario: default ▾</span>','<span class="tab on">Emulator</span><span class="tab">Scenarios<span class="c">3</span></span><span class="tab">Manifest</span>')}<div class="frame"><div style="text-align:center"><b>Widget not running</b><div class="faint" style="max-width:420px;margin:6px auto 10px">Start its dev server, then open it here; Studio plays Zoho CRM around it and answers SDK calls from the scenario.</div><button class="btn pri">▶ Open widget</button> <button class="btn" data-toast="Copied: bun run dev">⧉ Copy start command</button><span class="pin" title="Widgets get the same list + header + tabs as artifacts; the empty grey stage explains the next step instead of a centred paragraph.">13</span></div></div></div>
+  <div class="list" style="border-left:1px solid var(--line);border-right:0"><div class="lsearch"><b style="font-size:11px;letter-spacing:.05em" class="faint">SDK CALLS · 0</b><button class="btn" style="margin-left:auto">Clear</button></div><div class="items" style="padding:12px" class="faint"><span class="faint">No calls yet.</span></div></div></div>`,
+ docs: () => `<div class="ld" style="--listw:380px"><div class="list"><div class="lsearch"><span class="in">⌕ Search operations</span></div><div class="items">${listItems([['AB testing',[['GET /settings/AB_testing','',1],['POST /settings/AB_testing'],['GET /settings/AB_testing/{id}']]],['Appointments',[['GET /Appointments__s'],['POST /Appointments__s']]],['Approval process',[['GET /settings/approval_processes']]]])}</div><div class="lfoot"><span>573 operations · 128 resources</span></div></div>
+  <div class="detail">${artHeader('getAbTesting','GET /settings/AB_testing','<span class="pill">scope ZohoCRM.settings.READ</span>','<span class="tab on">Parameters</span><span class="tab">Body</span><span class="tab">Responses</span><span class="tab">Errors</span>')}<div style="padding:16px 20px" class="faint">Operations grouped by resource; the service is picked in the sidebar (API docs ⌄). <span class="pin" title="Docs uses the same tabs and list grouping as the rest of the app; header breadcrumb says 'Studio / API docs' (today it says 'Overview').">14</span></div></div></div>`,
+ history: () => `<div style="padding:20px 24px;max-width:1100px;margin:auto"><div class="card"><table><tr><th>Run</th><th>Status</th><th>Items</th><th>When</th></tr><tr><td>preset</td><td style="color:var(--warn)">partial · 6 errors</td><td class="mono">2,458</td><td>Dec 7 14:33</td></tr><tr><td>functions:pull</td><td style="color:var(--ok)">done</td><td class="mono">88</td><td>Dec 7 14:20</td></tr></table></div></div>`,
+}
+;['blueprints','webhooks','picklists','profiles','settings'].forEach(k=>SCREENS[k]=()=>`<div style="padding:40px;text-align:center" class="faint">${LABEL[k]||'Settings'} — same list/detail pattern (not drawn).</div>`)
+function render(){
+ document.getElementById('screens').innerHTML=['home','functions','workflows','clientcode','modules','widgets','docs'].map(s=>`<button data-go="${s}" class="${S.screen===s?'on':''}">${LABEL[s]}</button>`).join(' ')
+ side(); crumbs(); document.getElementById('content').innerHTML=SCREENS[S.screen]()
+}
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1400)}
+document.addEventListener('click',e=>{
+ const tog=e.target.closest('[data-tog]'); if(tog){const id=tog.dataset.tog;S.open[id]=!S.open[id];render();return}
+ const gt=e.target.closest('[data-gtab]'); if(gt){document.querySelectorAll('[data-gtab]').forEach(b=>b.classList.toggle('on',b===gt));document.querySelectorAll('[data-gpane]').forEach(p=>p.style.display=p.dataset.gpane===gt.dataset.gtab?'':'none');return}
+ if(e.target.closest('[data-gitopen]')){e.stopPropagation();setTimeout(()=>document.getElementById('gitpop').classList.add('open'));return}
+ const t=e.target.closest('[data-go],[data-svc],[data-sb],[data-env],[data-wf],[data-cc],[data-toast],[data-menu],[data-pal],#openPal,#col,#theme,#notes')
+ document.querySelectorAll('.menu.open').forEach(m=>{ if(!e.target.closest('.acts')) m.classList.remove('open')})
+ if(!t){ if(e.target.id==='pal') e.target.classList.remove('open'); return }
+ if(t.dataset.go){document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));S.screen=t.dataset.go; if(KIDS[S.screen]) S.open[S.screen]=true; for(const k of ['wf','cc','svc']) if(t.dataset[k]) S[k]=t.dataset[k]}
+ else if(t.dataset.sb){S.sb=t.dataset.sb;document.querySelectorAll('[data-sb]').forEach(b=>b.classList.toggle('on',b===t))}
+ else if(t.dataset.env){S.env=t.dataset.env;document.querySelectorAll('[data-env]').forEach(b=>b.classList.toggle('on',b===t))}
+ else if(t.dataset.wf){S.wf=t.dataset.wf;S.screen='workflows';S.open.workflows=true}
+ else if(t.dataset.cc){S.cc=t.dataset.cc;S.screen='clientcode';S.open.clientcode=true}
+ else if(t.dataset.toast){toast(t.dataset.toast);return}
+ else if(t.dataset.menu!==undefined){t.parentElement.querySelector('.menu').classList.toggle('open');return}
+ else if(t.id==='openPal'||t.dataset.pal!==undefined){document.getElementById('pal').classList.add('open');return}
+ else if(t.id==='col') S.sb=S.sb==='C'?'A':'C'
+ else if(t.id==='theme') document.body.classList.toggle('dark')
+ else if(t.id==='notes'){document.body.classList.toggle('notes-off');t.classList.toggle('on');return}
+ render()
+})
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();document.getElementById('pal').classList.add('open')} if(e.key==='Escape')document.getElementById('pal').classList.remove('open')})
+render()
+</script>
+</body>
+</html>
