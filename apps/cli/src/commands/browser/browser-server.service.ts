@@ -19,12 +19,18 @@ import {
 } from '@zoho-studio/zoho-crm/widget'
 
 import { readFileTree, readJsonBundle, resolveRequestedPath } from './artifact-files.service'
-import { artifactGroups, findArtifactGroup, listGroupArtifacts, summarizeArtifactGroup } from './artifact-groups.service'
+import {
+    artifactGroups,
+    findArtifactGroup,
+    listGroupArtifacts,
+    summarizeArtifactGroup,
+} from './artifact-groups.service'
 import type {
     ApiError,
     AuthStatus,
     CreateProfileRequest,
     LoginRequest,
+    OpenRequest,
     ProfileSummary,
     ProjectInfo,
     PullRequest,
@@ -35,6 +41,13 @@ import type {
 } from './browser.types'
 import { readLogPage } from './log-reader.service'
 import { LoginBusyError, LoginSession } from './login-session.service'
+import {
+    openInProgram,
+    OpenRequestError,
+    editorProgram,
+    systemLauncher,
+    type ProgramLauncher,
+} from './project-opener.service'
 import { PullBusyError, PullRunner } from './pull-runner.service'
 
 export type BrowserServerOptions = {
@@ -42,12 +55,19 @@ export type BrowserServerOptions = {
     port: number
     /** Serves the page; the browser command passes resolveWebAsset. */
     resolveAsset: (pathname: string) => Promise<Blob | null>
+    /** Starts VS Code and the file manager; tests pass a fake. */
+    launcher?: ProgramLauncher
 }
 
 const maxTreeDepth = 8
 const maxLogPageSize = 500
 
-export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserServerOptions) {
+export function startBrowserServer({
+    projectPath,
+    port,
+    resolveAsset,
+    launcher = systemLauncher,
+}: BrowserServerOptions) {
     const pullRunner = new PullRunner(projectPath)
     const loginSession = new LoginSession()
     let widgetEmulator: WidgetEmulator | null = null
@@ -61,7 +81,7 @@ export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserS
         // Server-sent event streams stay open for as long as the page does.
         idleTimeout: 0,
         routes: guardRoutes(() => server.port, {
-            '/api/project': async () => Response.json(await readProjectInfo(projectPath)),
+            '/api/project': async () => Response.json(await readProjectInfo(projectPath, launcher)),
 
             '/api/groups': async () =>
                 Response.json(
@@ -224,6 +244,21 @@ export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserS
                 }
             },
 
+            '/api/open': {
+                POST: async (request) => {
+                    try {
+                        await openInProgram(projectPath, (await request.json()) as Partial<OpenRequest>, launcher)
+                        return new Response(null, { status: 204 })
+                    } catch (error) {
+                        if (error instanceof OpenRequestError) {
+                            return apiError(error.message, error.status)
+                        }
+
+                        throw error
+                    }
+                },
+            },
+
             '/api/widgets': async () => Response.json(await readWidgetSummaries(projectPath)),
 
             '/api/widgets/sessions': {
@@ -324,7 +359,7 @@ async function readWidgetSummaries(projectPath: string): Promise<WidgetSummary[]
     )
 }
 
-async function readProjectInfo(projectPath: string): Promise<ProjectInfo> {
+async function readProjectInfo(projectPath: string, launcher: ProgramLauncher): Promise<ProjectInfo> {
     const organizationFile = Bun.file(resolveWorkspaceOrganizationPath(projectPath))
 
     return {
@@ -334,6 +369,7 @@ async function readProjectInfo(projectPath: string): Promise<ProjectInfo> {
         organization: (await organizationFile.exists()) ? await organizationFile.json() : null,
         auth: await readAuthStatus(projectPath),
         workflowActionTypes: [...workflowActionTypes],
+        editorAvailable: launcher.has(editorProgram),
     }
 }
 
