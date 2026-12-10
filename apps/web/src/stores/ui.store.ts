@@ -14,6 +14,8 @@ export const useUiStore = defineStore('ui', () => {
     const pullPanelOpen = ref(false)
     const loginDialogOpen = ref(false)
     const paletteOpen = ref(false)
+    /** The git popover of the header; Home and the palette open it too. */
+    const gitOpen = ref(false)
     /** The artifact the open screen shows, named in the breadcrumbs; screens set it as their selection changes. */
     const openArtifactName = ref<string | null>(null)
     /** The open artifact's file relative to `data/`, for Open in VS Code from the keyboard. */
@@ -31,7 +33,11 @@ export const useUiStore = defineStore('ui', () => {
     async function openInEditor(path: string, target: 'editor' | 'folder' = 'editor') {
         try {
             await api.open({ target, path })
-            toast(target === 'editor' ? `Opening ${path || 'the project'} in VS Code` : `Showing ${path} in the file manager`)
+            toast(
+                target === 'editor'
+                    ? `Opening ${path || 'the project'} in VS Code`
+                    : `Showing ${path} in the file manager`
+            )
         } catch (error) {
             toast(error instanceof Error ? error.message : String(error))
         }
@@ -55,6 +61,7 @@ export const useUiStore = defineStore('ui', () => {
         pullPanelOpen,
         loginDialogOpen,
         paletteOpen,
+        gitOpen,
         openArtifactName,
         openArtifactPath,
         openInEditor,

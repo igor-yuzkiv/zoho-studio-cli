@@ -26,6 +26,15 @@ The header shows the organization type (`sandbox` or `production`), where you ar
 
 Every group screen is a list and the open artifact. `/` focuses the list filter; the arrow keys, Home and End move through the list; dragging the list's right edge changes its width, which the page remembers per screen. The address holds the open artifact and tab (`?path=…&tab=…`), so a reload or Back returns to them, and opening another artifact keeps the tab. The artifact's head shows its API name and name, each with a copy button; its `⋯` menu copies the absolute path, the path relative to `data/`, the name and the API name, and for a group pulled per module, pulls that group for the artifact's module. The details on the right list its metadata and its file, and what it is linked to in the pulled data: a workflow rule lists its actions, an action lists the rules that use it, a function action names the function it runs, and a function lists the actions and rules that run it. Each link opens the linked artifact. When VS Code is available, the head's **Open in VS Code** button, or `E`, opens the artifact's file; the header's VS Code icon opens the whole project.
 
+## Git
+
+When the project folder is in a git repository, the header shows a button with the git state: the git icon, the commits to push and to pull (`↑2 ↓0`), and how many files are not committed — a check mark when there are none. A click, or `G`, opens a popover with the branch and its upstream and two tabs:
+
+- **Changes** — the uncommitted files of the project, grouped like the sidebar and named as artifacts, with `M` modified, `A` added, `D` deleted, `R` renamed and `U` untracked. A function's code and metadata are one row. A row opens its artifact; a file outside the pulled groups is under **Other files** and opens in VS Code.
+- **History** — the commits that touched the project folder, newest first, 30 at a time; a commit the upstream does not have yet is marked with an arrow.
+
+The copy button copies the state and the list of files as text. Home has a **Git** block with the uncommitted files per group, and an artifact that differs from the last commit shows **uncommitted** in its head. The palette has **Git status**. The state is read again after every pull and when you come back to the browser tab. The page only reads git: it never commits, pushes or shows a diff. Without git, or outside a repository, the button is not shown.
+
 ## Pulling from the page
 
 A pull started from the page runs the same code as the matching `z-crm:*:pull` command, with the same options and the same files written. Only one pull runs
@@ -135,6 +144,8 @@ would leave `data/` is refused.
 | `GET /api/project` | project name and paths, the stored organization, whether a refresh token is stored, whether the `code` command is on PATH (`editorAvailable`) |
 | `GET /api/groups` | every artifact group with its pull command, options, folder, artifact count and newest file time |
 | `GET /api/artifacts` | every artifact of every group by its file — group, name, path — for the search |
+| `GET /api/git` | the git state of the project: branch, upstream, ahead and behind, uncommitted files; `{ available: false }` outside a repository |
+| `GET /api/git/log?skip=&limit=` | commits that touched the project folder, newest first, up to 100 per page, each with whether it was pushed |
 | `GET /api/tree?path=&depth=` | the files and folders below a path |
 | `GET /api/file?path=` | one file as it is on disk, always as plain text |
 | `GET /api/json?path=` | every JSON file below a path, parsed, keyed by its path |

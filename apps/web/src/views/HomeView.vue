@@ -10,6 +10,7 @@ import { useProjectStore } from '@web/stores/project.store'
 import { useUiStore } from '@web/stores/ui.store'
 import { groupIcon } from '@web/utils/group-icons'
 import { crmNavigation, pullGroupIdsOf, studioScreens } from '@web/utils/navigation'
+import { groupGitChanges } from '@web/utils/git-changes'
 import { artifactKindLabel, readRecentArtifacts } from '@web/utils/recent-artifacts'
 import { formatCount, formatTimeAgo } from '@web/utils/time.utils'
 
@@ -173,6 +174,12 @@ const issues = computed<Issue[]>(() => {
 function logTabOf(recordId: string) {
     return projectStore.runs.some((run) => run.changesId === recordId) ? 'log' : 'project-log'
 }
+
+const git = computed(() => (projectStore.git.available ? projectStore.git : null))
+const gitSections = computed(() =>
+    git.value ? groupGitChanges(git.value.changes, projectStore.artifactIndex ?? [], projectStore.groups) : []
+)
+const gitPreviewLimit = 3
 
 const builtServices = computed(() => projectStore.docsServices.filter((service) => service.built).length)
 </script>
@@ -366,6 +373,33 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
                             </div>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <section v-if="git" aria-labelledby="home-git">
+                <h2 id="home-git" class="home-heading">
+                    Git
+                    <span class="ml-auto font-normal tracking-normal normal-case">
+                        {{ git.branch ?? 'detached HEAD'
+                        }}<template v-if="git.ahead"> · {{ git.ahead }} not pushed</template>
+                    </span>
+                </h2>
+                <div class="home-card" data-testid="home-git">
+                    <p v-if="!git.changes.length" class="px-4 py-3 text-muted">Everything is committed.</p>
+                    <div v-for="section in gitSections.slice(0, gitPreviewLimit)" :key="section.title" class="home-row">
+                        <b class="shrink-0 font-medium">{{ section.title }} · {{ section.items.length }}</b>
+                        <span class="truncate text-xs text-faint">{{
+                            section.items.map((item) => item.label).join(', ')
+                        }}</span>
+                    </div>
+                    <button
+                        v-if="git.changes.length"
+                        type="button"
+                        class="home-row w-full text-left text-accent"
+                        @click.stop="ui.gitOpen = true"
+                    >
+                        Review {{ git.changes.length }} {{ git.changes.length === 1 ? 'file' : 'files' }}
+                    </button>
                 </div>
             </section>
 

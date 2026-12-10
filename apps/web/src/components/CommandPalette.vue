@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ApiOperationEntry } from '@cli/commands/browser/browser.types'
-import { Download, LogIn, Moon, Search, SquareArrowOutUpRight, SquareCode } from '@lucide/vue'
+import { Download, GitBranch, LogIn, Moon, Search, SquareArrowOutUpRight, SquareCode } from '@lucide/vue'
 import { computed, nextTick, ref, watch, type Component } from 'vue'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
 
@@ -9,7 +9,7 @@ import { useProjectStore } from '@web/stores/project.store'
 import { useThemeStore } from '@web/stores/theme.store'
 import { useUiStore } from '@web/stores/ui.store'
 import { groupIcon } from '@web/utils/group-icons'
-import { crmNavigation, findNavItem, groupRoute, studioScreens } from '@web/utils/navigation'
+import { artifactRoute, crmNavigation, findNavItem, groupRoute, studioScreens } from '@web/utils/navigation'
 
 type PaletteOption = {
     key: string
@@ -62,15 +62,6 @@ const groupLabels = computed(() => {
 
     return labels
 })
-
-/** Fields and layouts open inside their module; everything else opens on its own screen. */
-function artifactRoute(group: string, path: string): RouteLocationRaw {
-    if (group === 'fields' || group === 'layouts') {
-        return { name: 'group', params: { area: 'crm', group: 'modules' }, query: { module: path.split('/')[2] } }
-    }
-
-    return { name: 'group', params: { area: 'crm', group }, query: { path } }
-}
 
 const commands = computed<PaletteOption[]>(() => {
     const screens: PaletteOption[] = [
@@ -135,6 +126,21 @@ const commands = computed<PaletteOption[]>(() => {
                       run: () => {
                           close()
                           void ui.openInEditor('')
+                      },
+                  },
+              ]
+            : []),
+        ...(projectStore.git.available
+            ? [
+                  {
+                      key: 'git',
+                      section: 'Commands' as const,
+                      label: 'Git status',
+                      hint: `${projectStore.git.branch ?? 'detached'} · ${projectStore.git.changes.length} uncommitted`,
+                      icon: GitBranch,
+                      run: () => {
+                          close()
+                          ui.gitOpen = true
                       },
                   },
               ]

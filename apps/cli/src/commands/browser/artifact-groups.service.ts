@@ -79,8 +79,17 @@ export function findArtifactGroup(area: string, id: string): ArtifactGroup | und
 
 export async function summarizeArtifactGroup(projectPath: string, group: ArtifactGroup): Promise<ArtifactGroupSummary> {
     const absolutePath = join(resolveWorkspaceDataPath(projectPath), group.relativePath)
-    const { relativePath, area, id, label, command, options } = group
-    const base = { area, id, label, command, options, relativePath, absolutePath }
+    const { relativePath, area, id, label, command, options, artifactOwnsFolder } = group
+    const base = {
+        area,
+        id,
+        label,
+        command,
+        options,
+        relativePath,
+        absolutePath,
+        artifactOwnsFolder: artifactOwnsFolder ?? false,
+    }
 
     if (!(await stat(absolutePath).catch(() => null))) {
         return { ...base, count: null, pulledAt: null }

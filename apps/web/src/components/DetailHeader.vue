@@ -1,9 +1,11 @@
 <script setup lang="ts" generic="TTab extends string">
 import { SquareCode } from '@lucide/vue'
+import { computed } from 'vue'
 
 import { artifactProjectPath } from '@web/composables/useArtifactActions'
 import { useProjectStore } from '@web/stores/project.store'
 import { useUiStore } from '@web/stores/ui.store'
+import { artifactGitStatus } from '@web/utils/git-changes'
 
 import AppButton from './AppButton.vue'
 import ArtifactMenu, { type ArtifactAction } from './ArtifactMenu.vue'
@@ -13,7 +15,7 @@ import CopyButton from './CopyButton.vue'
  * The head of an artifact: its API name and display name, each with a copy button, pills for type
  * and state, actions on the right, and the tabs below.
  */
-defineProps<{
+const props = defineProps<{
     title: string
     apiName?: string
     /** A line above the title when the artifact has no API name, e.g. the folder it sits in. */
@@ -26,6 +28,12 @@ defineProps<{
 const projectStore = useProjectStore()
 const ui = useUiStore()
 const tab = defineModel<TTab>('tab')
+
+const gitStatus = computed(() => {
+    const git = projectStore.git
+    if (!props.editorPath || !git.available) return null
+    return artifactGitStatus(props.editorPath, git.changes, projectStore.artifactIndex ?? [], projectStore.groups)
+})
 </script>
 
 <template>
@@ -50,6 +58,16 @@ const tab = defineModel<TTab>('tab')
                 </h1>
                 <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <slot name="badges" />
+                    <button
+                        v-if="gitStatus"
+                        type="button"
+                        class="inline-flex items-center gap-1 rounded-full border border-line px-2 text-xs leading-5 text-warn hover:bg-hover"
+                        :title="gitStatus === 'U' ? 'New file, not committed yet' : 'Differs from the last commit'"
+                        data-testid="uncommitted"
+                        @click.stop="ui.gitOpen = true"
+                    >
+                        <span class="size-1.5 rounded-full bg-warn" /> uncommitted
+                    </button>
                 </div>
             </div>
             <div class="flex shrink-0 items-center gap-1.5">

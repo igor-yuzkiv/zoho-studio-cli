@@ -45,6 +45,18 @@ function onKeydown(event: KeyboardEvent) {
     const typing = (event.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"]')
     const plainKey = !event.ctrlKey && !event.metaKey && !event.altKey
 
+    if (
+        event.key.toLowerCase() === 'g' &&
+        plainKey &&
+        !event.repeat &&
+        !typing &&
+        !ui.paletteOpen &&
+        projectStore.git.available
+    ) {
+        ui.gitOpen = !ui.gitOpen
+        return
+    }
+
     // E opens the open artifact in VS Code, the shortcut its button and menu item show.
     if (
         event.key.toLowerCase() === 'e' &&

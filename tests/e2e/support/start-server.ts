@@ -10,7 +10,7 @@ import type { ProgramLauncher } from '@/commands/browser/project-opener.service'
 import { resolveWebAsset } from '@/commands/browser/web-assets.service'
 
 import { writeApiDocsFixtures } from '../../support/api-docs'
-import { writeFixtureProject } from './fixture-project'
+import { commitFixtureProject, writeFixtureProject } from './fixture-project'
 
 /**
  * Started by Playwright's webServer: a throwaway home (no profiles, no tokens, built fixture API
@@ -31,6 +31,7 @@ await writeApiDocsFixtures(join(home, 'references'), { build: true })
 
 const projectPath = await realpath(await mkdtemp(join(serverRoot, 'project-')))
 await writeFixtureProject(projectPath)
+await commitFixtureProject(projectPath)
 process.chdir(projectPath)
 
 /** VS Code and the file manager are never started: every launch is written to a file the tests read. */

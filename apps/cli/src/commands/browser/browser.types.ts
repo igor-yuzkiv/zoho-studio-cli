@@ -17,6 +17,8 @@ export type ArtifactGroupSummary = {
     /** Relative to the project's `data/`. */
     relativePath: string
     absolutePath: string
+    /** A function, client script or static resource owns its folder: any file in it belongs to the artifact. */
+    artifactOwnsFolder: boolean
     /** Null until the group has been pulled at least once. */
     count: number | null
     /** ISO time of the newest file in the group. */
@@ -68,6 +70,38 @@ export type OpenRequest = {
     target: OpenTarget
     path: string
     line?: number
+}
+
+/** One uncommitted file: modified, added (staged or untracked), deleted, or renamed. */
+export type GitChangeStatus = 'M' | 'A' | 'D' | 'R' | 'U'
+
+export type GitChange = {
+    status: GitChangeStatus
+    /** Relative to the project root, with `/` separators. */
+    path: string
+}
+
+/** `GET /api/git`; `available` is false when the project is not in a git repository or git is missing. */
+export type GitState =
+    | { available: false }
+    | {
+          available: true
+          branch: string | null
+          upstream: string | null
+          /** Commits to push and to pull; zero without an upstream. */
+          ahead: number
+          behind: number
+          changes: GitChange[]
+      }
+
+export type GitCommit = {
+    hash: string
+    shortHash: string
+    subject: string
+    author: string
+    date: string
+    /** False for a commit the upstream does not have yet. */
+    pushed: boolean
 }
 
 export type FileEntry = {

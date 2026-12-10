@@ -3,6 +3,7 @@ import type {
     ApiDocsServiceSummary,
     ArtifactGroupSummary,
     ArtifactIndexEntry,
+    GitState,
     LoginRequest,
     LoginState,
     ProjectInfo,
@@ -43,6 +44,15 @@ export const useProjectStore = defineStore('project', () => {
         pullRecords.value = await api.getPullChangeRecords().catch(() => [])
     }
 
+    /** Read on load, after every pull and when the tab gets focus again, since commits happen outside the page. */
+    const git = ref<GitState>({ available: false })
+
+    async function loadGit() {
+        git.value = await api.getGit().catch(() => ({ available: false as const }))
+        // Changed files are shown as artifacts, which needs the index.
+        if (git.value.available && git.value.changes.length && !artifactIndex.value) await loadArtifactIndex()
+    }
+
     async function loadArtifactIndex() {
         artifactIndex.value = await api.getArtifacts()
     }
@@ -64,6 +74,7 @@ export const useProjectStore = defineStore('project', () => {
             loginState.value = currentLogin
             loadError.value = null
             void loadPullRecords()
+            void loadGit()
             docsServices.value = await api.getApiDocsServices().catch(() => [])
             widgetCount.value = await api
                 .getWidgets()
@@ -162,6 +173,7 @@ export const useProjectStore = defineStore('project', () => {
                 dataVersion.value++
                 if (artifactIndex.value) await loadArtifactIndex()
                 await loadPullRecords()
+                await loadGit()
                 await startNextQueuedPull().catch((error) => {
                     loadError.value = error instanceof Error ? error.message : String(error)
                 })
@@ -183,6 +195,8 @@ export const useProjectStore = defineStore('project', () => {
         loadArtifactIndex,
         pullRecords,
         loadPullRecords,
+        git,
+        loadGit,
         currentRun,
         latestRun,
         load,

@@ -79,6 +79,15 @@ export function findNavItem(groupId: string): NavItem | undefined {
     return crmNavigation.flatMap(({ items }) => items).find((item) => item.groupIds.includes(groupId))
 }
 
+/** Fields and layouts open inside their module; every other artifact opens on its own group's screen. */
+export function artifactRoute(group: string, path: string): RouteLocationRaw {
+    if (group === 'fields' || group === 'layouts') {
+        return { name: 'group', params: { area: 'crm', group: 'modules' }, query: { module: path.split('/')[2] } }
+    }
+
+    return { name: 'group', params: { area: 'crm', group }, query: { path } }
+}
+
 export function groupRoute(area: AreaId, groupId: string): RouteLocationRaw {
     return { name: 'group', params: { area, group: groupId } }
 }

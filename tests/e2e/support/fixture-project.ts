@@ -282,3 +282,24 @@ export async function writeFixtureProject(projectPath: string): Promise<void> {
         await writeFile(join(projectPath, 'logs/pulls', `${record.id}.json`), JSON.stringify(record, null, 4))
     }
 }
+
+/**
+ * Makes the project its own git repository with one commit, then leaves two changes uncommitted:
+ * an edited function and a new note outside data/. Its own repository keeps the outer one out.
+ */
+export async function commitFixtureProject(projectPath: string): Promise<void> {
+    const git = async (...args: string[]) => {
+        const child = Bun.spawn(['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.com', ...args], {
+            cwd: projectPath,
+            stdout: 'ignore',
+            stderr: 'inherit',
+        })
+        if ((await child.exited) !== 0) throw new Error(`git ${args.join(' ')} failed`)
+    }
+
+    await git('init', '-q', '-b', 'main')
+    await git('add', '.')
+    await git('commit', '-qm', 'pull: initial import')
+    await writeFile(join(projectPath, 'data/zoho-crm/functions/score_lead/score_lead.deluge'), 'return 43;\n')
+    await writeFile(join(projectPath, 'notes.md'), '# Notes\n')
+}

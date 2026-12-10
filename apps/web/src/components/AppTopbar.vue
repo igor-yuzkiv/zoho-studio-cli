@@ -11,6 +11,7 @@ import { describeScreen, pullGroupIdsOf } from '@web/utils/navigation'
 import { formatTimeAgo } from '@web/utils/time.utils'
 
 import AppButton from './AppButton.vue'
+import GitButton from './GitButton.vue'
 
 const route = useRoute()
 const projectStore = useProjectStore()
@@ -118,6 +119,7 @@ watch(
         </button>
 
         <div class="flex shrink-0 items-center gap-1.5">
+            <GitButton />
             <span
                 v-if="currentGroup"
                 class="inline-flex items-center gap-1.5 rounded-full border border-line px-2 text-[11.5px] leading-5 text-muted"

@@ -19,6 +19,7 @@ The app runs until you press Ctrl+C in the terminal. It is reachable only from y
   One pull runs at a time.
 - **Start from Home**: recently opened artifacts, what the last pull changed, how fresh each group is, and what needs attention.
 - **Read the history** of pulls in **Pull history**: what each pull changed, its log, and the project log of every command.
+- **See the git state** from the header: the branch, commits to push and pull, and the uncommitted files named as artifacts, plus the recent commits.
 - **Find anything** with `Ctrl+K` (`⌘K` on macOS): an artifact of any group, an API operation, or a command such as a pull, logging in, or switching the theme.
 - **Log in** from the header when the project is not logged in yet, the same way as
   `zoho-studio login`.

@@ -39,6 +39,7 @@ import type {
     WidgetSessionRequest,
     WidgetSummary,
 } from './browser.types'
+import { readGitLog, readGitState, systemGitRunner, type GitRunner } from './git-status.service'
 import { readLogPage } from './log-reader.service'
 import { LoginBusyError, LoginSession } from './login-session.service'
 import {
@@ -57,16 +58,20 @@ export type BrowserServerOptions = {
     resolveAsset: (pathname: string) => Promise<Blob | null>
     /** Starts VS Code and the file manager; tests pass a fake. */
     launcher?: ProgramLauncher
+    /** Reads the project's git state; tests pass a fake. */
+    git?: GitRunner
 }
 
 const maxTreeDepth = 8
 const maxLogPageSize = 500
+const maxGitLogPageSize = 100
 
 export function startBrowserServer({
     projectPath,
     port,
     resolveAsset,
     launcher = systemLauncher,
+    git = systemGitRunner,
 }: BrowserServerOptions) {
     const pullRunner = new PullRunner(projectPath)
     const loginSession = new LoginSession()
@@ -242,6 +247,19 @@ export function startBrowserServer({
                 } catch (error) {
                     return apiError(error instanceof Error ? error.message : String(error), 409)
                 }
+            },
+
+            '/api/git': async () => Response.json(await readGitState(projectPath, git)),
+
+            '/api/git/log': async (request) => {
+                const url = new URL(request.url)
+                const skip = Math.max(0, Number(url.searchParams.get('skip') ?? 0) || 0)
+                const limit = Math.min(
+                    Math.max(1, Number(url.searchParams.get('limit') ?? 30) || 30),
+                    maxGitLogPageSize
+                )
+
+                return Response.json(await readGitLog(projectPath, { skip, limit }, git))
             },
 
             '/api/open': {
