@@ -57,6 +57,17 @@ export type ProjectInfo = {
     organization: Record<string, unknown> | null
     auth: AuthStatus
     workflowActionTypes: string[]
+    /** Whether the `code` command of VS Code is on PATH, so `POST /api/open` can open the editor. */
+    editorAvailable: boolean
+}
+
+export type OpenTarget = 'editor' | 'folder'
+
+/** `path` is relative to the project root; an empty string is the project itself. `line` applies to a file in the editor. */
+export type OpenRequest = {
+    target: OpenTarget
+    path: string
+    line?: number
 }
 
 export type FileEntry = {

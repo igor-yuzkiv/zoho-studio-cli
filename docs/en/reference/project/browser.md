@@ -62,6 +62,14 @@ stores the tokens in `~/.zoho-studio`, the same way the CLI does. The client sec
 server once, when the profile is created, and is never sent back to the page. A pull that fails
 because the project is not logged in offers the same button.
 
+## Opening in VS Code and the file manager
+
+The page's Open in VS Code and Reveal folder actions ask the server to start the program, since a
+browser page cannot. Open in VS Code needs VS Code's `code` command on PATH: on macOS, run
+"Shell Command: Install 'code' command in PATH" from VS Code's Command Palette; on Linux, install
+VS Code with its `code` command line tool. Restart `zoho-studio browser` afterwards. Reveal folder
+uses `open` on macOS and `xdg-open` on Linux. Only paths inside the project are opened.
+
 ## Widgets
 
 The **Widgets** tab lists the widgets in `widgets/zoho-crm/`. Pick one and a scenario, and **Open** shows the
@@ -110,7 +118,7 @@ would leave `data/` is refused.
 
 | Method and path | Returns |
 |---|---|
-| `GET /api/project` | project name and paths, the stored organization, whether a refresh token is stored |
+| `GET /api/project` | project name and paths, the stored organization, whether a refresh token is stored, whether the `code` command is on PATH (`editorAvailable`) |
 | `GET /api/groups` | every artifact group with its pull command, options, folder, artifact count and newest file time |
 | `GET /api/artifacts` | every artifact of every group by its file — group, name, path — for the search |
 | `GET /api/tree?path=&depth=` | the files and folders below a path |
@@ -132,3 +140,4 @@ would leave `data/` is refused.
 | `GET /api/docs/api/services` | every service of the agent docs: name, title, whether its docs are built, operation count |
 | `GET /api/docs/api/operations?service=&q=` | every operation of a service, or with `q` the operations holding every word (across all services when `service` is left out), up to 200; `400` for an unknown service |
 | `GET /api/docs/api/operation?service=&id=` | the card of one operation; `404` when there is none |
+| `POST /api/open` | opens a project path, relative to the project root (`""` is the project): `{ "target": "editor", "path": "data/…", "line": 12 }` runs `code`, `"target": "folder"` reveals it in the file manager; `204` when started, `400` for a path outside the project or a bad request, `404` when the path does not exist, `409` when `code` or the file manager tool is not on PATH |
