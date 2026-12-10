@@ -41,7 +41,7 @@ const moduleFilter = ref('')
 const fieldFilter = ref('')
 type ModuleTab = 'fields' | 'layouts' | 'settings' | 'workflows' | 'client-scripts'
 const moduleTabs: ModuleTab[] = ['fields', 'layouts', 'settings', 'workflows', 'client-scripts']
-const requestedModule = useRouteQuery('module', { push: true })
+const requestedModule = useRouteQuery('module')
 const requestedTab = useRouteQuery('tab')
 const tab = computed<ModuleTab>({
     get: () => moduleTabs.find((candidate) => candidate === requestedTab.value) ?? 'fields',

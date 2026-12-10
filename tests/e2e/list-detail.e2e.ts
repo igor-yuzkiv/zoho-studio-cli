@@ -49,8 +49,10 @@ test.describe('selection in the address', () => {
 
         await page.getByRole('button', { name: 'score_lead' }).click()
         await expect(page.getByRole('tab', { name: /Arguments/ })).toHaveAttribute('aria-selected', 'true')
+        await page.getByTestId('sidebar').getByRole('link', { name: /^Webhooks/ }).click()
         await page.goBack()
-        await expect(page.getByTestId('detail-header')).toContainText('Send welcome')
+        await expect(page.getByTestId('detail-header')).toContainText('score_lead')
+        await expect(page.getByRole('tab', { name: /Arguments/ })).toHaveAttribute('aria-selected', 'true')
     })
 })
 

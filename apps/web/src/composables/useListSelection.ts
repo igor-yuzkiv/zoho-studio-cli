@@ -13,7 +13,8 @@ export function useListSelection<TItem, TTab extends string>(
     tabsOf: (item: TItem | null) => { id: TTab; label: string; count?: number }[],
     { matches }: { matches?: (item: TItem, requested: string) => boolean } = {}
 ) {
-    const requestedKey = useRouteQuery('path', { push: true })
+    // Replaced rather than pushed: walking a list with the arrow keys must not fill the history.
+    const requestedKey = useRouteQuery('path')
     const requestedTab = useRouteQuery('tab')
 
     const selected = computed<TItem | null>(() => {

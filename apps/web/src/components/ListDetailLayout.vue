@@ -55,9 +55,11 @@ function startResize(event: PointerEvent) {
         localStorage.setItem(storageKey.value, String(width.value))
         window.removeEventListener('pointermove', move)
         window.removeEventListener('pointerup', stop)
+        window.removeEventListener('pointercancel', stop)
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', stop)
+    window.addEventListener('pointercancel', stop)
 }
 
 function resizeBy(step: number) {
