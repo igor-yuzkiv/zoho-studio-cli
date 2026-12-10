@@ -16,7 +16,7 @@ const expanded = ref(localStorage.getItem(storageKey) === 'true')
 
 watch(expanded, (value) => localStorage.setItem(storageKey, String(value)))
 
-const activeClass = '!bg-accent !text-white'
+const activeClass = '!bg-accent !text-on-accent'
 </script>
 
 <template>

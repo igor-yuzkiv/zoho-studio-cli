@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronDown, Download } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -57,7 +58,7 @@ watch(currentGroup, () => (pullMenuOpen.value = false))
                 :aria-expanded="pullGroups.length > 1 ? pullMenuOpen : undefined"
                 @click="pullGroups.length > 1 ? (pullMenuOpen = !pullMenuOpen) : ui.openPullDialog(currentGroup)"
             >
-                ↓ Pull<template v-if="pullGroups.length > 1"> ▾</template>
+                <Download :size="13" /> Pull<ChevronDown v-if="pullGroups.length > 1" :size="13" />
             </AppButton>
             <div
                 v-if="pullMenuOpen"

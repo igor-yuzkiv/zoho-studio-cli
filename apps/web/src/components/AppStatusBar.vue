@@ -29,7 +29,7 @@ const itemClass = 'flex h-full items-center gap-1.5 px-2.5 hover:bg-hover'
 
 <template>
     <footer class="flex h-7 shrink-0 items-center border-t border-line bg-surface text-xs text-muted">
-        <span class="flex h-full items-center gap-1.5 bg-accent px-3 font-medium text-white">
+        <span class="flex h-full items-center gap-1.5 bg-accent px-3 font-medium text-on-accent">
             {{ projectStore.project?.name ?? 'Zoho Studio' }}
         </span>
         <button type="button" :class="itemClass" @click="ui.loginDialogOpen = true">

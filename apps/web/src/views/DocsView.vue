@@ -79,7 +79,7 @@ onMounted(async () => {
                 role="tab"
                 class="rounded-full border px-3 py-0.5 text-[13px]"
                 :class="[
-                    service === candidate.name ? 'border-accent bg-accent text-white' : 'border-line hover:bg-hover',
+                    service === candidate.name ? 'border-accent bg-accent text-on-accent' : 'border-line hover:bg-hover',
                     !candidate.built && 'cursor-not-allowed opacity-50',
                 ]"
                 :aria-selected="service === candidate.name"

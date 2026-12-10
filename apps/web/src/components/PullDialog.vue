@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { PullOptionName } from '@cli/commands/browser/browser.types'
+import { Download } from '@lucide/vue'
 import { computed, reactive, ref, watch } from 'vue'
 
 import { api, ApiRequestError } from '@web/api/api.client'
@@ -79,7 +80,7 @@ async function submit() {
     <Transition name="fade">
         <div
             v-if="group"
-            class="fixed inset-0 z-50 grid place-items-center bg-black/55 backdrop-blur-[2px]"
+            class="fixed inset-0 z-50 grid place-items-center bg-overlay backdrop-blur-[2px]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="pull-dialog-title"
@@ -138,7 +139,7 @@ async function submit() {
 
                 <footer class="flex justify-end gap-2 border-t border-line px-5 py-3.5">
                     <AppButton @click="ui.closePullDialog()">Cancel</AppButton>
-                    <AppButton variant="primary" type="submit" :disabled="submitting">↓ Start pull</AppButton>
+                    <AppButton variant="primary" type="submit" :disabled="submitting"><Download :size="13" /> Start pull</AppButton>
                 </footer>
             </form>
         </div>

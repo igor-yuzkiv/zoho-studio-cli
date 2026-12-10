@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FileEntry } from '@cli/commands/browser/browser.types'
-import { Box } from '@lucide/vue'
+import { ArrowDown, ArrowUp, Box, Check } from '@lucide/vue'
 import { computed, reactive, ref, watch } from 'vue'
 
 import { api } from '@web/api/api.client'
@@ -205,7 +205,7 @@ const columns: { id: FieldColumn; label: string }[] = [
                         </div>
                     </div>
                     <CopyPathButton :path="currentModule.entry.absolutePath" />
-                    <AppButton size="sm" @click="pullModule">↓ Pull this module</AppButton>
+                    <AppButton size="sm" @click="pullModule"><Download :size="13" /> Pull this module</AppButton>
                 </div>
 
                 <TabBar
@@ -250,7 +250,7 @@ const columns: { id: FieldColumn; label: string }[] = [
                                         @click="sortBy(column.id)"
                                     >
                                         {{ column.label }}
-                                        <span v-if="sortColumn === column.id">{{ sortDescending ? '↓' : '↑' }}</span>
+                                        <component :is="sortDescending ? ArrowDown : ArrowUp" v-if="sortColumn === column.id" :size="12" class="inline" />
                                     </th>
                                     <th
                                         class="border-b border-line bg-surface-2 px-3.5 py-2 text-left font-medium text-faint"
@@ -283,7 +283,7 @@ const columns: { id: FieldColumn; label: string }[] = [
                                     <td class="px-3.5 py-2">
                                         <AppBadge>{{ field.data_type }}</AppBadge>
                                     </td>
-                                    <td class="px-3.5 py-2">{{ field.system_mandatory ? '✓' : '' }}</td>
+                                    <td class="px-3.5 py-2"><Check v-if="field.system_mandatory" :size="14" aria-label="mandatory" /></td>
                                     <td class="px-3.5 py-2">
                                         <AppBadge v-if="field.custom_field" tone="accent">custom</AppBadge>
                                     </td>

@@ -83,7 +83,7 @@ async function copyCode(code: string) {
     <Transition name="fade">
         <div
             v-if="ui.loginDialogOpen"
-            class="fixed inset-0 z-50 grid place-items-center bg-black/55 backdrop-blur-[2px]"
+            class="fixed inset-0 z-50 grid place-items-center bg-overlay backdrop-blur-[2px]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="login-dialog-title"

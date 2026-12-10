@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AreaId, ArtifactGroupSummary } from '@cli/commands/browser/browser.types'
+import { Download } from '@lucide/vue'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -75,7 +76,7 @@ function groupsOf(area: AreaId) {
                     :disabled="!!projectStore.currentRun"
                     @click="projectStore.startPullAll(area).then(() => (ui.pullPanelOpen = true))"
                 >
-                    ↓ Pull all CRM
+                    <Download :size="13" /> Pull all CRM
                 </AppButton>
             </div>
             <div
@@ -105,7 +106,7 @@ function groupsOf(area: AreaId) {
                             :aria-label="`Pull ${group.label}`"
                             @click.stop="ui.openPullDialog(group)"
                         >
-                            ↓ Pull
+                            <Download :size="13" /> Pull
                         </button>
                     </div>
                 </div>

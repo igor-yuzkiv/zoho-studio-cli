@@ -81,7 +81,7 @@ watch(workflows, (entries) => {
                 >
                     <template #badges>
                         <AppBadge :tone="selected.value.status?.active ? 'ok' : 'neutral'">
-                            ● {{ selected.value.status?.active ? 'active' : 'inactive' }}
+                            <span class="size-1.5 rounded-full bg-current" /> {{ selected.value.status?.active ? 'active' : 'inactive' }}
                         </AppBadge>
                         <AppBadge v-if="selected.value.module?.api_name">{{ selected.value.module.api_name }}</AppBadge>
                         <AppBadge>modified {{ formatDate(selected.value.modified_time) }}</AppBadge>
