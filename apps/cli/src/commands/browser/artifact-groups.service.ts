@@ -3,6 +3,7 @@ import { join } from 'node:path'
 
 import { resolveWorkspaceDataPath } from '@zoho-studio/core'
 import type { PullProgress, PullResult } from '@zoho-studio/core'
+import { crmArtifactGroups, type CrmArtifactGroup } from '@zoho-studio/zoho-crm'
 import { pullBlueprints } from '@zoho-studio/zoho-crm/blueprint'
 import { pullClientScripts } from '@zoho-studio/zoho-crm/client-script'
 import { pullFields } from '@zoho-studio/zoho-crm/field'
@@ -20,77 +21,39 @@ import type { AreaId, ArtifactGroupSummary, PullOptionName } from './browser.typ
 
 type PullOptions = Partial<Record<PullOptionName, string>>
 
-export type ArtifactGroup = {
+export type ArtifactGroup = CrmArtifactGroup & {
     area: AreaId
-    id: string
-    label: string
-    command: string
     options: PullOptionName[]
-    relativePath: string
-    /** Matches one file per artifact, relative to `relativePath`. */
-    artifactPattern: string
     pull: (options: PullOptions, progress: PullProgress) => Promise<PullResult>
 }
 
+const groups = crmArtifactGroups
+
 export const artifactGroups: ArtifactGroup[] = [
+    { ...groups.functions, area: 'crm', options: [], pull: (_, progress) => pullFunctions(progress) },
+    { ...groups.modules, area: 'crm', options: [], pull: (_, progress) => pullModules(progress) },
     {
+        ...groups.fields,
         area: 'crm',
-        id: 'functions',
-        label: 'Functions',
-        command: 'z-crm:functions:pull',
-        options: [],
-        relativePath: 'zoho-crm/functions',
-        artifactPattern: '*/*.metadata.json',
-        pull: (_, progress) => pullFunctions(progress),
-    },
-    {
-        area: 'crm',
-        id: 'modules',
-        label: 'Modules',
-        command: 'z-crm:modules:pull',
-        options: [],
-        relativePath: 'zoho-crm/modules',
-        artifactPattern: '*/*.metadata.json',
-        pull: (_, progress) => pullModules(progress),
-    },
-    {
-        area: 'crm',
-        id: 'fields',
-        label: 'Fields',
-        command: 'z-crm:fields:pull',
         options: ['module'],
-        relativePath: 'zoho-crm/modules',
-        artifactPattern: '*/fields/*.json',
         pull: (options, progress) => pullFields({ module: options.module }, progress),
     },
     {
+        ...groups.layouts,
         area: 'crm',
-        id: 'layouts',
-        label: 'Layouts',
-        command: 'z-crm:layouts:pull',
         options: ['module'],
-        relativePath: 'zoho-crm/modules',
-        artifactPattern: '*/layouts/*.json',
         pull: (options, progress) => pullLayouts({ module: options.module }, progress),
     },
     {
+        ...groups.workflows,
         area: 'crm',
-        id: 'workflows',
-        label: 'Workflow rules',
-        command: 'z-crm:workflows:pull',
         options: ['module'],
-        relativePath: 'zoho-crm/workflows',
-        artifactPattern: '**/*.json',
         pull: (options, progress) => pullWorkflows({ module: options.module }, progress),
     },
     {
+        ...groups.workflowActions,
         area: 'crm',
-        id: 'workflow-actions',
-        label: 'Workflow actions',
-        command: 'z-crm:workflow-actions:pull',
         options: ['module', 'type'],
-        relativePath: 'zoho-crm/workflow-actions',
-        artifactPattern: '**/*.json',
         pull: (options, progress) =>
             pullWorkflowActions(
                 { module: options.module, type: options.type } as Parameters<typeof pullWorkflowActions>[0],
@@ -98,65 +61,16 @@ export const artifactGroups: ArtifactGroup[] = [
             ),
     },
     {
+        ...groups.blueprints,
         area: 'crm',
-        id: 'blueprints',
-        label: 'Blueprints',
-        command: 'z-crm:blueprints:pull',
         options: ['module'],
-        relativePath: 'zoho-crm/blueprints',
-        artifactPattern: '*.json',
         pull: (options, progress) => pullBlueprints({ module: options.module }, progress),
     },
-    {
-        area: 'crm',
-        id: 'webhooks',
-        label: 'Webhooks',
-        command: 'z-crm:webhooks:pull',
-        options: [],
-        relativePath: 'zoho-crm/webhooks',
-        artifactPattern: '**/*.json',
-        pull: (_, progress) => pullWebhooks(progress),
-    },
-    {
-        area: 'crm',
-        id: 'global-picklists',
-        label: 'Global picklists',
-        command: 'z-crm:global-picklists:pull',
-        options: [],
-        relativePath: 'zoho-crm/global-picklists',
-        artifactPattern: '**/*.json',
-        pull: (_, progress) => pullGlobalPicklists(progress),
-    },
-    {
-        area: 'crm',
-        id: 'profiles',
-        label: 'Profiles',
-        command: 'z-crm:profiles:pull',
-        options: [],
-        relativePath: 'zoho-crm/profiles',
-        artifactPattern: '**/*.json',
-        pull: (_, progress) => pullProfiles(progress),
-    },
-    {
-        area: 'crm',
-        id: 'client-scripts',
-        label: 'Client scripts',
-        command: 'z-crm:client-scripts:pull',
-        options: [],
-        relativePath: 'zoho-crm/client-scripts',
-        artifactPattern: '**/*.js',
-        pull: (_, progress) => pullClientScripts(progress),
-    },
-    {
-        area: 'crm',
-        id: 'static-resources',
-        label: 'Static resources',
-        command: 'z-crm:static-resources:pull',
-        options: [],
-        relativePath: 'zoho-crm/static-resources',
-        artifactPattern: '**/*.metadata.json',
-        pull: (_, progress) => pullStaticResources(progress),
-    },
+    { ...groups.webhooks, area: 'crm', options: [], pull: (_, progress) => pullWebhooks(progress) },
+    { ...groups.globalPicklists, area: 'crm', options: [], pull: (_, progress) => pullGlobalPicklists(progress) },
+    { ...groups.profiles, area: 'crm', options: [], pull: (_, progress) => pullProfiles(progress) },
+    { ...groups.clientScripts, area: 'crm', options: [], pull: (_, progress) => pullClientScripts(progress) },
+    { ...groups.staticResources, area: 'crm', options: [], pull: (_, progress) => pullStaticResources(progress) },
 ]
 
 export function findArtifactGroup(area: string, id: string): ArtifactGroup | undefined {

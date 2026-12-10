@@ -13,6 +13,7 @@ my-crm/
   src/zoho-crm/functions/  functions you develop locally
   migrations/zoho-crm/     migration files you write
   logs/                    the log of every command
+    pulls/                 what each pull added, changed and removed
   scripts/                 scripts you write, including the migrate script
   widgets/zoho-crm/        widgets you develop and test locally
   .claude/skills/          a Claude Code skill for testing widgets
