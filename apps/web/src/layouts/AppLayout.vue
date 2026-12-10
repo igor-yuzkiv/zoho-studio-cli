@@ -18,9 +18,10 @@ const ui = useUiStore()
 const route = useRoute()
 
 // Only an artifact you picked counts as opened, not the first item a screen shows by default.
+// Keyed on the name alone: the address changes first, and the name of the new artifact follows it.
 watch(
-    () => [ui.openArtifactName, route.fullPath] as const,
-    ([name]) => {
+    () => ui.openArtifactName,
+    (name) => {
         const picked = route.query.path !== undefined || route.query.module !== undefined
         if (name && route.name === 'group' && picked) {
             rememberRecentArtifact({

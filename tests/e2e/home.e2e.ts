@@ -33,6 +33,12 @@ test.describe('home', () => {
         await expect(dialog).toContainText('replaced with what Zoho returns')
         await dialog.getByRole('button', { name: 'Cancel' }).click()
         await expect(dialog).toBeHidden()
+
+        await page.getByRole('button', { name: 'Pull all CRM…' }).click()
+        await expect(dialog.getByRole('button', { name: 'Pull all' })).toBeFocused()
+        await page.keyboard.press('Escape')
+        await expect(dialog).toBeHidden()
+        await expect(page.getByRole('button', { name: 'Pull all CRM…' })).toBeFocused()
     })
 
     test('remembers opened artifacts', async ({ page }) => {

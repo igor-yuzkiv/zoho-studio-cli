@@ -17,7 +17,14 @@ const keptCount = 6
 export function readRecentArtifacts(): RecentArtifact[] {
     try {
         const stored = JSON.parse(localStorage.getItem(storageKey) ?? '[]') as unknown
-        return Array.isArray(stored) ? (stored as RecentArtifact[]) : []
+        return Array.isArray(stored)
+            ? (stored as Partial<RecentArtifact>[]).filter(
+                  (entry): entry is RecentArtifact =>
+                      typeof entry?.name === 'string' &&
+                      typeof entry.route === 'string' &&
+                      typeof entry.groupId === 'string'
+              )
+            : []
     } catch {
         return []
     }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ArtifactGroupSummary, PullChangeRecord } from '@cli/commands/browser/browser.types'
 import { CircleAlert, Download, Search, SquareCode } from '@lucide/vue'
-import { computed, ref } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import AppButton from '@web/components/AppButton.vue'
@@ -22,11 +22,32 @@ const ui = useUiStore()
 
 const recent = ref(readRecentArtifacts())
 const confirmPullAll = ref(false)
+const confirmButton = ref<{ $el: HTMLElement } | null>(null)
+let focusBeforeConfirm: HTMLElement | null = null
+
+function closeOnEscape(event: KeyboardEvent) {
+    if (event.key === 'Escape') confirmPullAll.value = false
+}
+
+watch(confirmPullAll, async (open) => {
+    if (open) {
+        focusBeforeConfirm = document.activeElement instanceof HTMLElement ? document.activeElement : null
+        document.addEventListener('keydown', closeOnEscape)
+        await nextTick()
+        confirmButton.value?.$el.focus()
+    } else {
+        document.removeEventListener('keydown', closeOnEscape)
+        focusBeforeConfirm?.focus()
+    }
+})
+onUnmounted(() => document.removeEventListener('keydown', closeOnEscape))
 
 const organization = computed(() => projectStore.project?.organization ?? null)
 const organizationName = computed(() => String(organization.value?.company_name ?? projectStore.project?.name ?? ''))
 const crmGroups = computed(() => projectStore.groups.filter((group) => group.area === 'crm'))
 const totalArtifacts = computed(() => crmGroups.value.reduce((sum, group) => sum + (group.count ?? 0), 0))
+/** The data folder sits in the project folder; the project's name is what you recognize. */
+const projectFolder = computed(() => projectStore.project?.dataPath.split(/[\\/]/).slice(-2, -1)[0] ?? '')
 const lastPulledAt = computed(
     () =>
         crmGroups.value
@@ -52,7 +73,7 @@ const freshness = computed(() =>
                 id: item.id,
                 label: groups.length > 1 ? groups.map((group) => group.label).join(' · ') : item.label,
                 counts: groups.map((group) => formatCount(group.count)).join(' · '),
-                pulled: groups.map((group) => formatTimeAgo(group.pulledAt)).join(' · '),
+                pulled: [...new Set(groups.map((group) => formatTimeAgo(group.pulledAt)))].join(' · '),
                 neverPulled: groups.some((group) => group.count === null),
                 groups,
             }
@@ -101,7 +122,7 @@ type Issue = {
     title: string
     detail: string
     recordId?: string
-    group?: ArtifactGroupSummary
+    groups: ArtifactGroupSummary[]
 }
 
 /** The newest record of each group decides whether its last pull failed. */
@@ -117,21 +138,22 @@ const issues = computed<Issue[]>(() => {
             key: `record:${record.id}`,
             tone: record.status === 'failed' ? 'err' : 'warn',
             title: `${record.command} ${record.status === 'failed' ? 'failed' : 'finished with errors'}`,
-            detail: new Date(record.finishedAt).toLocaleString('en'),
+            detail: formatTimeAgo(record.finishedAt),
             recordId: record.id,
-            group: projectStore.findGroup('crm', fresh[0]!),
+            groups: groupsOf(fresh),
         })
     }
 
     const staleBefore = Date.now() - staleAfterDays * 24 * 3600 * 1000
-    for (const group of crmGroups.value) {
+    const failedGroups = new Set(list.flatMap((issue) => issue.groups.map((group) => group.id)))
+    for (const group of crmGroups.value.filter((candidate) => !failedGroups.has(candidate.id))) {
         if (group.count === null) {
             list.push({
                 key: `never:${group.id}`,
                 tone: 'warn',
                 title: `${group.label} never pulled`,
                 detail: 'Nothing to browse yet',
-                group,
+                groups: [group],
             })
         } else if (group.pulledAt && new Date(group.pulledAt).getTime() < staleBefore) {
             list.push({
@@ -139,7 +161,7 @@ const issues = computed<Issue[]>(() => {
                 tone: 'warn',
                 title: `${group.label} pulled ${formatTimeAgo(group.pulledAt)}`,
                 detail: `older than ${staleAfterDays} days`,
-                group,
+                groups: [group],
             })
         }
     }
@@ -162,7 +184,7 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
                 <h1 class="text-[22px] font-semibold tracking-tight">{{ organizationName }}</h1>
                 <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-muted">
                     <span v-if="organization?.id">CRM org {{ organization.id }} ·</span>
-                    <span class="font-mono text-xs">{{ projectStore.project?.dataPath }}</span>
+                    <span class="font-mono text-xs" :title="projectStore.project?.dataPath">{{ projectFolder }}</span>
                     <CopyButton v-if="projectStore.project" :value="projectStore.project.dataPath" what="path" />
                 </div>
             </div>
@@ -199,7 +221,12 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
                     <p v-if="!recent.length" class="px-4 py-3 text-muted">
                         Artifacts you open show here, so you can get back to them.
                     </p>
-                    <RouterLink v-for="entry in recent" :key="entry.route" :to="entry.route" class="home-row">
+                    <RouterLink
+                        v-for="entry in recent"
+                        :key="`${entry.groupId}:${entry.name}`"
+                        :to="entry.route"
+                        class="home-row"
+                    >
                         <component :is="groupIcon(entry.groupId)" :size="14" class="shrink-0 text-faint" />
                         <span class="truncate font-medium">{{ entry.name }}</span>
                         <span class="shrink-0 rounded bg-surface-2 px-1.5 text-[11px] text-muted">{{
@@ -319,18 +346,22 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
                             <div class="mt-0.5 flex gap-3 text-xs">
                                 <RouterLink
                                     v-if="issue.recordId"
-                                    :to="{ name: 'pulls', query: { path: issue.recordId, tab: logTabOf(issue.recordId) } }"
+                                    :to="{
+                                        name: 'pulls',
+                                        query: { path: issue.recordId, tab: logTabOf(issue.recordId) },
+                                    }"
                                     class="text-accent hover:underline"
                                 >
                                     Open log
                                 </RouterLink>
                                 <button
-                                    v-if="issue.group"
+                                    v-if="issue.groups.length"
                                     type="button"
-                                    class="text-accent hover:underline"
-                                    @click="ui.openPullDialog(issue.group)"
+                                    class="text-accent hover:underline disabled:opacity-50"
+                                    :disabled="!!projectStore.currentRun"
+                                    @click="pullRow(issue.groups)"
                                 >
-                                    {{ issue.recordId ? 'Retry' : `Pull ${issue.group.label.toLowerCase()}` }}
+                                    {{ issue.recordId ? 'Retry' : `Pull ${issue.groups[0]!.label.toLowerCase()}` }}
                                 </button>
                             </div>
                         </div>
@@ -397,7 +428,7 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
                                 'bg-err': record.status === 'failed',
                             }"
                         />
-                        <span class="truncate font-mono text-xs">{{ record.command }}</span>
+                        <span class="truncate font-mono text-xs" :title="record.command">{{ record.command }}</span>
                         <span class="shrink-0 text-xs text-faint">{{ changeCount(record) }} changes</span>
                         <span class="ml-auto shrink-0 text-xs text-faint">{{ formatTimeAgo(record.finishedAt) }}</span>
                     </RouterLink>
@@ -412,7 +443,7 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
             aria-modal="true"
             aria-labelledby="pull-all-title"
             @click.self="confirmPullAll = false"
-            @keydown.esc="confirmPullAll = false"
+            @keydown.tab.prevent
         >
             <div class="w-[460px] max-w-[92vw] rounded-xl border border-line bg-surface p-5 shadow-2xl">
                 <h2 id="pull-all-title" class="text-[17px] font-semibold">Pull all CRM groups?</h2>
@@ -425,7 +456,9 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
                 </ul>
                 <div class="mt-4 flex justify-end gap-2">
                     <AppButton @click="confirmPullAll = false">Cancel</AppButton>
-                    <AppButton variant="primary" autofocus @click="pullAll"><Download :size="13" /> Pull all</AppButton>
+                    <AppButton ref="confirmButton" variant="primary" @click="pullAll"
+                        ><Download :size="13" /> Pull all</AppButton
+                    >
                 </div>
             </div>
         </div>
