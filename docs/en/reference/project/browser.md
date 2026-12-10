@@ -75,6 +75,15 @@ bun run dev -- browser --port 4321 --no-open   # inside a project folder
 bun run dev:web                                # in this repository
 ```
 
+### E2E tests
+
+`bun run test:e2e` builds the page and runs the Playwright tests in `tests/e2e/` against a server on port 4799 (`E2E_PORT` changes it). The server opens a throwaway project with fictional data and a throwaway credentials home, so the tests never reach Zoho: there are no tokens, and a pull fails before any request is sent. Screenshots, traces, and the HTML report go to `temp/e2e/`, which git ignores. The tests are not part of `bun run check`, because they need a browser that `bun install` does not download; install it once:
+
+```bash
+bunx playwright install chromium
+bun run test:e2e
+```
+
 ## HTTP API
 
 The page talks to the server over JSON; a `POST` must send `Content-Type: application/json`. Paths are relative to the project's `data/`; a path that

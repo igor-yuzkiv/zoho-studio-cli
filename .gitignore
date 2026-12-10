@@ -42,3 +42,6 @@ _tmp
 
 # temporary entry point of scripts/compile.ts
 .build
+
+# e2e results, reports, and screenshots of `bun run test:e2e`
+/temp/
