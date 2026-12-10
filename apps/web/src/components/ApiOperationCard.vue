@@ -19,7 +19,7 @@ function statusTone(status: string): 'ok' | 'warn' | 'err' | 'neutral' {
     <div>
         <DetailHeader :title="`${card.method} ${card.path}`" :api-name="card.operationId">
             <template #badges>
-                <AppBadge v-for="scope in card.scopes" :key="scope" tone="accent">{{ scope }}</AppBadge>
+                <AppBadge v-for="scope in card.scopes" :key="scope">{{ scope }}</AppBadge>
                 <AppBadge v-if="!card.scopes.length">scopes not stated in the spec</AppBadge>
             </template>
         </DetailHeader>
@@ -31,7 +31,11 @@ function statusTone(status: string): 'ok' | 'warn' | 'err' | 'neutral' {
                 <h2 class="mb-2 text-xs font-semibold tracking-wide text-faint uppercase">Parameters</h2>
                 <table class="w-full text-[13px]">
                     <tbody>
-                        <tr v-for="parameter in card.parameters" :key="`${parameter.in}:${parameter.name}`" class="border-t border-line align-top">
+                        <tr
+                            v-for="parameter in card.parameters"
+                            :key="`${parameter.in}:${parameter.name}`"
+                            class="border-t border-line align-top"
+                        >
                             <td class="py-1.5 pr-3 font-mono">{{ parameter.name }}</td>
                             <td class="py-1.5 pr-3 font-mono text-xs text-faint">{{ parameter.in }}</td>
                             <td class="py-1.5 pr-3 text-xs text-warn">{{ parameter.required ? 'required' : '' }}</td>
@@ -42,7 +46,9 @@ function statusTone(status: string): 'ok' | 'warn' | 'err' | 'neutral' {
             </section>
 
             <section v-for="body in card.body" :key="body.contentType">
-                <h2 class="mb-2 text-xs font-semibold tracking-wide text-faint uppercase">Body · {{ body.contentType }}</h2>
+                <h2 class="mb-2 text-xs font-semibold tracking-wide text-faint uppercase">
+                    Body · {{ body.contentType }}
+                </h2>
                 <ApiFieldTree :fields="body.fields" />
             </section>
 

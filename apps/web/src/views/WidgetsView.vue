@@ -83,7 +83,10 @@ async function open(withScenario = scenario.value) {
     clearCalls()
     status.value = null
     try {
-        session.value = await api.openWidgetSession({ widget: selected.value.name, scenario: withScenario || undefined })
+        session.value = await api.openWidgetSession({
+            widget: selected.value.name,
+            scenario: withScenario || undefined,
+        })
     } catch (error) {
         status.value = { kind: 'error', message: error instanceof Error ? error.message : String(error) }
     }
@@ -165,9 +168,19 @@ onBeforeUnmount(() => window.removeEventListener('message', onHarnessMessage))
                     :tabs="tabs"
                     :actions="[
                         ...(projectStore.project?.editorAvailable
-                            ? [{ label: 'Open in VS Code', icon: SquareCode, run: () => ui.openInEditor(widgetFolder(selected!)) }]
+                            ? [
+                                  {
+                                      label: 'Open in VS Code',
+                                      icon: SquareCode,
+                                      run: () => ui.openInEditor(widgetFolder(selected!)),
+                                  },
+                              ]
                             : []),
-                        { label: 'Reveal folder', icon: FolderOpen, run: () => ui.openInEditor(widgetFolder(selected!), 'folder') },
+                        {
+                            label: 'Reveal folder',
+                            icon: FolderOpen,
+                            run: () => ui.openInEditor(widgetFolder(selected!), 'folder'),
+                        },
                         { label: 'Copy address', icon: Copy, run: () => ui.copyText(selected!.url, 'address') },
                         { label: 'Copy name', icon: Copy, run: () => ui.copyText(selected!.name, 'name') },
                     ]"
@@ -179,13 +192,16 @@ onBeforeUnmount(() => window.removeEventListener('message', onHarnessMessage))
                     <template #actions>
                         <label class="flex items-center gap-1.5 text-xs text-muted">
                             Scenario
-                            <select v-model="scenario" class="h-7 rounded-md border border-line bg-surface px-1.5 text-[13px]">
+                            <select
+                                v-model="scenario"
+                                class="h-7 rounded-md border border-line bg-surface px-1.5 text-[13px]"
+                            >
                                 <option value="">none (defaults only)</option>
                                 <option v-for="name in selected.scenarios" :key="name" :value="name">{{ name }}</option>
                             </select>
                         </label>
-                        <AppButton variant="primary" size="sm" @click="open()">
-                            <Play :size="13" /> {{ session ? 'Reopen' : 'Open widget' }}
+                        <AppButton v-if="session" variant="primary" size="sm" @click="open()">
+                            <Play :size="13" /> Reopen
                         </AppButton>
                     </template>
                 </DetailHeader>
@@ -208,20 +224,29 @@ onBeforeUnmount(() => window.removeEventListener('message', onHarnessMessage))
                             class="min-h-0 w-full flex-1 border-0 bg-surface"
                             :title="`${selected.name} widget`"
                         />
-                        <div v-else class="m-4 grid flex-1 place-items-center rounded-[10px] border border-dashed border-line bg-surface p-6 text-center" data-testid="widget-stage">
+                        <div
+                            v-else
+                            class="m-4 grid flex-1 place-items-center rounded-[10px] border border-dashed border-line bg-surface p-6 text-center"
+                            data-testid="widget-stage"
+                        >
                             <div class="max-w-md">
                                 <b class="font-semibold">The widget is not open</b>
                                 <p class="mt-1.5 text-muted">
-                                    Start its dev server at <span class="font-mono text-xs">{{ selected.url }}</span>, then open it here.
-                                    Zoho Studio plays Zoho CRM around it and answers SDK calls from the scenario, pulled metadata and fixtures.
+                                    Start its dev server at <span class="font-mono text-xs">{{ selected.url }}</span
+                                    >, then open it here. Zoho Studio plays Zoho CRM around it and answers SDK calls
+                                    from the scenario, pulled metadata and fixtures.
                                 </p>
-                                <AppButton variant="primary" class="mt-3" @click="open()"><Play :size="13" /> Open widget</AppButton>
+                                <AppButton variant="primary" class="mt-3" @click="open()"
+                                    ><Play :size="13" /> Open widget</AppButton
+                                >
                             </div>
                         </div>
                     </section>
 
                     <aside class="flex min-h-0 flex-col border-l border-line bg-surface" aria-label="SDK calls">
-                        <div class="flex items-center border-b border-line px-3 py-2 text-xs font-semibold tracking-wider text-faint uppercase">
+                        <div
+                            class="flex items-center border-b border-line px-3 py-2 text-xs font-semibold tracking-wider text-faint uppercase"
+                        >
                             SDK calls · {{ calls.length }}
                             <button
                                 type="button"
@@ -240,21 +265,41 @@ onBeforeUnmount(() => window.removeEventListener('message', onHarnessMessage))
                                     :aria-expanded="expandedCall === index"
                                     @click="expandedCall = expandedCall === index ? null : index"
                                 >
-                                    <span class="size-1.5 shrink-0 rounded-full" :class="call.ok ? 'bg-ok' : 'bg-err'" />
+                                    <span
+                                        class="size-1.5 shrink-0 rounded-full"
+                                        :class="call.ok ? 'bg-ok' : 'bg-err'"
+                                    />
                                     <span class="truncate">{{ call.method }}</span>
                                     <span class="ml-auto shrink-0 opacity-60">{{ call.at.slice(11, 19) }}</span>
                                 </button>
-                                <pre v-if="expandedCall === index" class="max-h-80 overflow-auto bg-hover px-3 py-2 whitespace-pre-wrap">{{
-                                    JSON.stringify({ args: call.args, [call.ok ? 'response' : 'error']: call.ok ? call.response : call.error }, null, 2)
-                                }}</pre>
+                                <pre
+                                    v-if="expandedCall === index"
+                                    class="max-h-80 overflow-auto bg-hover px-3 py-2 whitespace-pre-wrap"
+                                    >{{
+                                        JSON.stringify(
+                                            {
+                                                args: call.args,
+                                                [call.ok ? 'response' : 'error']: call.ok ? call.response : call.error,
+                                            },
+                                            null,
+                                            2
+                                        )
+                                    }}</pre>
                             </li>
                             <li v-if="calls.length === 0" class="px-3 py-3 font-sans text-muted">
                                 {{ session ? 'No calls yet.' : 'Calls show here once the widget is open.' }}
                             </li>
                         </ol>
-                        <form v-if="session" class="flex flex-col gap-1.5 border-t border-line p-3" @submit.prevent="sendEvent">
+                        <form
+                            v-if="session"
+                            class="flex flex-col gap-1.5 border-t border-line p-3"
+                            @submit.prevent="sendEvent"
+                        >
                             <div class="text-xs font-semibold tracking-wider text-faint uppercase">Send an event</div>
-                            <select v-model="eventName" class="h-7 rounded-md border border-line bg-surface px-1.5 text-[13px]">
+                            <select
+                                v-model="eventName"
+                                class="h-7 rounded-md border border-line bg-surface px-1.5 text-[13px]"
+                            >
                                 <option v-for="name in eventNames" :key="name" :value="name">{{ name }}</option>
                             </select>
                             <textarea
@@ -271,13 +316,16 @@ onBeforeUnmount(() => window.removeEventListener('message', onHarnessMessage))
 
                 <div v-else-if="tab === 'scenarios'" class="px-5 py-4">
                     <p v-if="selected.scenarios.length === 0" class="text-muted">
-                        No scenarios yet. A scenario in the widget's testing folder sets what PageLoad carries and how SDK calls answer.
+                        No scenarios yet. A scenario in the widget's testing folder sets what PageLoad carries and how
+                        SDK calls answer.
                     </p>
                     <ul v-else class="divide-y divide-line rounded-[10px] border border-line bg-surface">
                         <li v-for="name in selected.scenarios" :key="name" class="flex items-center gap-2 px-4 py-2">
                             <span class="font-mono text-[13px]">{{ name }}</span>
                             <AppBadge v-if="name === selected.defaultScenario">default</AppBadge>
-                            <AppButton size="sm" class="ml-auto" @click="open(name)"><Play :size="12" /> Open with it</AppButton>
+                            <AppButton size="sm" class="ml-auto" @click="open(name)"
+                                ><Play :size="12" /> Open with it</AppButton
+                            >
                         </li>
                     </ul>
                 </div>

@@ -23,7 +23,11 @@ defineProps<{ facts: DetailFact[]; relativePath?: string; absolutePath?: string 
         <section v-if="relativePath">
             <h4 class="mb-2 text-[11px] tracking-wider text-faint uppercase">File</h4>
             <div class="group flex items-start gap-1">
-                <span class="min-w-0 font-mono text-xs break-all" :title="absolutePath">{{ relativePath }}</span>
+                <span class="min-w-0 font-mono text-xs [overflow-wrap:anywhere]" :title="absolutePath"
+                    ><template v-for="(segment, index) in relativePath.split('/')" :key="index"
+                        ><template v-if="index">/<wbr /></template>{{ segment }}</template
+                    ></span
+                >
                 <CopyButton :value="absolutePath ?? relativePath" what="path" />
             </div>
         </section>

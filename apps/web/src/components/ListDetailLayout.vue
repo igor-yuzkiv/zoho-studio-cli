@@ -179,7 +179,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
             >
                 <span>
                     <template v-if="filter && itemCount !== total">{{ itemCount }} of {{ total }} {{ noun }}</template>
-                    <template v-else>{{ total }} {{ noun }}</template>
+                    <template v-else>{{ total }} {{ total === 1 ? noun.replace(/s$/, '') : noun }}</template>
                 </span>
                 <span class="ml-auto inline-flex items-center gap-0.5">
                     <ArrowUp :size="10" /><ArrowDown :size="10" /> move · / filter
