@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, watchEffect } from 'vue'
-import { RouterView } from 'vue-router'
+import { onMounted, onUnmounted, watch, watchEffect } from 'vue'
+import { RouterView, useRoute } from 'vue-router'
 
 import AppSidebar from '@web/components/AppSidebar.vue'
 import AppToast from '@web/components/AppToast.vue'
@@ -11,9 +11,27 @@ import PullDialog from '@web/components/PullDialog.vue'
 import PullPanel from '@web/components/PullPanel.vue'
 import { useProjectStore } from '@web/stores/project.store'
 import { useUiStore } from '@web/stores/ui.store'
+import { rememberRecentArtifact } from '@web/utils/recent-artifacts'
 
 const projectStore = useProjectStore()
 const ui = useUiStore()
+const route = useRoute()
+
+// Only an artifact you picked counts as opened, not the first item a screen shows by default.
+watch(
+    () => [ui.openArtifactName, route.fullPath] as const,
+    ([name]) => {
+        const picked = route.query.path !== undefined || route.query.module !== undefined
+        if (name && route.name === 'group' && picked) {
+            rememberRecentArtifact({
+                name,
+                groupId: String(route.params.group),
+                route: route.fullPath,
+                path: ui.openArtifactPath,
+            })
+        }
+    }
+)
 let stopListening = () => {}
 
 function onKeydown(event: KeyboardEvent) {

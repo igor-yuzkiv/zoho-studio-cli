@@ -6,6 +6,7 @@ import type {
     LoginRequest,
     LoginState,
     ProjectInfo,
+    PullChangeRecord,
     PullOptionName,
     PullRun,
 } from '@cli/commands/browser/browser.types'
@@ -35,6 +36,13 @@ export const useProjectStore = defineStore('project', () => {
     /** Read when the global search first opens and again after every pull. */
     const artifactIndex = ref<ArtifactIndexEntry[] | null>(null)
 
+    /** What every recorded pull changed, CLI runs included; newest first. */
+    const pullRecords = ref<PullChangeRecord[]>([])
+
+    async function loadPullRecords() {
+        pullRecords.value = await api.getPullChangeRecords().catch(() => [])
+    }
+
     async function loadArtifactIndex() {
         artifactIndex.value = await api.getArtifacts()
     }
@@ -55,6 +63,7 @@ export const useProjectStore = defineStore('project', () => {
             runs.value = recentRuns
             loginState.value = currentLogin
             loadError.value = null
+            void loadPullRecords()
             docsServices.value = await api.getApiDocsServices().catch(() => [])
             widgetCount.value = await api
                 .getWidgets()
@@ -152,6 +161,7 @@ export const useProjectStore = defineStore('project', () => {
                 await refreshGroups()
                 dataVersion.value++
                 if (artifactIndex.value) await loadArtifactIndex()
+                await loadPullRecords()
                 await startNextQueuedPull().catch((error) => {
                     loadError.value = error instanceof Error ? error.message : String(error)
                 })
@@ -171,6 +181,8 @@ export const useProjectStore = defineStore('project', () => {
         widgetCount,
         artifactIndex,
         loadArtifactIndex,
+        pullRecords,
+        loadPullRecords,
         currentRun,
         latestRun,
         load,

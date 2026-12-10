@@ -3,7 +3,8 @@ import { neverPulledGroup } from './support/fixture-project'
 
 /** Every screen, with text that only the rendered screen shows. */
 const screens: { route: string; name: string; shows: string }[] = [
-    { route: '/', name: 'overview', shows: 'Acme Corp' },
+    { route: '/', name: 'home', shows: 'Acme Corp' },
+    { route: '/pulls', name: 'pull-history', shows: 'z-crm:static-resources:pull' },
     { route: '/crm/functions', name: 'functions', shows: 'send_welcome' },
     { route: '/crm/modules', name: 'modules', shows: 'Lead Status' },
     { route: '/crm/workflows', name: 'workflows', shows: 'New lead welcome' },

@@ -14,6 +14,7 @@ import type {
     OpenRequest,
     ProfileSummary,
     ProjectInfo,
+    PullChangeRecord,
     PullRequest,
     WidgetSession,
     WidgetSessionRequest,
@@ -72,6 +73,7 @@ export const api = {
         return response.text()
     },
     getPulls: () => request<PullRun[]>('api/pulls'),
+    getPullChangeRecords: () => request<PullChangeRecord[]>('api/pulls/changes'),
     getLogs: (before: number | null, limit = 100) =>
         request<LogPage>(
             `api/logs?${new URLSearchParams({ limit: String(limit), ...(before === null ? {} : { before: String(before) }) })}`

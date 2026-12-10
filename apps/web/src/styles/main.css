@@ -105,6 +105,20 @@
 }
 
 @layer components {
+    /* Home: section headings, cards, rows and Studio tiles. */
+    .home-heading {
+        @apply mb-2 flex items-center gap-2 text-[11px] font-semibold tracking-wider text-faint uppercase;
+    }
+    .home-card {
+        @apply overflow-hidden rounded-[10px] border border-line bg-surface;
+    }
+    .home-row {
+        @apply flex items-center gap-2.5 border-t border-line px-4 py-2 text-[13px] first:border-t-0 hover:bg-hover;
+    }
+    .home-tile {
+        @apply flex items-start gap-2.5 rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] hover:bg-hover;
+    }
+
     .field-input {
         @apply h-[34px] w-full rounded-md border border-line bg-bg px-2.5 text-fg;
     }

@@ -44,9 +44,23 @@ Every pull — started from the page or run as a `z-crm:*:pull` command — reco
 
 The records are JSON files in `logs/pulls/`, one per run, and the CLI keeps the newest 50. A pull that changed nothing still gets a record, with empty lists; a failed pull gets one with `status: "failed"`, because it may have written part of its files. If the record cannot be written, the pull still finishes with its own result, without a record. The format is described in [ADR 0004](../../adr/0004-pull-change-records-in-logs-pulls.md).
 
+## Home
+
+Home is where the page opens. Below the project's name, organization id, folder, artifact count, last pull and time zone, a large search field opens the same palette as `Ctrl+K`. The left column holds:
+
+- **Recently opened** — the last six artifacts you picked on a group screen, kept in this browser;
+- **Changed by the last pull** — the newest record from `logs/pulls/`, up to six changes, with a link to the rest in Pull history;
+- **Data freshness** — one row per sidebar item, grouped like the sidebar, with the count and pull time of each group the row pulls, and **Pull** for the row. **Pull all CRM…** asks for confirmation first, then pulls every CRM group one after another.
+
+The right column holds **Needs attention** — a group whose newest pull failed or finished with errors (with **Open log** and **Retry**), a group never pulled, and a group pulled more than 14 days ago — then shortcuts to Widgets, API docs, VS Code and Pull history, and the five newest pulls.
+
+## Pull history
+
+**Pull history** lists the recorded pulls, newest first, from the page and from the CLI alike, with a pull still running on top. A pull shows what it added, changed and removed per group. A pull started from the page also has its **Log** tab with the lines the run printed; a CLI pull keeps no log of its own, its output is in the project log. **Project log** shows that log on every pull.
+
 ## The log
 
-The overview ends with the project log — the file every command writes to, `logs.file` in the
+The **Project log** tab of Pull history shows the project log — the file every command writes to, `logs.file` in the
 [settings](settings.md) — newest entry first. Older entries load as you scroll, and an entry
 opens to show the rest of its fields.
 

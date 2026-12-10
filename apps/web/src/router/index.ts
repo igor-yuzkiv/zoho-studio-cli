@@ -2,7 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 
 import DocsView from '@web/views/DocsView.vue'
 import GroupView from '@web/views/GroupView.vue'
-import OverviewView from '@web/views/OverviewView.vue'
+import HomeView from '@web/views/HomeView.vue'
 import PullHistoryView from '@web/views/PullHistoryView.vue'
 import WidgetsView from '@web/views/WidgetsView.vue'
 
@@ -10,7 +10,7 @@ import WidgetsView from '@web/views/WidgetsView.vue'
 export const router = createRouter({
     history: createWebHashHistory(),
     routes: [
-        { path: '/', name: 'home', component: OverviewView },
+        { path: '/', name: 'home', component: HomeView },
         { path: '/widgets', name: 'widgets', component: WidgetsView },
         { path: '/docs/:service?', name: 'docs', component: DocsView, props: true },
         { path: '/pulls', name: 'pulls', component: PullHistoryView },

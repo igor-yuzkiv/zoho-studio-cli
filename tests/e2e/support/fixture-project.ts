@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, utimes, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
 import { defaultProjectSettings } from '@zoho-studio/core'
@@ -8,6 +8,44 @@ import { defaultProjectSettings } from '@zoho-studio/core'
  * stays never pulled so the screens show that state too, plus one widget.
  */
 export const neverPulledGroup = 'profiles'
+/** Pulled long enough ago that Home calls it stale. */
+export const stalePulledFile = 'data/zoho-crm/webhooks/Notify billing.json'
+
+const item = (name: string, path: string) => ({ name, path })
+
+/** Two recorded pulls, newest last: functions changed seven artifacts, then static resources failed in part. */
+const pullRecords = [
+    {
+        id: '2026-12-01T10-00-00-000Z-aaaa0001',
+        source: 'cli',
+        command: 'z-crm:functions:pull',
+        groups: ['functions'],
+        status: 'done',
+        startedAt: '2026-12-01T10:00:00.000Z',
+        finishedAt: '2026-12-01T10:00:05.000Z',
+        changes: [
+            {
+                group: 'functions',
+                label: 'Functions',
+                added: [item('send_welcome', 'zoho-crm/functions/send_welcome/send_welcome.metadata.json')],
+                changed: ['score_lead', 'sync_a', 'sync_b', 'sync_c', 'sync_d'].map((name) =>
+                    item(name, `zoho-crm/functions/${name}/${name}.metadata.json`)
+                ),
+                removed: [item('old_helper', 'zoho-crm/functions/old_helper/old_helper.metadata.json')],
+            },
+        ],
+    },
+    {
+        id: '2026-12-02T10-00-00-000Z-aaaa0002',
+        source: 'cli',
+        command: 'z-crm:static-resources:pull',
+        groups: ['static-resources'],
+        status: 'partial',
+        startedAt: '2026-12-02T10:00:00.000Z',
+        finishedAt: '2026-12-02T10:00:09.000Z',
+        changes: [{ group: 'static-resources', label: 'Static resources', added: [], changed: [], removed: [] }],
+    },
+]
 
 const module = (apiName: string, id: string) => ({ api_name: apiName, id })
 
@@ -234,5 +272,13 @@ export async function writeFixtureProject(projectPath: string): Promise<void> {
         const filePath = join(projectPath, relativePath)
         await mkdir(dirname(filePath), { recursive: true })
         await writeFile(filePath, typeof content === 'string' ? content : JSON.stringify(content, null, 4))
+    }
+
+    const monthAgo = new Date(Date.now() - 30 * 24 * 3600 * 1000)
+    await utimes(join(projectPath, stalePulledFile), monthAgo, monthAgo)
+
+    await mkdir(join(projectPath, 'logs/pulls'), { recursive: true })
+    for (const record of pullRecords) {
+        await writeFile(join(projectPath, 'logs/pulls', `${record.id}.json`), JSON.stringify(record, null, 4))
     }
 }

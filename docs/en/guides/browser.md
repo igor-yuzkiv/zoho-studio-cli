@@ -17,7 +17,8 @@ The app runs until you press Ctrl+C in the terminal. It is reachable only from y
   the expression of every formula field — and **Pull this module** pulls both for that module.
 - **Pull again** any group; the page shows the progress and the same summary the command prints.
   One pull runs at a time.
-- **Read the log** of every command, newest first, at the bottom of the overview.
+- **Start from Home**: recently opened artifacts, what the last pull changed, how fresh each group is, and what needs attention.
+- **Read the history** of pulls in **Pull history**: what each pull changed, its log, and the project log of every command.
 - **Find anything** with `Ctrl+K` (`⌘K` on macOS): an artifact of any group, an API operation, or a command such as a pull, logging in, or switching the theme.
 - **Log in** from the header when the project is not logged in yet, the same way as
   `zoho-studio login`.
