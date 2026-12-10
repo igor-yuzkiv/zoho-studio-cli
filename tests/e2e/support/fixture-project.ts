@@ -155,6 +155,7 @@ export const fixtureFiles: Record<string, unknown> = {
     'data/zoho-crm/workflows/New lead welcome.json': workflowRule('New lead welcome', 'Leads', true, [
         { name: 'Mark contacted', type: 'field_updates' },
         { name: 'Welcome email', type: 'email_notifications' },
+        { name: 'Run welcome', type: 'functions' },
     ]),
     'data/zoho-crm/workflows/Stale lead check.json': workflowRule('Stale lead check', 'Leads', false, []),
 
@@ -171,6 +172,13 @@ export const fixtureFiles: Record<string, unknown> = {
         name: 'Welcome email',
         module: module('Leads', '1000000000000000049'),
         modified_time: '2026-11-20T10:00:00+00:00',
+    },
+
+    'data/zoho-crm/workflow-actions/functions/Run welcome.json': {
+        id: '1000000000000004002',
+        name: 'Run welcome',
+        module: module('Leads', '1000000000000000049'),
+        function: { api_name: 'send_welcome', id: '1000000000000001001' },
     },
 
     'data/zoho-crm/blueprints/Lead qualification.json': {
@@ -202,7 +210,6 @@ export const fixtureFiles: Record<string, unknown> = {
             name: 'Validate email',
             state: 'active',
             description: 'Checks the email field before save.',
-            static_resources: [{ id: '1000000000000009001', name: 'helpers' }],
         },
     'data/zoho-crm/client-scripts/Leads/module_create.Standard__s/Validate email.1000000000000008001/Validate email.js':
         "const email = ZDK.Page.getField('Email').getValue();\nif (!email) {\n    ZDK.Client.showAlert('Email is required');\n}\n",

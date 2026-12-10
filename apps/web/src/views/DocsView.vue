@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import type { ApiDocsServiceSummary, ApiOperationCard, ApiOperationEntry } from '@cli/commands/browser/browser.types'
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { api } from '@web/api/api.client'
 import ApiOperationCardView from '@web/components/ApiOperationCard.vue'
 import EmptyState from '@web/components/EmptyState.vue'
 import ExplorerItem from '@web/components/ExplorerItem.vue'
+import ExplorerSection from '@web/components/ExplorerSection.vue'
+import { useOpenArtifactName } from '@web/composables/useOpenArtifactName'
+import { useRouteQuery } from '@web/composables/useRouteQuery'
 import ListDetailLayout from '@web/components/ListDetailLayout.vue'
 
 /** Long enough to skip the keystrokes of one word, short enough to feel immediate. */
@@ -16,7 +19,12 @@ const props = defineProps<{ service?: string }>()
 const router = useRouter()
 const services = ref<ApiDocsServiceSummary[] | null>(null)
 const activeService = ref<string | null>(null)
-const query = ref('')
+// The search and the open operation live in the address, so the palette can open one directly.
+const requestedQuery = useRouteQuery('q')
+const requestedOperation = useRouteQuery('op')
+const query = ref(requestedQuery.value ?? '')
+const operationLoading = ref(false)
+const operationsLoading = ref(false)
 const operations = ref<ApiOperationEntry[]>([])
 const selected = ref<ApiOperationCard | null>(null)
 const error = ref<string | null>(null)
@@ -29,19 +37,44 @@ function errorText(value: unknown): string {
 async function loadOperations() {
     if (!activeService.value) return
     error.value = null
+    operationsLoading.value = true
     try {
         operations.value = await api.getApiOperations(activeService.value, query.value.trim())
+        const requested =
+            operations.value.find((operation) => operation.operationId === requestedOperation.value) ??
+            (selected.value ? undefined : operations.value[0])
+        if (requested && selected.value?.operationId !== requested.operationId) void select(requested)
     } catch (value) {
         error.value = errorText(value)
         operations.value = []
+    } finally {
+        operationsLoading.value = false
     }
 }
 
+/** Operations grouped by the first segment of their path, the API resource. */
+const resources = computed(() => {
+    const byResource = new Map<string, ApiOperationEntry[]>()
+
+    for (const operation of operations.value) {
+        const resource = operation.path.split('/').filter(Boolean)[0] ?? '/'
+        byResource.set(resource, [...(byResource.get(resource) ?? []), operation])
+    }
+
+    return [...byResource.entries()].sort(([left], [right]) => left.localeCompare(right))
+})
+
+useOpenArtifactName(() => (selected.value ? `${selected.value.method} ${selected.value.path}` : null))
+
 async function select(operation: ApiOperationEntry) {
+    requestedOperation.value = operation.operationId
+    operationLoading.value = true
     try {
         selected.value = await api.getApiOperation(operation.service, operation.operationId)
     } catch (value) {
         error.value = errorText(value)
+    } finally {
+        operationLoading.value = false
     }
 }
 
@@ -64,7 +97,12 @@ watch(activeService, () => {
     void loadOperations()
 })
 
-watch(query, () => {
+watch(requestedQuery, (value) => {
+    if ((value ?? '') !== query.value.trim()) query.value = value ?? ''
+})
+
+watch(query, (value) => {
+    requestedQuery.value = value.trim() || null
     clearTimeout(searchTimer)
     searchTimer = setTimeout(() => void loadOperations(), searchDelayMs)
 })
@@ -94,25 +132,27 @@ onMounted(async () => {
             filter-placeholder="Search operations"
             noun="operations"
             :item-count="operations.length"
+            :loading="operationsLoading"
             :error="error"
+            :empty-message="query.trim() ? `No operation holds every word of “${query.trim()}”.` : 'This service has no operations.'"
         >
             <template #list>
-                <p v-if="error" class="px-3 py-2 text-xs text-err">{{ error }}</p>
-                <ExplorerItem
-                    v-for="operation in operations"
-                    :key="`${operation.method} ${operation.path} ${operation.operationId}`"
-                    :label="`${operation.method} ${operation.path}`"
-                    :meta="operation.operationId"
-                    :active="selected?.operationId === operation.operationId && selected?.path === operation.path"
-                    mono
-                    @click="select(operation)"
-                />
-                <p v-if="!error && !operations.length" class="px-3 py-2 text-xs text-faint">
-                    No operation holds every word.
-                </p>
+                <ExplorerSection v-for="[resource, entries] in resources" :key="resource" :title="resource" :count="entries.length">
+                    <ExplorerItem
+                        v-for="operation in entries"
+                        :key="`${operation.method} ${operation.path} ${operation.operationId}`"
+                        :label="`${operation.method} ${operation.path}`"
+                        :active="selected?.operationId === operation.operationId && selected?.path === operation.path"
+                        mono
+                        @click="select(operation)"
+                    />
+                </ExplorerSection>
             </template>
             <template #detail>
-                <ApiOperationCardView v-if="selected" :card="selected" />
+                <div v-if="operationLoading && !selected" class="space-y-2 p-6" aria-label="Loading the operation">
+                    <div v-for="index in 5" :key="index" class="h-4 animate-pulse rounded bg-surface-2" />
+                </div>
+                <ApiOperationCardView v-else-if="selected" :card="selected" :class="operationLoading && 'opacity-60'" />
                 <EmptyState
                     v-else
                     title="Pick an operation"

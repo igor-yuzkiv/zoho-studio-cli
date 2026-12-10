@@ -90,7 +90,10 @@ const selectedModule = computed(() => {
         null
     )
 })
-useOpenArtifactName(() => selectedModule.value)
+useOpenArtifactName(
+    () => selectedModule.value,
+    () => (selectedModule.value ? `zoho-crm/modules/${selectedModule.value}` : null)
+)
 
 const { data: moduleBundle } = useApiData(
     () => (selectedModule.value ? api.getJson(`zoho-crm/modules/${selectedModule.value}`) : Promise.resolve({})),

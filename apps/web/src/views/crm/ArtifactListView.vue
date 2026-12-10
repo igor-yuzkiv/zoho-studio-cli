@@ -10,6 +10,7 @@ import DetailsRail from '@web/components/DetailsRail.vue'
 import EmptyState from '@web/components/EmptyState.vue'
 import JsonViewer from '@web/components/JsonViewer.vue'
 import ListDetailLayout from '@web/components/ListDetailLayout.vue'
+import RelationList from '@web/components/RelationList.vue'
 import ExplorerItem from '@web/components/ExplorerItem.vue'
 import ExplorerSection from '@web/components/ExplorerSection.vue'
 import { useApiData } from '@web/composables/useApiData'
@@ -20,6 +21,8 @@ import { useProjectStore } from '@web/stores/project.store'
 import { groupIcon } from '@web/utils/group-icons'
 import { bundleEntries, formatDate, joinAbsolutePath, matchesFilter, type BundleEntry } from '@web/utils/bundle.utils'
 import type { CodeLanguage } from '@web/utils/highlight.utils'
+import type { Relation } from '@web/utils/crm-relations'
+import type { JsonBundle } from '@cli/commands/browser/browser.types'
 import { languageOfFile } from '@web/utils/highlight.utils'
 
 import { crmArea } from './crm.config'
@@ -49,6 +52,9 @@ export type ArtifactListConfig = {
     isArtifact?: (entry: BundleEntry<ArtifactRecord>) => boolean
     /** A short hint shown at the end of the explorer row. */
     metaOf?: (entry: BundleEntry<ArtifactRecord>) => string | undefined
+    /** Other folders whose artifacts this one relates to, read next to the list. */
+    relatedPaths?: string[]
+    relationsOf?: (entry: BundleEntry<ArtifactRecord>, related: Record<string, JsonBundle | null>) => Relation[]
 }
 
 const props = defineProps<{ config: ArtifactListConfig }>()
@@ -86,6 +92,16 @@ const sections = computed(() => {
     return [...bySection.entries()].sort(([left], [right]) => left.localeCompare(right))
 })
 
+const { data: relatedBundles } = useApiData(
+    async () =>
+        Object.fromEntries(
+            await Promise.all(
+                (props.config.relatedPaths ?? []).map(async (path) => [path, await api.getJson(path).catch(() => null)])
+            )
+        ) as Record<string, JsonBundle | null>,
+    [() => props.config.relatedPaths]
+)
+
 const icon = computed(() => groupIcon(props.config.groupId))
 const visibleCount = computed(() => sections.value.reduce((sum, [, sectionEntries]) => sum + sectionEntries.length, 0))
 
@@ -102,9 +118,13 @@ const { selected, selectedKey, select, tab, tabs } = useListSelection<BundleEntr
     { matches: (entry, requested) => sourcePathOfEntry(entry) === requested }
 )
 
-useOpenArtifactName(() => (selected.value ? labelOf(selected.value) : null))
+
 
 const sourcePath = computed(() => (selected.value ? sourcePathOfEntry(selected.value) : null))
+useOpenArtifactName(
+    () => (selected.value ? labelOf(selected.value) : null),
+    () => sourcePath.value ?? selected.value?.path
+)
 const sourceLanguage = computed(() => props.config.sourceLanguage ?? languageOfFile(sourcePath.value ?? ''))
 
 // Older links name an action by its name and type folder; they are turned into the path the list keys on.
@@ -191,6 +211,7 @@ function moduleOf(entry: BundleEntry<ArtifactRecord>): string | undefined {
                     :api-name="typeof selected.value.api_name === 'string' ? selected.value.api_name : undefined"
                     :context="config.sectionOf?.(selected)"
                     :tabs="tabs"
+                    :editor-path="sourcePath ?? selected.path"
                     :actions="
                         artifactActions({
                             name: labelOf(selected),
@@ -252,7 +273,13 @@ function moduleOf(entry: BundleEntry<ArtifactRecord>): string | undefined {
                         ]"
                         :relative-path="sourcePath ?? selected.path"
                         :absolute-path="joinAbsolutePath(projectStore.project?.dataPath, sourcePath ?? selected.path)"
-                    />
+                    >
+                        <RelationList
+                            v-for="relation in config.relationsOf?.(selected, relatedBundles ?? {}) ?? []"
+                            :key="relation.title"
+                            :relation="relation"
+                        />
+                    </DetailsRail>
                 </div>
             </template>
             <EmptyState v-else title="Nothing selected" />

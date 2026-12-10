@@ -11,6 +11,7 @@ import type {
     LogPage,
     LoginRequest,
     LoginState,
+    OpenRequest,
     ProfileSummary,
     ProjectInfo,
     PullRequest,
@@ -92,6 +93,16 @@ export const api = {
             headers: jsonHeaders,
             body: JSON.stringify(sessionRequest),
         }),
+    open: async (openRequest: OpenRequest) => {
+        await fetch('api/open', { method: 'POST', headers: jsonHeaders, body: JSON.stringify(openRequest) }).then(
+            async (response) => {
+                if (!response.ok) {
+                    const body = (await response.json().catch(() => null)) as ApiError | null
+                    throw new ApiRequestError(body?.error ?? response.statusText, response.status)
+                }
+            }
+        )
+    },
     startPull: (pullRequest: PullRequest) =>
         request<PullRun>('api/pulls', { method: 'POST', headers: jsonHeaders, body: JSON.stringify(pullRequest) }),
 }

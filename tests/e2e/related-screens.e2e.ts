@@ -1,0 +1,73 @@
+import { expect, openScreen, test } from './support/app'
+
+const rail = (page: import('@playwright/test').Page) => page.getByTestId('details-rail')
+
+test.describe('workflows', () => {
+    test('a rule links to its actions and an action back to its rules', async ({ page }) => {
+        await openScreen(page, '/crm/workflows?path=zoho-crm%2Fworkflows%2FNew%20lead%20welcome.json')
+        const actions = rail(page).locator('[data-relation="Actions"]')
+        await expect(actions.getByRole('link')).toHaveText(['Mark contacted', 'Welcome email', 'Run welcome'])
+        await actions.getByRole('link', { name: 'Mark contacted' }).click()
+        await expect(page).toHaveURL(/#\/crm\/workflow-actions\?path=/)
+        await rail(page).locator('[data-relation="Used in rules"]').getByRole('link', { name: 'New lead welcome' }).click()
+        await expect(page.getByTestId('detail-header')).toContainText('New lead welcome')
+    })
+
+    test('the pull of Workflows covers rules and actions', async ({ page }) => {
+        await openScreen(page, '/crm/workflow-actions')
+        await page.getByRole('button', { name: /^Pull/ }).click()
+        await expect(page.getByRole('menuitem')).toHaveText([/Workflow rules/, /Workflow actions/])
+    })
+})
+
+test.describe('functions', () => {
+    test('show what uses them, from pulled data only', async ({ page }) => {
+        await openScreen(page, '/crm/functions?path=zoho-crm%2Ffunctions%2Fsend_welcome%2Fsend_welcome.metadata.json')
+        await expect(rail(page).locator('[data-relation="Used by actions"]').getByRole('link')).toHaveText(['Run welcome'])
+        await expect(rail(page).locator('[data-relation="Used by rules"]').getByRole('link')).toHaveText(['New lead welcome'])
+        await rail(page).getByRole('link', { name: 'Run welcome' }).click()
+        await expect(rail(page).locator('[data-relation="Runs function"]').getByRole('link')).toHaveText(['send_welcome'])
+    })
+})
+
+test.describe('client scripts', () => {
+    test('scripts and static resources are one section', async ({ page }) => {
+        await openScreen(page, '/crm/client-scripts')
+        const sidebar = page.getByTestId('sidebar')
+        await expect(sidebar.getByRole('link', { name: /^Scripts/ })).toHaveAttribute('aria-current', 'page')
+        await sidebar.getByRole('link', { name: /^Static resources/ }).click()
+        await expect(page.getByTestId('detail-header')).toContainText('helpers')
+        await expect(page.getByRole('code').or(page.locator('pre')).first()).toContainText('isBlank')
+    })
+})
+
+test.describe('widgets', () => {
+    test('use the list and detail template with a clear not-open state', async ({ page }) => {
+        await openScreen(page, '/widgets')
+        await expect(page.getByTestId('list-pane').getByRole('button', { name: /lead-card/ })).toBeVisible()
+        await expect(page.getByTestId('widget-stage')).toContainText('The widget is not open')
+        await expect(page.getByRole('button', { name: 'Clear' })).toBeDisabled()
+        await page.getByRole('tab', { name: /Manifest/ }).click()
+        await expect(page.locator('pre').first()).toContainText('Custom Related List')
+        await expect(page).toHaveURL(/tab=manifest/)
+    })
+})
+
+test.describe('API docs', () => {
+    test('group operations by resource and open one from the palette', async ({ page }) => {
+        await openScreen(page, '/docs/crm')
+        await expect(page.getByTestId('list-pane').getByRole('button', { name: /settings/i }).first()).toBeVisible()
+
+        await page.keyboard.press('Control+k')
+        await page.getByRole('dialog', { name: 'Search' }).getByRole('combobox').fill('fields')
+        await page.getByRole('option', { name: /\/settings\/fields/ }).click()
+        await expect(page.getByTestId('detail-header')).toContainText('/settings/fields')
+        await expect(page.getByTestId('api-name')).toHaveText('createFields')
+    })
+
+    test('say plainly when a search finds nothing', async ({ page }) => {
+        await openScreen(page, '/docs/crm')
+        await page.getByTestId('list-pane').getByRole('textbox').fill('nothingmatcheshere')
+        await expect(page.getByTestId('list-pane').locator('[data-state="empty"]')).toContainText('No operation holds every word')
+    })
+})

@@ -11,11 +11,13 @@ import ExplorerItem from '@web/components/ExplorerItem.vue'
 import ExplorerSection from '@web/components/ExplorerSection.vue'
 import JsonViewer from '@web/components/JsonViewer.vue'
 import ListDetailLayout from '@web/components/ListDetailLayout.vue'
+import RelationList from '@web/components/RelationList.vue'
 import { useApiData } from '@web/composables/useApiData'
 import { useArtifactActions } from '@web/composables/useArtifactActions'
 import { useListSelection } from '@web/composables/useListSelection'
 import { useOpenArtifactName } from '@web/composables/useOpenArtifactName'
 import { useProjectStore } from '@web/stores/project.store'
+import { ruleActionsRelation } from '@web/utils/crm-relations'
 import { bundleEntries, formatDate, joinAbsolutePath, matchesFilter, type BundleEntry } from '@web/utils/bundle.utils'
 
 import { crmArea } from './crm.config'
@@ -28,6 +30,7 @@ const group = computed(() => projectStore.findGroup(crmArea, 'workflows'))
 const filter = ref('')
 
 const { data: bundle, loading, error } = useApiData(() => api.getJson('zoho-crm/workflows'))
+const { data: actionsBundle } = useApiData(() => api.getJson('zoho-crm/workflow-actions'))
 
 const workflows = computed(() =>
     bundleEntries<WorkflowRule>(bundle.value).sort((left, right) => left.value.name.localeCompare(right.value.name))
@@ -55,7 +58,10 @@ const { selected, selectedKey, select, tab, tabs } = useListSelection<BundleEntr
     ]
 )
 
-useOpenArtifactName(() => selected.value?.value.name)
+useOpenArtifactName(
+    () => selected.value?.value.name,
+    () => selected.value?.path
+)
 </script>
 
 <template>
@@ -97,6 +103,7 @@ useOpenArtifactName(() => selected.value?.value.name)
                     :title="selected.value.name"
                     :context="selected.value.module?.api_name"
                     :tabs="tabs"
+                    :editor-path="selected.path"
                     :actions="
                         artifactActions({
                             name: selected.value.name,
@@ -134,7 +141,9 @@ useOpenArtifactName(() => selected.value?.value.name)
                         ]"
                         :relative-path="selected.path"
                         :absolute-path="joinAbsolutePath(projectStore.project?.dataPath, selected.path)"
-                    />
+                    >
+                        <RelationList :relation="ruleActionsRelation(selected.value, actionsBundle)" />
+                    </DetailsRail>
                 </div>
             </template>
             <EmptyState v-else title="No workflow rules" />

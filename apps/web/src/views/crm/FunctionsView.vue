@@ -12,11 +12,13 @@ import ExplorerItem from '@web/components/ExplorerItem.vue'
 import ExplorerSection from '@web/components/ExplorerSection.vue'
 import JsonViewer from '@web/components/JsonViewer.vue'
 import ListDetailLayout from '@web/components/ListDetailLayout.vue'
+import RelationList from '@web/components/RelationList.vue'
 import { useApiData } from '@web/composables/useApiData'
 import { useArtifactActions } from '@web/composables/useArtifactActions'
 import { useListSelection } from '@web/composables/useListSelection'
 import { useOpenArtifactName } from '@web/composables/useOpenArtifactName'
 import { useProjectStore } from '@web/stores/project.store'
+import { functionCallersRelations } from '@web/utils/crm-relations'
 import { bundleEntries, formatDate, joinAbsolutePath, matchesFilter, type BundleEntry } from '@web/utils/bundle.utils'
 
 import { crmArea } from './crm.config'
@@ -43,6 +45,9 @@ const group = computed(() => projectStore.findGroup(crmArea, 'functions'))
 const filter = ref('')
 
 const { data: bundle, loading, error } = useApiData(() => api.getJson('zoho-crm/functions'))
+// "Used by" comes only from what is pulled: function actions of workflow rules.
+const { data: actionsBundle } = useApiData(() => api.getJson('zoho-crm/workflow-actions/functions'))
+const { data: rulesBundle } = useApiData(() => api.getJson('zoho-crm/workflows'))
 
 const functions = computed(() =>
     bundleEntries<FunctionMetadata>(bundle.value, '.metadata.json').sort((left, right) =>
@@ -80,7 +85,10 @@ const { data: code } = useApiData(
     [codePath]
 )
 
-useOpenArtifactName(() => (selected.value ? (selected.value.value.display_name ?? selected.value.value.name) : null))
+useOpenArtifactName(
+    () => (selected.value ? (selected.value.value.display_name ?? selected.value.value.name) : null),
+    () => codePath.value
+)
 </script>
 
 <template>
@@ -127,6 +135,7 @@ useOpenArtifactName(() => (selected.value ? (selected.value.value.display_name ?
                     :title="selected.value.display_name ?? selected.value.name"
                     :api-name="selected.value.api_name"
                     :tabs="tabs"
+                    :editor-path="codePath ?? selected.path"
                     :actions="
                         artifactActions({
                             name: selected.value.name,
@@ -186,7 +195,13 @@ useOpenArtifactName(() => (selected.value ? (selected.value.value.display_name ?
                         ]"
                         :relative-path="codePath ?? selected.path"
                         :absolute-path="joinAbsolutePath(projectStore.project?.dataPath, codePath ?? selected.path)"
-                    />
+                    >
+                        <RelationList
+                            v-for="relation in functionCallersRelations(selected.value, actionsBundle, rulesBundle)"
+                            :key="relation.title"
+                            :relation="relation"
+                        />
+                    </DetailsRail>
                 </div>
             </template>
             <EmptyState v-else title="No function selected" />

@@ -3,7 +3,6 @@ import type { ApiOperationCard } from '@cli/commands/browser/browser.types'
 
 import ApiFieldTree from './ApiFieldTree.vue'
 import AppBadge from './AppBadge.vue'
-import CopyPathButton from './CopyPathButton.vue'
 import DetailHeader from './DetailHeader.vue'
 
 defineProps<{ card: ApiOperationCard }>()
@@ -18,13 +17,10 @@ function statusTone(status: string): 'ok' | 'warn' | 'err' | 'neutral' {
 
 <template>
     <div>
-        <DetailHeader :title="`${card.method} ${card.path}`" :subtitle="`${card.service} · ${card.operationId}`" mono>
+        <DetailHeader :title="`${card.method} ${card.path}`" :api-name="card.operationId">
             <template #badges>
                 <AppBadge v-for="scope in card.scopes" :key="scope" tone="accent">{{ scope }}</AppBadge>
                 <AppBadge v-if="!card.scopes.length">scopes not stated in the spec</AppBadge>
-            </template>
-            <template #actions>
-                <CopyPathButton :path="card.operationId" label="Copy id" />
             </template>
         </DetailHeader>
 

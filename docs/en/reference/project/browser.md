@@ -24,7 +24,7 @@ The sidebar on the left lists the project's groups under **Zoho CRM**, sorted in
 
 The header shows the organization type (`sandbox` or `production`), where you are, the search, and on the right: when the open group was pulled, **Pull** for that group (with a menu when the screen covers several groups, such as Workflows or Modules), the last pull's state, the login state, and the theme switch. `Ctrl+K` (`⌘K` on macOS) or a click on the search opens a palette that finds artifacts by name in every group, API operations, and commands.
 
-Every group screen is a list and the open artifact. `/` focuses the list filter; the arrow keys, Home and End move through the list; dragging the list's right edge changes its width, which the page remembers per screen. The address holds the open artifact and tab (`?path=…&tab=…`), so a reload or Back returns to them, and opening another artifact keeps the tab. The artifact's head shows its API name and name, each with a copy button; its `⋯` menu copies the absolute path, the path relative to `data/`, the name and the API name, and for a group pulled per module, pulls that group for the artifact's module. The details on the right list its metadata and its file.
+Every group screen is a list and the open artifact. `/` focuses the list filter; the arrow keys, Home and End move through the list; dragging the list's right edge changes its width, which the page remembers per screen. The address holds the open artifact and tab (`?path=…&tab=…`), so a reload or Back returns to them, and opening another artifact keeps the tab. The artifact's head shows its API name and name, each with a copy button; its `⋯` menu copies the absolute path, the path relative to `data/`, the name and the API name, and for a group pulled per module, pulls that group for the artifact's module. The details on the right list its metadata and its file, and what it is linked to in the pulled data: a workflow rule lists its actions, an action lists the rules that use it, a function action names the function it runs, and a function lists the actions and rules that run it. Each link opens the linked artifact. When VS Code is available, the head's **Open in VS Code** button, or `E`, opens the artifact's file; the header's VS Code icon opens the whole project.
 
 ## Pulling from the page
 
@@ -72,16 +72,16 @@ uses `open` on macOS and `xdg-open` on Linux. Only paths inside the project are 
 
 ## Widgets
 
-The **Widgets** tab lists the widgets in `widgets/zoho-crm/`. Pick one and a scenario, and **Open** shows the
+The **Widgets** screen lists the widgets in `widgets/zoho-crm/` on the same list and detail template as the group screens, with the tabs Emulator, Scenarios and Manifest. Until a widget is opened, the stage says so. Pick a scenario, and **Open** shows the
 widget the way [`z-crm:widgets:serve`](../crm-widgets/serve.md) runs it; the panel beside it
-lists every SDK call with its arguments and answer as the widget makes it, and sends events to it.
+lists every SDK call with its arguments and answer as the widget makes it, and sends events to it; **Clear** empties that list. The head opens the widget's folder in VS Code or the file manager.
 
 The widget runs on a second port, picked when the first widget is opened, so its code cannot call
 this server's API.
 
 ## API docs
 
-The **API docs** screen shows the [agent docs](../../guides/agent-docs.md) that `bun run setup` built. The services are sub-items of **API docs** in the sidebar, each with how many operations it holds; a service whose docs are not built is not listed. Without a search the list holds every operation of the service; a search finds operations holding every word, across all services, the same way as [`docs:api:search`](../docs/api-search.md), up to 200 of them. Picking an operation shows its card, as [`docs:api:show`](../docs/api-show.md) prints it: scopes, parameters, the body, and the answers with their error codes. **Copy id** copies the operation id; for the CRM the card ends with the path to Zoho's markdown of the operation. The screen only reads the built docs: they are updated by `bun run setup`, not from the page.
+The **API docs** screen shows the [agent docs](../../guides/agent-docs.md) that `bun run setup` built. The services are sub-items of **API docs** in the sidebar, each with how many operations it holds; a service whose docs are not built is not listed. The list groups operations by resource, the first segment of their path, and the first one opens on its own. Without a search the list holds every operation of the service; a search finds operations holding every word, across all services, the same way as [`docs:api:search`](../docs/api-search.md), up to 200 of them. Picking an operation shows its card, as [`docs:api:show`](../docs/api-show.md) prints it: scopes, parameters, the body, and the answers with their error codes. The head shows the operation id with a copy button. The address holds the search and the open operation (`?q=…&op=…`), so the palette can open an operation directly and a reload keeps it; for the CRM the card ends with the path to Zoho's markdown of the operation. The screen only reads the built docs: they are updated by `bun run setup`, not from the page.
 
 ## Running from source
 

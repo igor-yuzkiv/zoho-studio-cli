@@ -1,4 +1,11 @@
 <script setup lang="ts" generic="TTab extends string">
+import { SquareCode } from '@lucide/vue'
+
+import { artifactProjectPath } from '@web/composables/useArtifactActions'
+import { useProjectStore } from '@web/stores/project.store'
+import { useUiStore } from '@web/stores/ui.store'
+
+import AppButton from './AppButton.vue'
 import ArtifactMenu, { type ArtifactAction } from './ArtifactMenu.vue'
 import CopyButton from './CopyButton.vue'
 
@@ -13,7 +20,11 @@ defineProps<{
     context?: string
     actions?: ArtifactAction[]
     tabs?: { id: TTab; label: string; count?: number }[]
+    /** The artifact's file relative to `data/`; with VS Code available, it gets the primary Open button. */
+    editorPath?: string
 }>()
+const projectStore = useProjectStore()
+const ui = useUiStore()
 const tab = defineModel<TTab>('tab')
 </script>
 
@@ -43,6 +54,16 @@ const tab = defineModel<TTab>('tab')
             </div>
             <div class="flex shrink-0 items-center gap-1.5">
                 <slot name="actions" />
+                <AppButton
+                    v-if="editorPath && projectStore.project?.editorAvailable"
+                    variant="primary"
+                    size="sm"
+                    aria-keyshortcuts="E"
+                    title="Open in VS Code (E)"
+                    @click="ui.openInEditor(artifactProjectPath(editorPath))"
+                >
+                    <SquareCode :size="13" /> Open in VS Code
+                </AppButton>
                 <ArtifactMenu v-if="actions?.length" :actions="actions" />
             </div>
         </div>

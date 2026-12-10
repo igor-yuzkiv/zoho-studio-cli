@@ -1,10 +1,15 @@
 import type { ArtifactGroupSummary } from '@cli/commands/browser/browser.types'
-import { Copy, Download, FileText, Hash } from '@lucide/vue'
+import { Copy, Download, FileText, FolderOpen, Hash, SquareCode } from '@lucide/vue'
 
 import type { ArtifactAction } from '@web/components/ArtifactMenu.vue'
 import { useProjectStore } from '@web/stores/project.store'
 import { useUiStore } from '@web/stores/ui.store'
 import { joinAbsolutePath } from '@web/utils/bundle.utils'
+
+/** Pulled artifacts live under the project's `data/`; the open endpoint takes paths from the project root. */
+export function artifactProjectPath(relativePath: string): string {
+    return `data/${relativePath}`
+}
 
 export type ArtifactActionTarget = {
     name: string
@@ -17,8 +22,8 @@ export type ArtifactActionTarget = {
 }
 
 /**
- * The "More actions" menu items of an artifact. Open in VS Code and Reveal folder join them once the server can
- * open them; Open in Zoho CRM is left out because a pulled artifact does not carry its CRM address.
+ * The "More actions" menu items of an artifact. Open in VS Code shows only when the server finds the
+ * `code` command; Open in Zoho CRM is left out because a pulled artifact does not carry its CRM address.
  */
 export function useArtifactActions() {
     const projectStore = useProjectStore()
@@ -26,8 +31,14 @@ export function useArtifactActions() {
 
     return (target: ArtifactActionTarget): ArtifactAction[] => {
         const absolutePath = joinAbsolutePath(projectStore.project?.dataPath, target.relativePath)
+        const projectPath = artifactProjectPath(target.relativePath)
+        const editorActions: ArtifactAction[] = projectStore.project?.editorAvailable
+            ? [{ label: 'Open in VS Code', icon: SquareCode, shortcut: 'E', run: () => ui.openInEditor(projectPath) }]
+            : []
         const actions: ArtifactAction[] = [
-            { label: 'Copy path', icon: Copy, run: () => ui.copyText(absolutePath, 'path') },
+            ...editorActions,
+            { label: 'Reveal folder', icon: FolderOpen, run: () => ui.openInEditor(projectPath, 'folder') },
+            { label: 'Copy path', separated: true, icon: Copy, run: () => ui.copyText(absolutePath, 'path') },
             {
                 label: 'Copy relative path',
                 icon: FileText,

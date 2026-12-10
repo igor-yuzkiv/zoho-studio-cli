@@ -3,7 +3,10 @@ import { join } from 'node:path'
 
 import { credentialsHomeEnvName } from '@zoho-studio/core'
 
+import { appendFileSync } from 'node:fs'
+
 import { startBrowserServer } from '@/commands/browser/browser-server.service'
+import type { ProgramLauncher } from '@/commands/browser/project-opener.service'
 import { resolveWebAsset } from '@/commands/browser/web-assets.service'
 
 import { writeApiDocsFixtures } from '../../support/api-docs'
@@ -30,5 +33,13 @@ const projectPath = await realpath(await mkdtemp(join(serverRoot, 'project-')))
 await writeFixtureProject(projectPath)
 process.chdir(projectPath)
 
-const server = startBrowserServer({ projectPath, port, resolveAsset: resolveWebAsset })
+/** VS Code and the file manager are never started: every launch is written to a file the tests read. */
+const launchLogPath = join(serverRoot, 'launches.log')
+const recordingLauncher: ProgramLauncher = {
+    platform: 'linux',
+    has: () => true,
+    launch: (command) => appendFileSync(launchLogPath, `${JSON.stringify(command)}\n`),
+}
+
+const server = startBrowserServer({ projectPath, port, resolveAsset: resolveWebAsset, launcher: recordingLauncher })
 console.log(`e2e server at http://127.0.0.1:${server.port}/ for ${projectPath}`)

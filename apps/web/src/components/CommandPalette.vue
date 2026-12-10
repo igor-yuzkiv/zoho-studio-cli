@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ApiOperationEntry } from '@cli/commands/browser/browser.types'
-import { Download, LogIn, Moon, Search, SquareArrowOutUpRight } from '@lucide/vue'
+import { Download, LogIn, Moon, Search, SquareArrowOutUpRight, SquareCode } from '@lucide/vue'
 import { computed, nextTick, ref, watch, type Component } from 'vue'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
 
@@ -125,6 +125,20 @@ const commands = computed<PaletteOption[]>(() => {
                 ui.loginDialogOpen = true
             },
         },
+        ...(projectStore.project?.editorAvailable
+            ? [
+                  {
+                      key: 'editor',
+                      section: 'Commands' as const,
+                      label: 'Open project in VS Code',
+                      icon: SquareCode,
+                      run: () => {
+                          close()
+                          void ui.openInEditor('')
+                      },
+                  },
+              ]
+            : []),
         {
             key: 'theme',
             section: 'Commands',

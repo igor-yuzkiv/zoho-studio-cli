@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, Download, Moon, Search, Sun } from '@lucide/vue'
+import { ChevronDown, Download, Moon, Search, SquareCode, Sun } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
@@ -90,7 +90,7 @@ watch(
             {{ environment }}
         </span>
         <nav
-            class="flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-faint"
+            class="flex max-w-[45%] min-w-32 shrink-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-faint"
             aria-label="Breadcrumbs"
         >
             <template v-for="(crumb, index) in screen.crumbs" :key="index">
@@ -105,7 +105,7 @@ watch(
 
         <button
             type="button"
-            class="mx-auto flex h-[30px] w-full max-w-[460px] min-w-40 items-center gap-2 rounded-[7px] border border-line bg-bg px-2.5 text-faint hover:border-faint"
+            class="mx-auto flex h-[30px] max-w-[460px] min-w-0 flex-1 basis-40 items-center gap-2 rounded-[7px] border border-line bg-bg px-2.5 text-faint hover:border-faint"
             aria-label="Search artifacts, API operations, and commands"
             aria-keyshortcuts="Control+K Meta+K"
             @click="ui.paletteOpen = true"
@@ -158,6 +158,17 @@ watch(
                     </button>
                 </div>
             </div>
+
+            <button
+                v-if="projectStore.project?.editorAvailable"
+                type="button"
+                class="grid size-7 place-items-center rounded-md border border-line text-muted hover:bg-hover hover:text-fg"
+                aria-label="Open project in VS Code"
+                title="Open project in VS Code"
+                @click="ui.openInEditor('')"
+            >
+                <SquareCode :size="15" />
+            </button>
 
             <button
                 v-if="run"
