@@ -7,7 +7,6 @@ import { useRouter, type RouteLocationRaw } from 'vue-router'
 import { api } from '@web/api/api.client'
 import { useProjectStore } from '@web/stores/project.store'
 import { useUiStore } from '@web/stores/ui.store'
-import { groupGitChanges } from '@web/utils/git-changes'
 import { formatTimeAgo } from '@web/utils/time.utils'
 
 type GitTab = 'changes' | 'history'
@@ -25,9 +24,7 @@ const commitsLoading = ref(false)
 const allCommitsLoaded = ref(false)
 
 const state = computed(() => (projectStore.git.available ? projectStore.git : null))
-const sections = computed(() =>
-    state.value ? groupGitChanges(state.value.changes, projectStore.artifactIndex ?? [], projectStore.groups) : []
-)
+const sections = computed(() => projectStore.gitSections)
 const summary = computed(() => {
     const git = state.value
     if (!git) return ''

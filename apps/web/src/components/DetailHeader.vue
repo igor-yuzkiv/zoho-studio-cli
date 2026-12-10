@@ -5,7 +5,6 @@ import { computed } from 'vue'
 import { artifactProjectPath } from '@web/composables/useArtifactActions'
 import { useProjectStore } from '@web/stores/project.store'
 import { useUiStore } from '@web/stores/ui.store'
-import { artifactGitStatus } from '@web/utils/git-changes'
 
 import AppButton from './AppButton.vue'
 import ArtifactMenu, { type ArtifactAction } from './ArtifactMenu.vue'
@@ -30,9 +29,9 @@ const ui = useUiStore()
 const tab = defineModel<TTab>('tab')
 
 const gitStatus = computed(() => {
-    const git = projectStore.git
-    if (!props.editorPath || !git.available) return null
-    return artifactGitStatus(props.editorPath, git.changes, projectStore.artifactIndex ?? [], projectStore.groups)
+    if (!props.editorPath) return null
+    const artifact = projectStore.findArtifact(`data/${props.editorPath}`)
+    return projectStore.gitStatuses.get(artifact?.path ?? props.editorPath) ?? null
 })
 </script>
 

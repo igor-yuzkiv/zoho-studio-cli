@@ -44,6 +44,8 @@ function onKeydown(event: KeyboardEvent) {
 
     const typing = (event.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"]')
     const plainKey = !event.ctrlKey && !event.metaKey && !event.altKey
+    // A key must not act on the page behind a dialog.
+    const modalOpen = ui.paletteOpen || document.querySelector('[aria-modal="true"]') !== null
 
     if (
         event.key.toLowerCase() === 'g' &&
@@ -58,14 +60,7 @@ function onKeydown(event: KeyboardEvent) {
     }
 
     // E opens the open artifact in VS Code, the shortcut its button and menu item show.
-    if (
-        event.key.toLowerCase() === 'e' &&
-        plainKey &&
-        !event.repeat &&
-        !typing &&
-        !ui.paletteOpen &&
-        ui.openArtifactPath
-    ) {
+    if (event.key.toLowerCase() === 'e' && plainKey && !event.repeat && !typing && !modalOpen && ui.openArtifactPath) {
         if (projectStore.project?.editorAvailable) void ui.openInEditor(`data/${ui.openArtifactPath}`)
     }
 }

@@ -15,6 +15,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
 import { api, ApiRequestError, subscribeToServerEvents } from '@web/api/api.client'
+import { createArtifactLookup, gitStatusByArtifact, groupGitChanges } from '@web/utils/git-changes'
 
 export const areaLabels: Record<AreaId, string> = {
     crm: 'Zoho CRM',
@@ -47,8 +48,14 @@ export const useProjectStore = defineStore('project', () => {
     /** Read on load, after every pull and when the tab gets focus again, since commits happen outside the page. */
     const git = ref<GitState>({ available: false })
 
+    let gitRequest = 0
+
+    /** Only the newest answer counts: focus, the popover and a finished pull can ask at once. */
     async function loadGit() {
-        git.value = await api.getGit().catch(() => ({ available: false as const }))
+        const request = ++gitRequest
+        const state = await api.getGit().catch(() => ({ available: false as const }))
+        if (request !== gitRequest) return
+        git.value = state
         // Changed files are shown as artifacts, which needs the index.
         if (git.value.available && git.value.changes.length && !artifactIndex.value) await loadArtifactIndex()
     }
@@ -56,6 +63,15 @@ export const useProjectStore = defineStore('project', () => {
     async function loadArtifactIndex() {
         artifactIndex.value = await api.getArtifacts()
     }
+
+    const findArtifact = computed(() => createArtifactLookup(artifactIndex.value ?? [], groups.value))
+    const gitSections = computed(() =>
+        git.value.available ? groupGitChanges(git.value.changes, findArtifact.value, groups.value) : []
+    )
+    /** By the artifact's file relative to `data/`, for the uncommitted mark in its head. */
+    const gitStatuses = computed(() =>
+        git.value.available ? gitStatusByArtifact(git.value.changes, findArtifact.value) : new Map()
+    )
 
     const currentRun = computed(() => runs.value.find((run) => run.status === 'running') ?? null)
     const latestRun = computed(() => runs.value[0] ?? null)
@@ -197,6 +213,9 @@ export const useProjectStore = defineStore('project', () => {
         loadPullRecords,
         git,
         loadGit,
+        findArtifact,
+        gitSections,
+        gitStatuses,
         currentRun,
         latestRun,
         load,

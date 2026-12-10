@@ -10,7 +10,6 @@ import { useProjectStore } from '@web/stores/project.store'
 import { useUiStore } from '@web/stores/ui.store'
 import { groupIcon } from '@web/utils/group-icons'
 import { crmNavigation, pullGroupIdsOf, studioScreens } from '@web/utils/navigation'
-import { groupGitChanges } from '@web/utils/git-changes'
 import { artifactKindLabel, readRecentArtifacts } from '@web/utils/recent-artifacts'
 import { formatCount, formatTimeAgo } from '@web/utils/time.utils'
 
@@ -176,9 +175,7 @@ function logTabOf(recordId: string) {
 }
 
 const git = computed(() => (projectStore.git.available ? projectStore.git : null))
-const gitSections = computed(() =>
-    git.value ? groupGitChanges(git.value.changes, projectStore.artifactIndex ?? [], projectStore.groups) : []
-)
+const gitSections = computed(() => projectStore.gitSections)
 const gitPreviewLimit = 3
 
 const builtServices = computed(() => projectStore.docsServices.filter((service) => service.built).length)
