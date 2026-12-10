@@ -24,6 +24,13 @@ export const workspaceSourceDirName = 'src'
 
 export const logsDirName = 'logs'
 
+/** What each pull changed, one JSON file per run; kept with the logs because it is history, not a snapshot. */
+export const pullChangesDirName = 'pulls'
+
+export function resolvePullChangesPath(projectPath: string): string {
+    return join(projectPath, logsDirName, pullChangesDirName)
+}
+
 /** Migrations are written by hand, so they sit at the project root rather than among the snapshots in `data/`. */
 export const migrationsDirName = 'migrations'
 

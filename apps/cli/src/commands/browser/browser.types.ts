@@ -23,6 +23,14 @@ export type ArtifactGroupSummary = {
     pulledAt: string | null
 }
 
+/** One artifact in the page's global search; `path` is the artifact's file, relative to the project's `data/`. */
+export type ArtifactIndexEntry = {
+    area: AreaId
+    group: string
+    name: string
+    path: string
+}
+
 /** Authorized means a refresh token is stored; whether Zoho still accepts it shows on the next request. */
 export type AuthStatus = 'authorized' | 'missing'
 
@@ -87,6 +95,8 @@ export type PullRun = {
     finishedAt: string | null
     /** The pull failed because the project has no usable tokens; logging in again should fix it. */
     authRequired: boolean
+    /** Id of the change record the run saved, for `GET /api/pulls/changes?run=<id>`; null until the run finishes. */
+    changesId: string | null
 }
 
 export type LoginState =
@@ -159,3 +169,11 @@ export type WidgetCall = {
 }
 
 export type { ApiDocsServiceSummary, ApiOperationCard, ApiOperationEntry, ApiOperationField } from '@zoho-studio/docs'
+
+export type {
+    PullChangeItem,
+    PullChangeRecord,
+    PullChangeSource,
+    PullChangeStatus,
+    PullGroupChanges,
+} from '@zoho-studio/core'

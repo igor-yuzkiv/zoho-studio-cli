@@ -62,9 +62,8 @@ export const artifactListConfigs: Record<string, ArtifactListConfig> = {
             const fileName = typeof value.file_name === 'string' ? value.file_name : null
 
             // Compressed bundles are binary; only readable text is offered as source.
-            return fileName && /\.(js|css|html|json|txt|svg)$/.test(fileName) ? `${directory}/${fileName}` : null
+            return fileName && /\.(js|mjs|css|html|json|txt|svg|md)$/.test(fileName) ? `${directory}/${fileName}` : null
         },
-        sourceLanguage: 'javascript',
         sectionOf: sectionFromFolder,
     },
 }

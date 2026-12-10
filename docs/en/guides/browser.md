@@ -18,9 +18,10 @@ The app runs until you press Ctrl+C in the terminal. It is reachable only from y
 - **Pull again** any group; the page shows the progress and the same summary the command prints.
   One pull runs at a time.
 - **Read the log** of every command, newest first, at the bottom of the overview.
-- **Log in** from the status bar when the project is not logged in yet, the same way as
+- **Find anything** with `Ctrl+K` (`⌘K` on macOS): an artifact of any group, an API operation, or a command such as a pull, logging in, or switching the theme.
+- **Log in** from the header when the project is not logged in yet, the same way as
   `zoho-studio login`.
-- **Look up Zoho APIs** in **Docs**: the operations of CRM, Desk, WorkDrive, Books and Inventory,
+- **Look up Zoho APIs** in **API docs**: the operations of CRM, Desk, WorkDrive, Books and Inventory,
   searchable, each with its scopes, parameters, body and error codes — the
   [agent docs](agent-docs.md) `bun run setup` installed.
 

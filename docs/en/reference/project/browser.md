@@ -18,12 +18,31 @@ The server listens on `127.0.0.1` only. It can run pulls with the project's stor
 is never reachable from other machines, and it answers only its own page: a request from another
 site open in the same browser, or one addressed to another host name, is refused. It keeps running until you stop it with Ctrl+C.
 
+## The window
+
+The sidebar on the left lists the project's groups under **Zoho CRM**, sorted into Data model, Automation, Client scripts and Access, and the tool's own screens under **Studio**: Widgets, API docs and Pull history. Groups that only make sense together are one item with sub-items: **Workflows** holds Rules and Actions, **Client scripts** holds Scripts and Static resources, and **API docs** holds one sub-item per service. Each item shows how many artifacts its group holds, or `not pulled` for a group that was never pulled. **Collapse** at the bottom leaves only the icons; hovering an icon shows its name and its sub-items. The page remembers a collapsed menu.
+
+The header shows the organization type (`sandbox` or `production`), where you are, the search, and on the right: when the open group was pulled, **Pull** for that group (with a menu when the screen covers several groups, such as Workflows or Modules), the last pull's state, the login state, and the theme switch. `Ctrl+K` (`⌘K` on macOS) or a click on the search opens a palette that finds artifacts by name in every group, API operations, and commands.
+
+Every group screen is a list and the open artifact. `/` focuses the list filter; the arrow keys, Home and End move through the list; dragging the list's right edge changes its width, which the page remembers per screen. The address holds the open artifact and tab (`?path=…&tab=…`), so a reload or Back returns to them, and opening another artifact keeps the tab. The artifact's head shows its API name and name, each with a copy button; its `⋯` menu copies the absolute path, the path relative to `data/`, the name and the API name, and for a group pulled per module, pulls that group for the artifact's module. The details on the right list its metadata and its file.
+
 ## Pulling from the page
 
 A pull started from the page runs the same code as the matching `z-crm:*:pull` command, with the same options and the same files written. Only one pull runs
 at a time: the pulls share the project folders and the token store, so a second one is refused
 until the first finishes. The page shows the progress and, at the end, the same summary the
 command prints.
+
+## What a pull changed
+
+Every pull — started from the page or run as a `z-crm:*:pull` command — records which artifacts it added, changed and removed, so the page can show what the last pull changed. The record compares the group's files on disk before and after the pull; it does not read the reports in `changes/zoho-crm/`.
+
+- **One artifact is one matched file** of its group: `<name>.metadata.json` of a module, one `.json` of a field, layout, workflow rule, blueprint and the rest.
+- **A function, a client script and a static resource own their folder.** Such an artifact counts as changed when any file directly in its folder changed, so an edited `.deluge` or `.js` shows up even when its `.metadata.json` stayed the same.
+- **Changed means different content.** The CLI hashes each file, so a file rewritten with the same content is not a change.
+- **The whole group is compared,** also when `--module` or `--type` narrows the pull.
+
+The records are JSON files in `logs/pulls/`, one per run, and the CLI keeps the newest 50. A pull that changed nothing still gets a record, with empty lists; a failed pull gets one with `status: "failed"`, because it may have written part of its files. If the record cannot be written, the pull still finishes with its own result, without a record. The format is described in [ADR 0004](../../adr/0004-pull-change-records-in-logs-pulls.md).
 
 ## The log
 
@@ -33,7 +52,7 @@ opens to show the rest of its fields.
 
 ## Logging in from the page
 
-The status bar shows whether the project has a refresh token stored, with a button that opens the
+The header shows whether the project has a refresh token stored, with a button that opens the
 same login as [`zoho-studio login`](login.md). The dialog asks which credential profile to
 log in with. The last entry of the profile list creates a new
 profile from a name, a client id, and a client secret before the login starts.
@@ -52,9 +71,9 @@ lists every SDK call with its arguments and answer as the widget makes it, and s
 The widget runs on a second port, picked when the first widget is opened, so its code cannot call
 this server's API.
 
-## Docs
+## API docs
 
-The **Docs** tab shows the [agent docs](../../guides/agent-docs.md) that `bun run setup` built. The services across the top show how many operations each holds; a service whose docs are not built is greyed out. Without a search the list holds every operation of the service; a search finds operations holding every word, across all services, the same way as [`docs:api:search`](../docs/api-search.md), up to 200 of them. Picking an operation shows its card, as [`docs:api:show`](../docs/api-show.md) prints it: scopes, parameters, the body, and the answers with their error codes. **Copy id** copies the operation id; for the CRM the card ends with the path to Zoho's markdown of the operation. The tab only reads the built docs: they are updated by `bun run setup`, not from the page.
+The **API docs** screen shows the [agent docs](../../guides/agent-docs.md) that `bun run setup` built. The services are sub-items of **API docs** in the sidebar, each with how many operations it holds; a service whose docs are not built is not listed. Without a search the list holds every operation of the service; a search finds operations holding every word, across all services, the same way as [`docs:api:search`](../docs/api-search.md), up to 200 of them. Picking an operation shows its card, as [`docs:api:show`](../docs/api-show.md) prints it: scopes, parameters, the body, and the answers with their error codes. **Copy id** copies the operation id; for the CRM the card ends with the path to Zoho's markdown of the operation. The screen only reads the built docs: they are updated by `bun run setup`, not from the page.
 
 ## Running from source
 
@@ -75,6 +94,15 @@ bun run dev -- browser --port 4321 --no-open   # inside a project folder
 bun run dev:web                                # in this repository
 ```
 
+### E2E tests
+
+`bun run test:e2e` builds the page and runs the Playwright tests in `tests/e2e/` against a server on port 4799 (`E2E_PORT` changes it). The server opens a throwaway project with fictional data and a throwaway credentials home, so the tests never reach Zoho: there are no tokens, and a pull fails before any request is sent. Screenshots, traces, and the HTML report go to `temp/e2e/`, which git ignores. The tests are not part of `bun run check`, because they need a browser that `bun install` does not download; install it once:
+
+```bash
+bunx playwright install chromium
+bun run test:e2e
+```
+
 ## HTTP API
 
 The page talks to the server over JSON; a `POST` must send `Content-Type: application/json`. Paths are relative to the project's `data/`; a path that
@@ -84,11 +112,15 @@ would leave `data/` is refused.
 |---|---|
 | `GET /api/project` | project name and paths, the stored organization, whether a refresh token is stored |
 | `GET /api/groups` | every artifact group with its pull command, options, folder, artifact count and newest file time |
+| `GET /api/artifacts` | every artifact of every group by its file — group, name, path — for the search |
 | `GET /api/tree?path=&depth=` | the files and folders below a path |
 | `GET /api/file?path=` | one file as it is on disk, always as plain text |
 | `GET /api/json?path=` | every JSON file below a path, parsed, keyed by its path |
 | `GET /api/pulls` | the recent pulls, newest first |
 | `POST /api/pulls` | starts a pull: `{ "area": "crm", "group": "fields", "options": { "module": "Leads" } }`; `409` while another one runs |
+| `GET /api/pulls/changes` | the recorded pull changes, newest first, up to 50 |
+| `GET /api/pulls/changes?run=<id>` | one change record by its id — `changesId` of a pull run; `404` when there is none |
+| `GET /api/pulls/changes/latest` | the newest change record, or `null` before the first pull |
 | `GET /api/logs?before=&limit=` | the project log, newest first, a page at a time; `nextCursor` reads the older page |
 | `GET /api/login` | the state of the login started from the page |
 | `GET /api/profiles` | the stored credential profiles, name and client id only |

@@ -2,8 +2,14 @@ import { basename } from 'node:path'
 
 import { resolveWorkspaceOrganizationPath, resolveWorkspaceDataPath } from '@zoho-studio/core'
 import { addProfile, listProfiles, readConnection } from '@zoho-studio/core'
-import { getProjectSettings } from '@zoho-studio/core'
-import { apiDocsServices, findApiOperations, listApiOperations, searchApiOperations, summarizeApiDocs } from '@zoho-studio/docs'
+import { getProjectSettings, listPullChangeRecords, readPullChangeRecord } from '@zoho-studio/core'
+import {
+    apiDocsServices,
+    findApiOperations,
+    listApiOperations,
+    searchApiOperations,
+    summarizeApiDocs,
+} from '@zoho-studio/docs'
 import { workflowActionTypes } from '@zoho-studio/zoho-crm/workflow-action'
 import {
     listLocalWidgets,
@@ -13,7 +19,7 @@ import {
 } from '@zoho-studio/zoho-crm/widget'
 
 import { readFileTree, readJsonBundle, resolveRequestedPath } from './artifact-files.service'
-import { artifactGroups, findArtifactGroup, summarizeArtifactGroup } from './artifact-groups.service'
+import { artifactGroups, findArtifactGroup, listGroupArtifacts, summarizeArtifactGroup } from './artifact-groups.service'
 import type {
     ApiError,
     AuthStatus,
@@ -42,7 +48,7 @@ const maxTreeDepth = 8
 const maxLogPageSize = 500
 
 export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserServerOptions) {
-    const pullRunner = new PullRunner()
+    const pullRunner = new PullRunner(projectPath)
     const loginSession = new LoginSession()
     let widgetEmulator: WidgetEmulator | null = null
 
@@ -60,6 +66,11 @@ export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserS
             '/api/groups': async () =>
                 Response.json(
                     await Promise.all(artifactGroups.map((group) => summarizeArtifactGroup(projectPath, group)))
+                ),
+
+            '/api/artifacts': async () =>
+                Response.json(
+                    (await Promise.all(artifactGroups.map((group) => listGroupArtifacts(projectPath, group)))).flat()
                 ),
 
             '/api/tree': async (request) => {
@@ -107,6 +118,21 @@ export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserS
                     }
                 },
             },
+
+            '/api/pulls/changes': async (request) => {
+                const runId = new URL(request.url).searchParams.get('run')
+
+                if (runId === null) {
+                    return Response.json(await listPullChangeRecords(projectPath))
+                }
+
+                const record = await readPullChangeRecord(projectPath, runId)
+
+                return record ? Response.json(record) : apiError('Not found', 404)
+            },
+
+            '/api/pulls/changes/latest': async () =>
+                Response.json((await listPullChangeRecords(projectPath))[0] ?? null),
 
             '/api/logs': async (request) => {
                 const url = new URL(request.url)
@@ -173,7 +199,10 @@ export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserS
                 }
 
                 try {
-                    if (query) return Response.json(await searchApiOperations(query.split(/\s+/), { service, limit: docsSearchLimit }))
+                    if (query)
+                        return Response.json(
+                            await searchApiOperations(query.split(/\s+/), { service, limit: docsSearchLimit })
+                        )
                     if (!service) return apiError('Pass a service or a query', 400)
                     return Response.json(await listApiOperations(service))
                 } catch (error) {
@@ -184,7 +213,8 @@ export function startBrowserServer({ projectPath, port, resolveAsset }: BrowserS
             '/api/docs/api/operation': async (request) => {
                 const url = new URL(request.url)
                 const service = url.searchParams.get('service') ?? ''
-                if (!apiDocsServices.some((candidate) => candidate.name === service)) return apiError(`Unknown service "${service}"`, 400)
+                if (!apiDocsServices.some((candidate) => candidate.name === service))
+                    return apiError(`Unknown service "${service}"`, 400)
 
                 try {
                     const [card] = await findApiOperations(url.searchParams.get('id') ?? '', { service })

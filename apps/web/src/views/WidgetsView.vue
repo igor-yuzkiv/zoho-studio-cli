@@ -93,7 +93,7 @@ onBeforeUnmount(() => window.removeEventListener('message', onHarnessMessage))
                 :key="widget.name"
                 type="button"
                 class="w-full rounded-md px-2 py-1.5 text-left hover:bg-hover"
-                :class="selected?.name === widget.name && '!bg-accent !text-white'"
+                :class="selected?.name === widget.name && '!bg-accent !text-on-accent'"
                 @click="select(widget)"
             >
                 <div class="truncate font-medium">{{ widget.name }}</div>
@@ -117,7 +117,7 @@ onBeforeUnmount(() => window.removeEventListener('message', onHarnessMessage))
             <div
                 v-if="status"
                 class="border-b border-line px-4 py-1.5 text-xs"
-                :class="status.kind === 'error' ? 'bg-red-50 text-red-800' : 'text-muted'"
+                :class="status.kind === 'error' ? 'bg-err-soft text-err' : 'text-muted'"
             >
                 {{ status.message }}
             </div>
@@ -126,7 +126,7 @@ onBeforeUnmount(() => window.removeEventListener('message', onHarnessMessage))
                 :key="session.id"
                 ref="harness"
                 :src="session.url"
-                class="min-h-0 w-full flex-1 border-0 bg-white"
+                class="min-h-0 w-full flex-1 border-0 bg-surface"
                 :title="`${selected?.name} widget`"
             />
             <EmptyState
@@ -147,7 +147,7 @@ onBeforeUnmount(() => window.removeEventListener('message', onHarnessMessage))
                         class="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-hover"
                         @click="expandedCall = expandedCall === index ? null : index"
                     >
-                        <span class="size-1.5 shrink-0 rounded-full" :class="call.ok ? 'bg-green-600' : 'bg-red-600'" />
+                        <span class="size-1.5 shrink-0 rounded-full" :class="call.ok ? 'bg-ok' : 'bg-err'" />
                         <span class="truncate">{{ call.method }}</span>
                         <span class="ml-auto shrink-0 opacity-60">{{ call.at.slice(11, 19) }}</span>
                     </button>
@@ -178,7 +178,7 @@ onBeforeUnmount(() => window.removeEventListener('message', onHarnessMessage))
                     class="rounded-md border border-line bg-surface p-1.5 font-mono text-xs"
                     aria-label="Event data (JSON)"
                 />
-                <p v-if="eventError" class="text-xs text-red-700">{{ eventError }}</p>
+                <p v-if="eventError" class="text-xs text-err">{{ eventError }}</p>
                 <AppButton size="sm" @click="sendEvent">Send</AppButton>
             </form>
         </aside>

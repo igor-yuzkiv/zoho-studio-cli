@@ -16,7 +16,12 @@
     --color-line: var(--zs-line);
     --color-accent: var(--zs-accent);
     --color-accent-soft: var(--zs-accent-soft);
+    --color-on-accent: var(--zs-on-accent);
     --color-crm: var(--zs-crm);
+    --color-studio: var(--zs-studio);
+    --color-err-soft: var(--zs-err-soft);
+    --color-warn-soft: var(--zs-warn-soft);
+    --color-overlay: var(--zs-overlay);
     --color-ok: var(--zs-ok);
     --color-warn: var(--zs-warn);
     --color-err: var(--zs-err);
@@ -38,10 +43,15 @@
     --zs-line: #e4e4e7;
     --zs-accent: #ea580c;
     --zs-accent-soft: rgb(234 88 12 / 0.1);
+    --zs-on-accent: #ffffff;
     --zs-crm: #0284c7;
+    --zs-studio: #7c3aed;
     --zs-ok: #16a34a;
     --zs-warn: #a16207;
+    --zs-warn-soft: #fef3c7;
     --zs-err: #dc2626;
+    --zs-err-soft: #fef2f2;
+    --zs-overlay: rgb(0 0 0 / 0.55);
     --zs-code-keyword: #7e22ce;
     --zs-code-string: #15803d;
     --zs-code-function: #0369a1;
@@ -51,25 +61,31 @@
 
 [data-theme='dark'] {
     color-scheme: dark;
-    --zs-bg: #09090b;
-    --zs-surface: #111114;
-    --zs-surface-2: #18181c;
-    --zs-hover: #1f1f24;
-    --zs-fg: #f4f4f5;
-    --zs-muted: #a1a1aa;
-    --zs-faint: #71717a;
-    --zs-line: #26262b;
+    /* Dark grey rather than black, with secondary text bright enough to read; see design/README.md. */
+    --zs-bg: #25262b;
+    --zs-surface: #2e3036;
+    --zs-surface-2: #34363c;
+    --zs-hover: #383a41;
+    --zs-fg: #f2f2f4;
+    --zs-muted: #c9cad1;
+    --zs-faint: #a3a5ae;
+    --zs-line: #43454d;
     --zs-accent: #f97316;
-    --zs-accent-soft: rgb(249 115 22 / 0.12);
-    --zs-crm: #38bdf8;
-    --zs-ok: #4ade80;
-    --zs-warn: #facc15;
-    --zs-err: #f87171;
-    --zs-code-keyword: #c084fc;
-    --zs-code-string: #86efac;
-    --zs-code-function: #7dd3fc;
-    --zs-code-comment: #71717a;
-    --zs-code-number: #fdba74;
+    --zs-accent-soft: #4a2a17;
+    --zs-on-accent: #ffffff;
+    --zs-crm: #4cc3ff;
+    --zs-studio: #b79cff;
+    --zs-ok: #5ee08a;
+    --zs-warn: #f5c84b;
+    --zs-warn-soft: #463a1c;
+    --zs-err: #ff8080;
+    --zs-err-soft: #4a2427;
+    --zs-overlay: rgb(0 0 0 / 0.6);
+    --zs-code-keyword: #d8a8ff;
+    --zs-code-string: #8fdc9a;
+    --zs-code-function: #8cc4ff;
+    --zs-code-comment: #a3a5ae;
+    --zs-code-number: #ffb57a;
 }
 
 @layer base {
@@ -151,5 +167,32 @@
 }
 
 .nav-link {
-    @apply relative flex h-9 shrink-0 items-center gap-2.5 rounded-md text-[13px] text-muted transition-colors hover:bg-hover hover:text-fg;
+    @apply relative flex h-[30px] shrink-0 items-center gap-2.5 rounded-md text-[13px] text-muted transition-colors hover:bg-hover hover:text-fg;
+}
+
+/* The open screen: soft accent on a top item, solid accent on a sub-item (design/README.md, "Sidebar"). */
+.nav-link-active {
+    @apply bg-accent-soft font-semibold text-accent hover:bg-accent-soft hover:text-accent;
+}
+
+.nav-link-selected {
+    @apply bg-accent text-on-accent hover:bg-accent hover:text-on-accent;
+}
+
+.not-pulled {
+    @apply shrink-0 rounded-full border border-warn/40 px-1.5 text-[10px] leading-4 text-warn;
+}
+
+.sidebar-section {
+    @apply flex w-full items-center gap-1.5 px-2 pt-3.5 pb-1 text-[11px] font-semibold tracking-wider text-faint uppercase;
+}
+
+/* Main content and the details rail; on narrow windows the rail moves below. */
+.detail-body {
+    @apply grid items-start gap-4 px-5 py-4;
+    grid-template-columns: minmax(0, 1fr);
+
+    @media (width >= 1100px) {
+        grid-template-columns: minmax(0, 1fr) 260px;
+    }
 }

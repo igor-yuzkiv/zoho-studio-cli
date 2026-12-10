@@ -4,6 +4,7 @@ import type {
     ApiOperationCard,
     ApiOperationEntry,
     ArtifactGroupSummary,
+    ArtifactIndexEntry,
     CreateProfileRequest,
     FileEntry,
     JsonBundle,
@@ -50,6 +51,9 @@ function withPath(endpoint: string, path: string, extra: Record<string, string> 
 export const api = {
     getProject: () => request<ProjectInfo>('api/project'),
     getGroups: () => request<ArtifactGroupSummary[]>('api/groups'),
+    getArtifacts: () => request<ArtifactIndexEntry[]>('api/artifacts'),
+    searchApiOperations: (query: string) =>
+        request<ApiOperationEntry[]>(`api/docs/api/operations?${new URLSearchParams({ q: query })}`),
     getApiDocsServices: () => request<ApiDocsServiceSummary[]>('api/docs/api/services'),
     getApiOperations: (service: string, query: string) =>
         request<ApiOperationEntry[]>(`api/docs/api/operations?${new URLSearchParams(query ? { service, q: query } : { service })}`),
