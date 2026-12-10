@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FileEntry } from '@cli/commands/browser/browser.types'
-import { ArrowDown, ArrowUp, Box, Check } from '@lucide/vue'
+import { ArrowDown, ArrowUp, Box, Check, ChevronRight } from '@lucide/vue'
 import { computed, reactive, ref, watch } from 'vue'
 
 import { api } from '@web/api/api.client'
@@ -333,11 +333,11 @@ const columns: { id: FieldColumn; label: string }[] = [
                             :aria-expanded="expandedWorkflows.has(workflow.path)"
                             @click="toggleWorkflow(workflow.path)"
                         >
-                            <span
-                                class="w-3.5 text-faint transition-transform"
+                            <ChevronRight
+                                :size="14"
+                                class="text-faint transition-transform"
                                 :class="expandedWorkflows.has(workflow.path) && 'rotate-90'"
-                                >›</span
-                            >
+                            />
                             {{ workflow.value.name }}
                             <span class="text-xs font-normal text-faint">
                                 {{ workflow.value.execute_when?.type?.replace(/_/g, ' ') }}

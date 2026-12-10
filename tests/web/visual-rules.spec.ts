@@ -5,7 +5,7 @@ const webSourcePath = join(import.meta.dir, '../../apps/web/src')
 const paletteColor =
     /\b(?:bg|text|border|ring|fill|stroke|outline|divide)-(?:red|green|blue|yellow|amber|orange|sky|violet|purple|gray|zinc|slate|neutral|stone|emerald|lime|rose|pink|indigo|cyan|teal|white|black)\b/
 const hexColor = /#[0-9a-fA-F]{3,8}\b/
-const iconGlyph = /[↓↑▾▸▶✓✕⧉●⋯]/
+const iconGlyph = /[↓↑▾▸▶▼▲✓✗✕×⧉●⋯⌄›⇅]/
 
 async function readComponents(): Promise<[string, string][]> {
     const files: [string, string][] = []

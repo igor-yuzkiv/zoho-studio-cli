@@ -1,5 +1,4 @@
-import { mkdtemp, realpath } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { credentialsHomeEnvName } from '@zoho-studio/core'
@@ -17,11 +16,17 @@ import { writeFixtureProject } from './fixture-project'
  */
 const port = Number(process.env.E2E_PORT ?? 4799)
 
-const home = await realpath(await mkdtemp(join(tmpdir(), 'zoho-studio-e2e-home-')))
+// Kept in the git-ignored temp/e2e/ and wiped on the next start: Playwright may stop the server
+// without a signal it can handle, so cleaning up on exit is not reliable.
+const serverRoot = join(import.meta.dir, '../../../temp/e2e/server')
+await rm(serverRoot, { recursive: true, force: true })
+await mkdir(serverRoot, { recursive: true })
+
+const home = await realpath(await mkdtemp(join(serverRoot, 'home-')))
 process.env[credentialsHomeEnvName] = home
 await writeApiDocsFixtures(join(home, 'references'), { build: true })
 
-const projectPath = await realpath(await mkdtemp(join(tmpdir(), 'zoho-studio-e2e-')))
+const projectPath = await realpath(await mkdtemp(join(serverRoot, 'project-')))
 await writeFixtureProject(projectPath)
 process.chdir(projectPath)
 
