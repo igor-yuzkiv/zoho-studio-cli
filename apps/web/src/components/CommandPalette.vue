@@ -36,6 +36,8 @@ const activeIndex = ref(0)
 const operations = ref<ApiOperationEntry[]>([])
 const input = ref<HTMLInputElement | null>(null)
 let searchTimer: ReturnType<typeof setTimeout> | undefined
+/** Focus goes back where it was when the palette closes. */
+let focusBeforeOpen: HTMLElement | null = null
 
 function close() {
     ui.paletteOpen = false
@@ -190,8 +192,12 @@ watch(query, (value) => {
 watch(
     () => ui.paletteOpen,
     async (open) => {
-        if (!open) return
+        if (!open) {
+            focusBeforeOpen?.focus()
+            return
+        }
 
+        focusBeforeOpen = document.activeElement instanceof HTMLElement ? document.activeElement : null
         query.value = ''
         operations.value = []
         if (!projectStore.artifactIndex) void projectStore.loadArtifactIndex()
@@ -232,6 +238,7 @@ function startsSection(index: number) {
                 @keydown.down.prevent="move(1)"
                 @keydown.up.prevent="move(-1)"
                 @keydown.enter.prevent="runActive"
+                @keydown.tab.prevent
             >
                 <div class="flex items-center gap-2 border-b border-line px-3.5 py-3">
                     <Search :size="16" class="text-faint" />
@@ -242,7 +249,8 @@ function startsSection(index: number) {
                         placeholder="Search artifacts, API operations, commands"
                         aria-label="Search artifacts, API operations, commands"
                         role="combobox"
-                        aria-expanded="true"
+                        :aria-expanded="options.length > 0"
+                        :aria-activedescendant="options.length ? `palette-option-${activeIndex}` : undefined"
                         aria-controls="palette-options"
                     />
                     <kbd class="rounded border border-line px-1 font-mono text-[10.5px] text-faint">Esc</kbd>
@@ -257,6 +265,7 @@ function startsSection(index: number) {
                             {{ option.section }}
                         </li>
                         <li
+                            :id="`palette-option-${index}`"
                             role="option"
                             :aria-selected="index === activeIndex"
                             :data-palette-active="index === activeIndex"
