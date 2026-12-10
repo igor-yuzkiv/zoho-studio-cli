@@ -29,6 +29,8 @@ const operations = ref<ApiOperationEntry[]>([])
 const selected = ref<ApiOperationCard | null>(null)
 const error = ref<string | null>(null)
 let searchTimer: ReturnType<typeof setTimeout> | undefined
+/** Only the newest list request may write the list; a slower older answer is dropped. */
+let operationsRequest = 0
 
 function errorText(value: unknown): string {
     return value instanceof Error ? value.message : String(value)
@@ -36,19 +38,23 @@ function errorText(value: unknown): string {
 
 async function loadOperations() {
     if (!activeService.value) return
+    const request = ++operationsRequest
     error.value = null
     operationsLoading.value = true
     try {
-        operations.value = await api.getApiOperations(activeService.value, query.value.trim())
+        const loaded = await api.getApiOperations(activeService.value, query.value.trim())
+        if (request !== operationsRequest) return
+        operations.value = loaded
         const requested =
             operations.value.find((operation) => operation.operationId === requestedOperation.value) ??
             (selected.value ? undefined : operations.value[0])
         if (requested && selected.value?.operationId !== requested.operationId) void select(requested)
     } catch (value) {
+        if (request !== operationsRequest) return
         error.value = errorText(value)
         operations.value = []
     } finally {
-        operationsLoading.value = false
+        if (request === operationsRequest) operationsLoading.value = false
     }
 }
 
@@ -70,7 +76,8 @@ async function select(operation: ApiOperationEntry) {
     requestedOperation.value = operation.operationId
     operationLoading.value = true
     try {
-        selected.value = await api.getApiOperation(operation.service, operation.operationId)
+        const loaded = await api.getApiOperation(operation.service, operation.operationId)
+        if (requestedOperation.value === operation.operationId) selected.value = loaded
     } catch (value) {
         error.value = errorText(value)
     } finally {
@@ -134,10 +141,17 @@ onMounted(async () => {
             :item-count="operations.length"
             :loading="operationsLoading"
             :error="error"
-            :empty-message="query.trim() ? `No operation holds every word of “${query.trim()}”.` : 'This service has no operations.'"
+            :empty-message="
+                query.trim() ? `No operation holds every word of “${query.trim()}”.` : 'This service has no operations.'
+            "
         >
             <template #list>
-                <ExplorerSection v-for="[resource, entries] in resources" :key="resource" :title="resource" :count="entries.length">
+                <ExplorerSection
+                    v-for="[resource, entries] in resources"
+                    :key="resource"
+                    :title="resource"
+                    :count="entries.length"
+                >
                     <ExplorerItem
                         v-for="operation in entries"
                         :key="`${operation.method} ${operation.path} ${operation.operationId}`"

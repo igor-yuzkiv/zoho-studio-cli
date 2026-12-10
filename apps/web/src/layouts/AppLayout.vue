@@ -27,7 +27,14 @@ function onKeydown(event: KeyboardEvent) {
     const plainKey = !event.ctrlKey && !event.metaKey && !event.altKey
 
     // E opens the open artifact in VS Code, the shortcut its button and menu item show.
-    if (event.key.toLowerCase() === 'e' && plainKey && !typing && !ui.paletteOpen && ui.openArtifactPath) {
+    if (
+        event.key.toLowerCase() === 'e' &&
+        plainKey &&
+        !event.repeat &&
+        !typing &&
+        !ui.paletteOpen &&
+        ui.openArtifactPath
+    ) {
         if (projectStore.project?.editorAvailable) void ui.openInEditor(`data/${ui.openArtifactPath}`)
     }
 }

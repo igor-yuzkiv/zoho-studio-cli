@@ -60,7 +60,10 @@ export function ruleActionsRelation(rule: WorkflowRule, actionsBundle: JsonBundl
 }
 
 /** Action → the rules that run it. */
-export function actionRulesRelation(action: BundleEntry<WorkflowActionRecord>, rulesBundle: JsonBundle | null): Relation {
+export function actionRulesRelation(
+    action: BundleEntry<WorkflowActionRecord>,
+    rulesBundle: JsonBundle | null
+): Relation {
     return {
         title: 'Used in rules',
         empty: 'No pulled rule runs this action.',
@@ -101,18 +104,25 @@ export function functionCallersRelations(
         {
             title: 'Used by rules',
             empty: 'No pulled rule runs it.',
-            links: rules.filter((link, index) => rules.findIndex((other) => other.label === link.label) === index),
+            links: rules.filter(
+                (link, index) =>
+                    rules.findIndex((other) => JSON.stringify(other.to) === JSON.stringify(link.to)) === index
+            ),
         },
     ]
 }
 
 /** Function action → the function it runs, linked when it was pulled. */
-export function actionFunctionRelation(action: WorkflowActionRecord, functionsBundle: JsonBundle | null): Relation | null {
+export function actionFunctionRelation(
+    action: WorkflowActionRecord,
+    functionsBundle: JsonBundle | null
+): Relation | null {
     if (!action.function) return null
 
-    const target = bundleEntries<{ id?: string; api_name?: string; name?: string }>(functionsBundle, '.metadata.json').find(
-        (entry) => entry.value.id === action.function?.id || entry.value.api_name === action.function?.api_name
-    )
+    const target = bundleEntries<{ id?: string; api_name?: string; name?: string }>(
+        functionsBundle,
+        '.metadata.json'
+    ).find((entry) => entry.value.id === action.function?.id || entry.value.api_name === action.function?.api_name)
 
     return {
         title: 'Runs function',
