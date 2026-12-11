@@ -12,7 +12,7 @@ Run `bun run check` before handing off a change.
 - `.claude/rules/architecture.md` — folder layout, file naming, exports, tests, CLI option style
 - `.claude/rules/git.md` — branches (`feature/*` → `develop` → `master` on release), commit format
 - `.claude/rules/documentation.md` — `docs/<en|ua>/` with guides, reference, architecture, and ADRs; both languages, only shipped behavior
-- `.claude/rules/zoho-findings.md` — record how Zoho really behaves in `zoho-findings/`
+- `.claude/rules/zoho-findings.md` — record how Zoho really behaves, and surveys of its sources, in `zoho-findings/`
 - `.claude/rules/versioning.md` — one version for the repository, releases only through `/release`
 - `.claude/rules/instructions.md` — what goes into `zoho-studio instructions` and keeping it true to the code
 - `.claude/rules/skills.md` — how skills of the plugin and of this repository are written; `write-skill` applies it

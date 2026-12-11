@@ -8,4 +8,5 @@
 ## Sources
 
 - context7 `/websites/zohocrm_dev_explore_client-script` — the ZDK API and which events exist on which page.
+- Without context7 — the Client Script pages in https://www.zoho.com/crm/developer/llms.txt ([llms-txt.md](../zoho/llms-txt.md)).
 - Zoho's OpenAPI spec of the CRM has no Client Script; it covers only the REST calls a script makes.

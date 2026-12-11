@@ -18,7 +18,7 @@ Use the sources in this order and stop at the first that answers:
 1. **`zoho-studio instructions`** — where the topic touches what the CLI does (`zoho-studio instructions z-crm`, `… z-crm:functions`, `… z-crm:widgets`). It also carries how Zoho really behaves where that differs from the documentation, as observed in real organizations; that wins over the other sources.
 2. **`zoho-studio docs:api`** — an operation of a service whose API spec is installed: `docs:api:search <words>` finds it, `docs:api:show <operationId>` gives its scopes, parameters, body and error codes, and ends with the path to Zoho's own description of the operation with the full schemas and examples (`zoho-studio instructions docs:api`). A service that is not installed — the command names how to install it; offer `/zoho-studio:setup`.
 3. **The topic's reference** (below) — the basics, and the sources of the topic: its context7 library and its documentation.
-4. **The sources the reference names.** context7, when its tools are available: ask a focused question; the answer quotes Zoho's pages with their URLs. Without context7 — the documentation address the reference gives; pages on `zohocrm.dev/explore/` and `developer.zoho.com/crm/explore/` render only in a browser and come back empty when fetched.
+4. **The sources the reference names.** context7, when its tools are available: ask a focused question; the answer quotes Zoho's pages with their URLs. Without context7 — the section's `llms.txt` from `${CLAUDE_PLUGIN_ROOT}/references/zoho/llms-txt.md`, which leads to the page as Markdown; for a section without one, the documentation address the reference gives; pages on `zohocrm.dev/explore/` and `developer.zoho.com/crm/explore/` render only in a browser and come back empty when fetched.
 
 When sources disagree, say so to the person and go by `instructions`, then `docs:api`, then the documentation. When the organization behaves unlike every source, tell the person what was sent and what Zoho answered, and record it with `/zoho-studio:findings`: that observation is worth more than any page.
 
@@ -31,6 +31,7 @@ The references are grouped as the plugin's `references/` folder is: what every Z
 | Topic | Read when | Reference | In a zoho-studio project |
 |---|---|---|---|
 | How Zoho's APIs work | calling a service, choosing a connection, scopes, domains, an authorization error, which service documents what | `${CLAUDE_PLUGIN_ROOT}/references/zoho/platform.md` | `zoho-studio z-crm:status` names the organization's data center; `docs:api` covers the services listed by `zoho-studio instructions docs:api` |
+| Zoho's `llms.txt` indexes | context7 is not available, or a detail has to be checked against the current page of the documentation | `${CLAUDE_PLUGIN_ROOT}/references/zoho/llms-txt.md` | — |
 | Deluge | writing or reading Deluge: built-ins, `zoho.<service>.*` tasks, `invokeurl` | `${CLAUDE_PLUGIN_ROOT}/references/zoho/deluge.md` | the files of a CRM function, its declaration and how Zoho treats the code — `zoho-studio instructions z-crm:functions`; `z-crm:functions:run` runs code in the organization for real |
 
 ### Zoho CRM

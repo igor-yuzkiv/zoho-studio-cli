@@ -1,0 +1,94 @@
+[
+    {
+        "id": "crm-search-v8",
+        "prompt": "Explain the Deluge integration task zoho.crm.v8.searchRecords: its exact parameters in order with their defaults, the criteria format and its limits, and any gotchas in how results are filtered.",
+        "source": "https://www.zoho.com/deluge/help/crm/search-records-V8.md",
+        "facts": [
+            "Parameters in order: module_name, criteria, page, per_page, search_value, connection.",
+            "page defaults to 1 and per_page defaults to 200; per_page can only be given together with page.",
+            "Criteria format is (field:operator:value); up to 10 criteria can be combined.",
+            "With the not_equal operator, records whose field is empty (null) are not returned.",
+            "search_value takes keys such as converted (default false) and approved (default true)."
+        ]
+    },
+    {
+        "id": "crm-bulk-create-v8",
+        "prompt": "In Deluge, how do I create many Zoho CRM records at once with zoho.crm.v8.bulkCreate? How many records per call, which CRM automations run by default, and how do I control or turn them off?",
+        "source": "https://www.zoho.com/deluge/help/crm/bulk-create-records-V8.md",
+        "facts": [
+            "Syntax: zoho.crm.v8.bulkCreate(module_name, records_value, options_map, connection), records_value is a LIST of maps.",
+            "Up to 100 records can be created per call.",
+            "options_map takes the key trigger with values workflow, approval, blueprint and orchestration.",
+            "Without options_map, approvals, blueprints and orchestration run, but workflow rules do not.",
+            "Setting trigger to an empty list stops all CRM automations."
+        ]
+    },
+    {
+        "id": "crm-upsert-v8",
+        "prompt": "How does zoho.crm.v8.upsert work in Deluge? Give the parameters, explain how it decides whether a record already exists, and what happens when several records match.",
+        "source": "https://www.zoho.com/deluge/help/crm/upsert-record-V8.md",
+        "facts": [
+            "Syntax: zoho.crm.v8.upsert(module, values, duplicate_check, connection).",
+            "duplicate_check is optional and names the fields used as the unique identifier.",
+            "Without duplicate_check, the system-defined or manually configured unique (duplicate check) fields of the module are used.",
+            "If several records share the identifier value, any one of them may be updated.",
+            "The connection parameter is mandatory in Zoho Cliq and optional elsewhere."
+        ]
+    },
+    {
+        "id": "bookings-slots",
+        "prompt": "Which Deluge task returns the free appointment slots of a Zoho Bookings service, and what are its parameters and their data types?",
+        "source": "https://www.zoho.com/deluge/help/bookings/get-available-slots.md",
+        "facts": [
+            "The task is zoho.bookings.getAvailableSlots.",
+            "Parameters in order: service_id, staff_id, date, connection.",
+            "service_id and staff_id are NUMBER; date is TEXT.",
+            "An OAuth connection with the right scopes is required for new integration tasks."
+        ]
+    },
+    {
+        "id": "bookings-create",
+        "prompt": "How do I book an appointment in Zoho Bookings from a Deluge script? Give the task, all its parameters in order, and what the customer details must contain.",
+        "source": "https://www.zoho.com/deluge/help/bookings/create-appointment.md",
+        "facts": [
+            "The task is zoho.bookings.createAppointment.",
+            "Parameters in order: service_id, appointment_date_time, customer_details, staff_id/resource_id, time_zone, is_staff, connection.",
+            "customer_details must contain name, email and phone_number.",
+            "is_staff is true to book a staff member and false to book a resource.",
+            "time_zone states the timezone of appointment_date_time."
+        ]
+    },
+    {
+        "id": "sign-download",
+        "prompt": "How do I download a signed document from Zoho Sign in Deluge? Give the task, its parameters, what it returns, and where the parameters come from.",
+        "source": "https://www.zoho.com/deluge/help/sign/download-document.md",
+        "facts": [
+            "The task is zoho.sign.downloadDocument(requestID, connection).",
+            "It returns a FILE object.",
+            "requestID comes from the request URL in Zoho Sign or from the response of zoho.sign.uploadDocument.",
+            "connection is not applicable in Zoho Creator and mandatory in Zoho Cliq."
+        ]
+    },
+    {
+        "id": "sendmail-limits",
+        "prompt": "What are the limits and restrictions of the Deluge sendmail task: attachment size, number of reply-to addresses, what happens when attachments are too large, and which From addresses are allowed?",
+        "source": "https://www.zoho.com/deluge/help/misc-statements/send-mail.md",
+        "facts": [
+            "Attachments can total at most 15 MB.",
+            "If attachments exceed the limit, the email is delivered without them (Zoho Creator adds a note that an attachment was dropped).",
+            "At most 20 reply-to addresses can be given.",
+            "The From address is restricted to Zoho system variables such as zoho.adminuserid / zoho.loginuserid or verified addresses; Gmail addresses cannot be used as sender."
+        ]
+    },
+    {
+        "id": "invokeurl-limits",
+        "prompt": "What are the limits of the Deluge invokeurl task: response timeout, maximum file size it can download, and how calls count against quotas?",
+        "source": "https://www.zoho.com/deluge/help/webhook/invokeurl-api-task.md",
+        "facts": [
+            "It throws a socket timeout error if the API takes more than 40 seconds to respond.",
+            "Outside Zoho Creator it downloads files up to 15 MB from Zoho domains and up to 5 MB from other domains.",
+            "In Zoho Creator it downloads files up to 5 MB (some older accounts still allow up to 50 MB).",
+            "Each actual execution that gets a response counts against the external calls limit, not each appearance in the script."
+        ]
+    }
+]

@@ -12,4 +12,4 @@
 
 - Zoho's OpenAPI spec of the CRM — endpoints, parameters, scopes and errors of each operation, with the full schemas and request examples next to it.
 - context7 `/websites/zoho_crm_developer_api_v8` — concepts and guides of the API; the rest of the developer docs — `/websites/zoho_crm_developer`.
-- Without context7 — https://www.zoho.com/crm/developer/docs/.
+- Without context7 — https://www.zoho.com/crm/developer/llms.txt, the index of these pages as Markdown ([llms-txt.md](../zoho/llms-txt.md)); the pages themselves — https://www.zoho.com/crm/developer/docs/.

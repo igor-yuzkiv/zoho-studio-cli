@@ -12,4 +12,4 @@
 
 - Специфікація OpenAPI CRM від Zoho — endpoints, параметри, скоупи й помилки кожної операції, з повними схемами і прикладами запитів поруч.
 - context7 `/websites/zoho_crm_developer_api_v8` — поняття й посібники API; решта документації для розробників — `/websites/zoho_crm_developer`.
-- Без context7 — https://www.zoho.com/crm/developer/docs/.
+- Без context7 — https://www.zoho.com/crm/developer/llms.txt, індекс цих сторінок у Markdown ([llms-txt.md](../zoho/llms-txt.md)); самі сторінки — https://www.zoho.com/crm/developer/docs/.
