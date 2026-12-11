@@ -68,8 +68,9 @@ const stubReturnStatements: Record<string, string> = {
 }
 
 /**
- * Zoho compiles a Deluge function only when it is declared as `<category>.<display name>`, both in
- * lower snake case — see zoho-findings/_audit/functions.md.
+ * Zoho matches the declaration `<category>.<name>` to the function ignoring case; the stub writes it
+ * in lower snake case, as Zoho's docs show — see
+ * zoho-findings/ua/services/crm/function-declaration-name-case-insensitive.md.
  */
 export function functionDeclarationName(name: string, category: string): string {
     return `${toDeclarationSegment(category)}.${toDeclarationSegment(name)}`

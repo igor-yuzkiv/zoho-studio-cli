@@ -3,7 +3,7 @@ export interface Organization {
     company_name?: string
     id?: string
     primary_email?: string
-    /** `sandbox` for a sandbox organization; see zoho-findings/_audit/organization.md. */
+    /** `sandbox` for a sandbox organization; see zoho-findings/ua/services/crm/org-type-sandbox.md. */
     type?: string
     [field: string]: unknown
 }

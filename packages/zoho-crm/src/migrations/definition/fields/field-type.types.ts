@@ -24,7 +24,10 @@ export interface BaseFieldOptions {
 export interface FieldTypeDefinition<Options extends BaseFieldOptions> {
     /** Checks the options a migration passes; a strict object, so a misspelt option is reported. */
     optionsSchema: z.ZodType<Options>
-    /** Whether Zoho accepts a `static_text` tooltip on this type — see zoho-findings/_audit/fields.md. */
+    /**
+     * Whether Zoho accepts a `static_text` tooltip on this type —
+     * see zoho-findings/ua/services/crm/static-text-tooltip-allowed-types.md.
+     */
     staticTextTooltip: boolean
     /** The type's own part of the create payload; label, API name, type and tooltip are common to all. */
     toPayload(label: string, options: Options): Record<string, unknown>
