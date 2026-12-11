@@ -9,4 +9,4 @@
 ## Sources
 
 - context7 `/websites/zoho_deluge_help` — вбудовані функції, задачі `zoho.crm.*`, `invokeurl`.
-- Без context7 — https://www.zoho.com/deluge/help/.
+- Без context7 — https://www.zoho.com/deluge/llms.txt, індекс цих сторінок у Markdown ([llms-txt.md](llms-txt.md)); самі сторінки — https://www.zoho.com/deluge/help/.

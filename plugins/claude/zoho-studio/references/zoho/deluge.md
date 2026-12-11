@@ -9,4 +9,4 @@
 ## Sources
 
 - context7 `/websites/zoho_deluge_help` — built-in functions, `zoho.crm.*` tasks, `invokeurl`.
-- Without context7 — https://www.zoho.com/deluge/help/.
+- Without context7 — https://www.zoho.com/deluge/llms.txt, the index of these pages as Markdown ([llms-txt.md](llms-txt.md)); the pages themselves — https://www.zoho.com/deluge/help/.
