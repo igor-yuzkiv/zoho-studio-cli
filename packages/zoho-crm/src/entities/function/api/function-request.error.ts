@@ -31,7 +31,7 @@ export class FunctionRequestError extends Error {
 
 /**
  * Zoho reports a rejected field inside the `functions` list, but a compilation error or an unknown
- * function at the top level — see zoho-findings/functions.md.
+ * function at the top level — see zoho-findings/_audit/functions.md.
  */
 export function toFunctionRequestError(error: unknown): unknown {
     const payload =

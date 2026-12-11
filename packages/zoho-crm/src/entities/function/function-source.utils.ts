@@ -69,7 +69,7 @@ const stubReturnStatements: Record<string, string> = {
 
 /**
  * Zoho compiles a Deluge function only when it is declared as `<category>.<display name>`, both in
- * lower snake case — see zoho-findings/functions.md.
+ * lower snake case — see zoho-findings/_audit/functions.md.
  */
 export function functionDeclarationName(name: string, category: string): string {
     return `${toDeclarationSegment(category)}.${toDeclarationSegment(name)}`
