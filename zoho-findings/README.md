@@ -4,6 +4,5 @@
 
 - [ua/services/](ua/services/README.md) — знахідки про сервіси Zoho: недокументована поведінка, баги, обмеження, обхідні шляхи; по файлу на знахідку.
 - [ua/inventory/](ua/inventory/README.md) — інвентарі джерел: специфікації API, файли llms.txt.
-- [_audit/](_audit/README.md) — давні записи, які ще чекають аудиту й переносу в `ua/`.
 
 Коли й як записувати — `.claude/rules/zoho-findings.md`.

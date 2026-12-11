@@ -11,8 +11,6 @@ holds two kinds of records:
 
 Records are written in Ukrainian, under `zoho-findings/ua/`; `ua/` leaves room for a translation
 later. File and folder names are English kebab-case, because code comments point at the paths.
-`zoho-findings/_audit/` holds the older records until they are audited and moved into `ua/`; add
-nothing there.
 
 ## When to record a finding
 
@@ -81,8 +79,9 @@ Builder міграцій відхиляє static_text на полях дати.
 
 - `service` — the folder the finding lives in.
 - `type` — `undocumented`, `bug`, `limitation` or `docs-mismatch`.
-- `status` — `current` or `outdated`; an outdated finding stays while code or a decision still
-  refers to it.
+- `status` — `current`, `needs-recheck` or `outdated`. `needs-recheck` is a finding we keep but
+  could not confirm against the code or the current docs and specs; the text says what to check in
+  Zoho. An outdated finding stays while code or a decision still refers to it.
 - `observed`, `checked` — when it was first seen and last confirmed.
 - `source` — how it was observed: a task key, the kind of organization, the command or probe. Never
   a local path or a secret.
