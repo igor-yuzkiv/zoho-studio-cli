@@ -61,7 +61,7 @@ The widget SDK's methods and how they behave are in [embedded-sdk.md](../crm/wid
 
 ## Services
 
-An empty context7 cell means no library was found there yet; search again by the service's name. The last column says whether Zoho publishes an OpenAPI spec of the service.
+An empty context7 cell means no library was found there yet; search again by the service's name. Services with an `llms.txt` index of their documentation are in [llms-txt.md](llms-txt.md). The last column says whether Zoho publishes an OpenAPI spec of the service.
 
 | Service | API documentation | context7 | OpenAPI spec |
 |---|---|---|---|
@@ -77,4 +77,4 @@ An empty context7 cell means no library was found there yet; search again by the
 
 Other services with a published spec: Mail, Vani, Show, Lens, Assist (`github.com/zoho/<name>-oas`), Invoice, Billing, Expense, Cliq (an `openapi-all.zip` on the API pages). Bigin and Recruit have empty spec repositories.
 
-A service missing here: search context7 by its name, then its site's developer or API pages. Its scopes, its domain on `zohoapis` and its error format are what to find first.
+A service missing here: search context7 by its name, then its `llms.txt` ([llms-txt.md](llms-txt.md)) and its site's developer or API pages. Its scopes, its domain on `zohoapis` and its error format are what to find first.

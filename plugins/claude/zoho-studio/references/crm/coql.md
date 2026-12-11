@@ -10,4 +10,4 @@
 
 - context7 `/websites/zoho_crm_developer_api_v8` — syntax, joins and limits.
 - Zoho's OpenAPI spec of the CRM (see [rest-api.md](rest-api.md)) — error answers in `coql/operations/executeCOQLQuery/examples/`.
-- Without context7 — https://www.zoho.com/crm/developer/docs/.
+- Without context7 — https://www.zoho.com/crm/developer/llms.txt, the index of these pages as Markdown ([llms-txt.md](../zoho/llms-txt.md)); the pages themselves — https://www.zoho.com/crm/developer/docs/.

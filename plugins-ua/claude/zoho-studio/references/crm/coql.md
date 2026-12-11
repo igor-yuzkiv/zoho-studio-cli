@@ -10,4 +10,4 @@
 
 - context7 `/websites/zoho_crm_developer_api_v8` — синтаксис, join і ліміти.
 - Специфікація OpenAPI CRM від Zoho (див. [rest-api.md](rest-api.md)) — відповіді з помилками в `coql/operations/executeCOQLQuery/examples/`.
-- Без context7 — https://www.zoho.com/crm/developer/docs/.
+- Без context7 — https://www.zoho.com/crm/developer/llms.txt, індекс цих сторінок у Markdown ([llms-txt.md](../zoho/llms-txt.md)); самі сторінки — https://www.zoho.com/crm/developer/docs/.
