@@ -5,7 +5,8 @@ import { toFunctionRequestError } from './function-request.error'
 
 /**
  * Runs code as the given function without saving it, as the Run button of Zoho's Deluge editor
- * does. Zoho documents neither the endpoint nor its answer — see zoho-findings/functions.md.
+ * does. Zoho documents neither the endpoint nor its answer —
+ * see zoho-findings/ua/services/crm/function-run-without-saving.md.
  */
 export async function runFunctionRequest(
     apiName: string,
