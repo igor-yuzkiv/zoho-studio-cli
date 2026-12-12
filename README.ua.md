@@ -62,6 +62,7 @@ CLI збирається з цього репозиторію; готових б
 **Віджети CRM**
 
 - [z-crm:widgets:make](docs/ua/reference/crm-widgets/make.md) — створення папки віджета зі сценарієм і тестом Playwright
+- [z-crm:widgets:pull](docs/ua/reference/crm-widgets/pull.md) — завантаження метаданих віджетів організації
 - [z-crm:widgets:serve](docs/ua/reference/crm-widgets/serve.md) — запуск віджетів в емульованій Zoho CRM з мок-відповідями SDK
 
 **Специфікації API Zoho**

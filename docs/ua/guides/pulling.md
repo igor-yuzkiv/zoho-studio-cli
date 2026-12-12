@@ -37,6 +37,7 @@ zoho-studio preset pull-crm
 | `z-crm:profiles:pull` | профілі | `data/zoho-crm/profiles/` |
 | `z-crm:client-scripts:pull` | клієнтські скрипти | `data/zoho-crm/client-scripts/` |
 | `z-crm:static-resources:pull` | статичні ресурси | `data/zoho-crm/static-resources/` |
+| `z-crm:widgets:pull` | метадані віджетів, без коду | `data/zoho-crm/widgets/` |
 
 Поля завантажуються для вже завантажених модулів, тому спершу запустіть `z-crm:modules:pull`.
 Деякі команди мають опції, наприклад `zoho-studio z-crm:fields:pull --module=Leads` для одного

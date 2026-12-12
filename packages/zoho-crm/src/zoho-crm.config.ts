@@ -113,4 +113,5 @@ export const crmArtifactGroups = {
         '**/*.metadata.json',
         true
     ),
+    widgets: crmArtifactGroup('widgets', 'Widgets', 'z-crm:widgets:pull', crmWidgetsDirName, '*.json'),
 } satisfies Record<string, CrmArtifactGroup>

@@ -47,6 +47,7 @@ export const defaultProjectSettings: ProjectSettings = {
             'z-crm:profiles:pull',
             'z-crm:client-scripts:pull',
             'z-crm:static-resources:pull',
+            'z-crm:widgets:pull',
         ],
     },
     zohoCrm: {

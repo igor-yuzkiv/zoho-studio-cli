@@ -15,7 +15,7 @@ Everything the CLI downloads lands under `data/`, in a folder per Zoho product, 
 and no setting moves — `data/zoho-crm/functions`, `data/zoho-crm/modules` (each module's fields and layouts in
 its own `fields/` and `layouts/` folders), `data/zoho-crm/workflows`, `data/zoho-crm/workflow-actions`,
 `data/zoho-crm/blueprints`, `data/zoho-crm/webhooks`, `data/zoho-crm/global-picklists`, `data/zoho-crm/profiles`,
-`data/zoho-crm/client-scripts`, `data/zoho-crm/static-resources`.
+`data/zoho-crm/client-scripts`, `data/zoho-crm/static-resources`, `data/zoho-crm/widgets`.
 
 This folder holds the technical reference, one page per command. To learn the tool task by task,
 read the [user guide](../guides/README.md) ([українською](../../ua/guides/README.md)).
@@ -82,6 +82,7 @@ web page of `zoho-studio browser` built in, `dist/zoho-studio`. `bun run setup` 
 ### CRM widgets
 
 - [`zoho-studio z-crm:widgets:make`](crm-widgets/make.md) — creating a widget folder that runs as is with `zoho-studio z-crm:widgets:make`
+- [`zoho-studio z-crm:widgets:pull`](crm-widgets/pull.md) — downloading the metadata of the organization's widgets with `zoho-studio z-crm:widgets:pull`
 - [`zoho-studio z-crm:widgets:serve`](crm-widgets/serve.md) — running widgets in an emulated Zoho CRM, scenarios and e2e tests with `zoho-studio z-crm:widgets:serve`
 
 ### Zoho API specs

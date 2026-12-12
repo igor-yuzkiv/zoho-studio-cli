@@ -9,12 +9,13 @@ Commands for one Zoho CRM organization: the one the project is logged in to. Che
   `.zoho-studio/org.json`).
 - **Metadata pulls** — `z-crm:<thing>:pull` download metadata into `data/zoho-crm/`, read-only:
   modules, fields, layouts (with formula expressions), workflow rules, workflow actions, webhooks,
-  blueprints, global picklists, profiles, client scripts (with their JS source), static resources.
+  blueprints, global picklists, profiles, client scripts (with their JS source), static resources, widgets (metadata only).
 - **Functions** — `z-crm:functions:*`: pull, scaffold or import into `src/`, run, deploy. The only
   thing the CLI deploys.
 - **Migrations** — `z-crm:migrations:make` creates a file; `bun run migrate` in the project creates
   modules and fields from it.
-- **Widgets** — `z-crm:widgets:*`: run a widget locally against an emulated CRM with mocked SDK
+- **Widgets** — `z-crm:widgets:pull` downloads the organization's widgets' metadata; the other
+  `z-crm:widgets:*` run a widget of `src/zoho-crm/widgets/` locally against an emulated CRM with mocked SDK
   answers, and e2e-test it with Playwright.
 
 ## Pulls
@@ -55,6 +56,7 @@ data/zoho-crm/
   static-resources/user|crm|internal/<Resource>.<id>/   # user = uploaded here; crm, internal = Zoho's
   global-picklists/<Picklist>.json
   profiles/<Profile>.json
+  widgets/<api_name>.json         # hosting, version, type, start_url, associated_places; no code
 ```
 
 What refers to what:

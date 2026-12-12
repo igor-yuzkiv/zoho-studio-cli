@@ -6,6 +6,7 @@ status: current
 observed: 2026-12-12
 checked: 2026-12-12
 source: sandbox-організація (EU), 16 віджетів; скрипт проєкту з OAuth-токеном
+code: packages/zoho-crm/src/entities/widget/api/get-crm-widgets-list.request.ts
 ---
 
 # Список віджетів — GET /settings/widgets, дві різні форми відповіді
@@ -39,3 +40,7 @@ source: sandbox-організація (EU), 16 віджетів; скрипт �
 ## Обхідний шлях
 
 Брати v7: лише вона має `start_url`, `associated_places` і `version`, без яких віджет не відтворити. Для назв файлів не покладатися на `api_name` — у частини віджетів його немає.
+
+## У нашому коді
+
+`z-crm:widgets:pull` завжди звертається до v7 (`crmWidgetsApiVersion`), а назву файлу бере з `api_name`, без нього — з `name`.
