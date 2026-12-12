@@ -15,7 +15,7 @@ Zoho Studio CLI — це інструмент командного рядка д
 CLI фіксує і які не змінює жодне налаштування — `data/zoho-crm/functions`, `data/zoho-crm/modules`
 (поля й layouts кожного модуля — у його власних папках `fields/` і `layouts/`), `data/zoho-crm/workflows`,
 `data/zoho-crm/workflow-actions`, `data/zoho-crm/blueprints`, `data/zoho-crm/webhooks`, `data/zoho-crm/global-picklists`,
-`data/zoho-crm/profiles`, `data/zoho-crm/client-scripts`, `data/zoho-crm/static-resources`.
+`data/zoho-crm/profiles`, `data/zoho-crm/client-scripts`, `data/zoho-crm/static-resources`, `data/zoho-crm/widgets`.
 
 У цій папці — технічний довідник, по сторінці на команду. Щоб опанувати інструмент задача за
 задачею, прочитайте [посібник користувача](../guides/README.md).
@@ -82,6 +82,7 @@ bun run dev -- init my-project
 ### Віджети CRM
 
 - [`zoho-studio z-crm:widgets:make`](crm-widgets/make.md) — створення папки віджета, яка одразу працює, командою `zoho-studio z-crm:widgets:make`
+- [`zoho-studio z-crm:widgets:pull`](crm-widgets/pull.md) — завантаження метаданих віджетів організації командою `zoho-studio z-crm:widgets:pull`
 - [`zoho-studio z-crm:widgets:serve`](crm-widgets/serve.md) — запуск віджетів в емульованій Zoho CRM, сценарії й e2e-тести командою `zoho-studio z-crm:widgets:serve`
 
 ### Специфікації API Zoho

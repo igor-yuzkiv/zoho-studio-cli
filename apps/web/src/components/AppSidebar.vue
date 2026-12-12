@@ -145,10 +145,10 @@ const docsChildren = computed(() =>
             <span v-if="!collapsed">Studio</span>
         </div>
         <SidebarItem
-            :label="studioScreens.widgets.label"
-            :icon="studioScreens.widgets.icon"
-            :to="{ name: 'widgets' }"
-            :active="route.name === 'widgets'"
+            :label="studioScreens['widgets-lab'].label"
+            :icon="studioScreens['widgets-lab'].icon"
+            :to="{ name: 'widgets-lab' }"
+            :active="route.name === 'widgets-lab'"
             :count="projectStore.widgetCount === null ? undefined : String(projectStore.widgetCount)"
             :collapsed="collapsed"
             section="Studio"

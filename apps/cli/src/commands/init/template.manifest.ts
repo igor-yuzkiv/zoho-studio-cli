@@ -9,7 +9,7 @@ import exampleScript from '../../../../../template/scripts/example.ts.tmpl' with
 import migrateScript from '../../../../../template/scripts/migrate.ts.tmpl' with { type: 'file' }
 import exampleMigration from '../../../../../template/scripts/example-migration.ts.txt' with { type: 'file' }
 import migrationsKeep from '../../../../../template/migrations/zoho-crm/.gitkeep' with { type: 'file' }
-import widgetsKeep from '../../../../../template/widgets/zoho-crm/.gitkeep' with { type: 'file' }
+import widgetsKeep from '../../../../../template/src/zoho-crm/widgets/.gitkeep' with { type: 'file' }
 import claudeSettings from '../../../../../template/.claude/settings.json.tmpl' with { type: 'file' }
 import claudeInstructions from '../../../../../template/CLAUDE.md' with { type: 'file' }
 import findingsReadme from '../../../../../template/findings/README.md' with { type: 'file' }
@@ -19,10 +19,9 @@ import {
     migrationsDirName,
     workspaceDataDirName,
     workspaceSettingsDirName,
-    widgetsDirName,
     workspaceSourceDirName,
 } from '@zoho-studio/core'
-import { functionsDirName, zohoCrmDirName } from '@zoho-studio/zoho-crm'
+import { crmWidgetsDirName, functionsDirName, zohoCrmDirName } from '@zoho-studio/zoho-crm'
 
 export interface TemplateFile {
     /** Where the file is on disk, or inside the compiled executable. */
@@ -56,7 +55,7 @@ export const templateFiles: TemplateFile[] = [
     { embeddedPath: migrateScript, destination: 'scripts/migrate.ts' },
     { embeddedPath: exampleMigration, destination: 'scripts/example-migration.ts.txt' },
     { embeddedPath: migrationsKeep, destination: `${migrationsDirName}/${zohoCrmDirName}/.gitkeep` },
-    { embeddedPath: widgetsKeep, destination: `${widgetsDirName}/${zohoCrmDirName}/.gitkeep` },
+    { embeddedPath: widgetsKeep, destination: `${workspaceSourceDirName}/${zohoCrmDirName}/${crmWidgetsDirName}/.gitkeep` },
     { embeddedPath: claudeSettings, destination: '.claude/settings.json' },
     { embeddedPath: claudeInstructions, destination: 'CLAUDE.md' },
     { embeddedPath: findingsReadme, destination: 'findings/README.md' },

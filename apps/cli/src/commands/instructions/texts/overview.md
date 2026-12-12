@@ -18,7 +18,8 @@ current folder, so they work from any subfolder; outside a project they stop and
   Out of git.
 - `src/zoho-crm/functions/` — functions developed locally and deployed from here.
 - `migrations/zoho-crm/` — migration files, run with `bun run migrate`.
-- `widgets/zoho-crm/` — widget folders for local runs and e2e tests.
+- `src/zoho-crm/widgets/` — widget folders for local runs and e2e tests; the tests write their results to
+  `logs/zoho-crm/widgets/`, out of git.
 - `scripts/` — TypeScript scripts that use the `@zoho-studio/*` packages. Their CRM client reads
   only: any request that can change the organization fails with `CRM_WRITES_DISABLED` until the
   script calls `allowCrmWrites()`.

@@ -1,6 +1,6 @@
 # 0003. What belongs to one Zoho service carries its name — in skills, references and the widgets folder — inside one plugin
 
-- **Status:** Accepted
+- **Status:** Accepted; the widgets folder is superseded by [0005](0005-src-for-development-data-for-pulls.md)
 - **Date:** 2026-12-05
 
 ## Decision

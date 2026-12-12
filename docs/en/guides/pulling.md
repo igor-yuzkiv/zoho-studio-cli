@@ -37,6 +37,7 @@ The built-in `pull-crm` preset runs every command below in the right order.
 | `z-crm:profiles:pull` | profiles | `data/zoho-crm/profiles/` |
 | `z-crm:client-scripts:pull` | client scripts | `data/zoho-crm/client-scripts/` |
 | `z-crm:static-resources:pull` | static resources | `data/zoho-crm/static-resources/` |
+| `z-crm:widgets:pull` | widget metadata, without code | `data/zoho-crm/widgets/` |
 
 Fields are pulled for the modules already downloaded, so run `z-crm:modules:pull` first. Some
 commands take options, for example `zoho-studio z-crm:fields:pull --module=Leads` for one module;

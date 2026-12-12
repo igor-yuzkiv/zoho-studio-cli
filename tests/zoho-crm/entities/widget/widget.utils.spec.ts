@@ -21,12 +21,12 @@ describe('parseWidgetDescription', () => {
     })
 
     test('names the widget and the field it rejects', () => {
-        expect(() => parseWidgetDescription('card', {})).toThrow('widgets/zoho-crm/card/widget.json: "url"')
+        expect(() => parseWidgetDescription('card', {})).toThrow('src/zoho-crm/widgets/card/widget.json: "url"')
         expect(() => parseWidgetDescription('card', { url: 'http://x', source: '' })).toThrow(
-            'widgets/zoho-crm/card/widget.json: "source" must be the path'
+            'src/zoho-crm/widgets/card/widget.json: "source" must be the path'
         )
         expect(() => parseWidgetDescription('card', { url: 'http://x', location: 'Sidebar' })).toThrow(
-            'widgets/zoho-crm/card/widget.json: "location" must be one of'
+            'src/zoho-crm/widgets/card/widget.json: "location" must be one of'
         )
     })
 })

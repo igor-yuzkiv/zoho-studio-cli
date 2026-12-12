@@ -50,6 +50,7 @@ const kindLabels: Record<string, string> = {
     'client-scripts': 'Client script',
     'static-resources': 'Static resource',
     profiles: 'Profile',
+    widgets: 'Widget',
 }
 
 /** What kind of artifact a group holds, for a tag beside its name. */

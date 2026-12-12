@@ -25,7 +25,7 @@ export interface WidgetFixtureTestInfo {
  * import the resolver the CLI uses; `widget-fixtures.spec.ts` keeps the two equal.
  */
 export function resolveWidgetResultsDirPath(projectPath: string, widgetName: string, runName: string): string {
-    return join(projectPath, 'widgets', 'zoho-crm', widgetName, 'results', runName)
+    return join(projectPath, 'logs', 'zoho-crm', 'widgets', widgetName, runName)
 }
 
 /** Where `z-crm:widgets:serve` listens unless told otherwise; the Playwright config starts it there. */

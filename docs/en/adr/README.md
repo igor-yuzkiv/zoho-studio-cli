@@ -67,5 +67,6 @@ decision is revisited, a new ADR is written and only the status of the old one c
 |---|---|---|
 | [0001](0001-install-from-the-clone-with-setup.md) | The CLI is installed from a clone with `bun run setup` | Accepted |
 | [0002](0002-agent-docs-built-from-local-specs.md) | Agent docs are built at setup from local Zoho specs; the CLI only reads them | Accepted |
-| [0003](0003-service-named-skills-references-and-widgets.md) | What belongs to one Zoho service carries its name in skills, references and the widgets folder; one plugin | Accepted |
+| [0003](0003-service-named-skills-references-and-widgets.md) | What belongs to one Zoho service carries its name in skills, references and the widgets folder; one plugin | Accepted; widgets folder superseded by 0005 |
 | [0004](0004-pull-change-records-in-logs-pulls.md) | Every pull records what it changed as a JSON file in `logs/pulls/` | Accepted |
+| [0005](0005-src-for-development-data-for-pulls.md) | `src/` holds what is developed, `data/` what is pulled; widgets live in `src/zoho-crm/widgets/` | Accepted |

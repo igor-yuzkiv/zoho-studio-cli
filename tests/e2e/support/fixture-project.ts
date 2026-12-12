@@ -260,7 +260,29 @@ export const fixtureFiles: Record<string, unknown> = {
     'data/zoho-crm/static-resources/crm/helpers.1000000000000009001/helpers.js':
         'export const isBlank = (value) => !value;\n',
 
-    'widgets/zoho-crm/lead-card/widget.json': {
+    'data/zoho-crm/widgets/WorkDriveRelatedList.json': {
+        widgets_id: '1000000000000010001',
+        name: 'WorkDriveRelatedList',
+        api_name: 'WorkDriveRelatedList',
+        type: 'related_list',
+        source: 'crm',
+        hosting: 'Internal',
+        version: 4,
+        active: true,
+        mobile_compatible: false,
+        created_time: '2026-11-29T14:38:00+02:00',
+    },
+    'data/zoho-crm/widgets/Dialer.json': {
+        widgets_id: '1000000000000010002',
+        name: 'Dialer',
+        api_name: null,
+        type: 'telephony',
+        source: 'extension',
+        hosting: 'External',
+        base_url: 'https://dialer.example.com',
+    },
+
+    'src/zoho-crm/widgets/lead-card/widget.json': {
         name: 'lead-card',
         url: 'http://127.0.0.1:59999/',
         location: 'Custom Related List',

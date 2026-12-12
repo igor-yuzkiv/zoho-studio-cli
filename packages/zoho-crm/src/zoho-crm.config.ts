@@ -13,6 +13,8 @@ export const webhooksDirName = 'webhooks'
 export const globalPicklistsDirName = 'global-picklists'
 export const profilesDirName = 'profiles'
 export const layoutsDirName = 'layouts'
+/** CRM widgets: developed in `src/`, their test results in `logs/`, and, once pulled, their metadata in `data/`. */
+export const crmWidgetsDirName = 'widgets'
 
 /** Deluge sources are saved under this extension; map the editor to it rather than it to the editor. */
 export const functionCodeExtension = 'deluge'
@@ -111,4 +113,5 @@ export const crmArtifactGroups = {
         '**/*.metadata.json',
         true
     ),
+    widgets: crmArtifactGroup('widgets', 'Widgets', 'z-crm:widgets:pull', crmWidgetsDirName, '*.json'),
 } satisfies Record<string, CrmArtifactGroup>

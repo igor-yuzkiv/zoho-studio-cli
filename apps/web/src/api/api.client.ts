@@ -96,6 +96,17 @@ export const api = {
             body: JSON.stringify(profile),
         }),
     getWidgets: () => request<WidgetSummary[]>('api/widgets'),
+    /** The package of a pulled CRM widget hosted by Zoho, fetched through the server with the project's token. */
+    getCrmWidgetBuild: async (path: string) => {
+        const response = await fetch(withPath('api/widgets/crm/build', path))
+
+        if (!response.ok) {
+            const body = (await response.json().catch(() => null)) as ApiError | null
+            throw new ApiRequestError(body?.error ?? response.statusText, response.status)
+        }
+
+        return response.blob()
+    },
     openWidgetSession: (sessionRequest: WidgetSessionRequest) =>
         request<WidgetSession>('api/widgets/sessions', {
             method: 'POST',

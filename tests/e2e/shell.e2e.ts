@@ -8,10 +8,16 @@ test.describe('sidebar', () => {
         await openScreen(page, '/')
         await expect(sidebar(page).getByText('Zoho CRM', { exact: true })).toBeVisible()
         await expect(sidebar(page).getByText('Studio', { exact: true })).toBeVisible()
-        for (const subgroup of ['Data model', 'Automation', 'Access']) {
+        for (const subgroup of ['Data model', 'Automation', 'UI', 'Access']) {
             await expect(sidebar(page).getByText(subgroup, { exact: true })).toBeVisible()
         }
         await expect(sidebar(page).getByRole('link', { name: /Profiles/ })).toContainText('not pulled')
+        await expect(
+            sidebar(page)
+                .getByRole('link', { name: /^Widgets/ })
+                .first()
+        ).toContainText('2')
+        await expect(sidebar(page).getByRole('link', { name: /Widgets Lab/ })).toBeVisible()
     })
 
     test('opens a parent item with its sub-items and marks the open one', async ({ page }) => {
@@ -53,7 +59,7 @@ test.describe('breadcrumbs', () => {
         { route: '/crm/functions', trail: ['Zoho CRM', 'Functions', 'score_lead'] },
         { route: '/crm/workflows', trail: ['Zoho CRM', 'Workflows', 'Rules', 'New lead welcome'] },
         { route: '/crm/static-resources', trail: ['Zoho CRM', 'Client scripts', 'Static resources', 'helpers'] },
-        { route: '/widgets', trail: ['Studio', 'Widgets'] },
+        { route: '/widgets-lab', trail: ['Studio', 'Widgets Lab'] },
         { route: '/docs', trail: ['Studio', 'API docs', 'CRM'] },
         { route: '/pulls', trail: ['Studio', 'Pull history'] },
     ]

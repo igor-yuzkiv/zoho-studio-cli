@@ -83,7 +83,7 @@ const commands = computed<PaletteOption[]>(() => {
                     run: () => go(groupRoute('crm', child.groupId)),
                 }))
             ),
-        ...(['widgets', 'docs', 'pulls'] as const).map((name) => ({
+        ...(['widgets-lab', 'docs', 'pulls'] as const).map((name) => ({
             key: `go:${name}`,
             section: 'Commands' as const,
             label: `Go to ${studioScreens[name].label}`,

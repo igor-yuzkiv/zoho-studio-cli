@@ -28,7 +28,7 @@ import { pullGlobalPicklistsCommand } from '@/commands/zoho-crm/global-picklists
 import { pullProfilesCommand } from '@/commands/zoho-crm/profiles'
 import { pullClientScriptsCommand } from '@/commands/zoho-crm/client-scripts'
 import { pullStaticResourcesCommand } from '@/commands/zoho-crm/static-resources'
-import { makeWidgetCommand, serveWidgetsCommand } from '@/commands/zoho-crm/widgets'
+import { makeWidgetCommand, pullWidgetsCommand, serveWidgetsCommand } from '@/commands/zoho-crm/widgets'
 import { browserCommand } from '@/commands/browser'
 import { instructionsCommand } from '@/commands/instructions'
 import { searchApiCommand, showApiCommand } from '@/commands/docs/api'
@@ -63,6 +63,7 @@ export function createProgram(): Command {
     program.addCommand(pullClientScriptsCommand)
     program.addCommand(pullStaticResourcesCommand)
     program.addCommand(makeWidgetCommand)
+    program.addCommand(pullWidgetsCommand)
     program.addCommand(serveWidgetsCommand)
     program.addCommand(browserCommand)
     program.addCommand(presetCommand)
