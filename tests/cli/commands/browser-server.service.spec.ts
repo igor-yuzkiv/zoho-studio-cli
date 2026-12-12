@@ -427,12 +427,17 @@ describe('browser server', () => {
 describe('widgets', () => {
     test('lists the widgets with their scenarios and opens a session on the emulator port', async () => {
         const { projectPath, origin } = await startProject()
-        await mkdir(join(projectPath, 'src', 'zoho-crm', 'widgets', 'card', 'testing', 'scenarios'), { recursive: true })
+        await mkdir(join(projectPath, 'src', 'zoho-crm', 'widgets', 'card', 'testing', 'scenarios'), {
+            recursive: true,
+        })
         await Bun.write(
             join(projectPath, 'src/zoho-crm/widgets/card/widget.json'),
             JSON.stringify({ url: 'http://127.0.0.1:5050/' })
         )
-        await Bun.write(join(projectPath, 'src/zoho-crm/widgets/card/testing/scenarios/default.ts'), 'export default {}')
+        await Bun.write(
+            join(projectPath, 'src/zoho-crm/widgets/card/testing/scenarios/default.ts'),
+            'export default {}'
+        )
 
         expect(await (await fetch(`${origin}/api/widgets`)).json()).toEqual([
             {
@@ -502,5 +507,84 @@ describe('agent docs', () => {
             responses: [{ status: '200' }, { status: '409', codes: ['R801 Resource with same name exists'] }],
         })
         expect((await fetch(`${origin}/api/docs/api/operation?service=workdrive&id=Nope`)).status).toBe(404)
+    })
+})
+
+describe('CRM widget build download', () => {
+    const zipBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3])
+    const hosted = { widgets_id: '1001', name: 'Card', hosting: 'Internal' }
+    const buildPath = 'zoho-crm/widgets/Card.json'
+
+    test('passes Zoho’s zip on as an attachment named after the file and writes nothing', async () => {
+        const { origin, projectPath } = await startProject(
+            () => new Response(zipBytes, { headers: { 'Content-Type': 'application/zip' } })
+        )
+        await writeDataFile(projectPath, buildPath, hosted)
+        const filesBefore = await Array.fromAsync(new Bun.Glob('**/*').scan({ cwd: projectPath, dot: true }))
+
+        const response = await fetch(`${origin}/api/widgets/crm/build?path=${encodeURIComponent(buildPath)}`)
+
+        expect(response.status).toBe(200)
+        expect(response.headers.get('Content-Disposition')).toBe("attachment; filename*=UTF-8''Card.zip")
+        expect(new Uint8Array(await response.arrayBuffer())).toEqual(zipBytes)
+        expect(stub!.requestedUrls.map((url) => url.pathname)).toEqual([
+            '/crm/v7/settings/widgets/1001/actions/download',
+        ])
+        expect(await Array.fromAsync(new Bun.Glob('**/*').scan({ cwd: projectPath, dot: true }))).toEqual(filesBefore)
+    })
+
+    test('names a non-Latin file safely', async () => {
+        const { origin, projectPath } = await startProject(() => new Response(zipBytes))
+        await writeDataFile(projectPath, 'zoho-crm/widgets/Віджет 1.json', hosted)
+
+        const response = await fetch(
+            `${origin}/api/widgets/crm/build?path=${encodeURIComponent('zoho-crm/widgets/Віджет 1.json')}`
+        )
+
+        expect(response.headers.get('Content-Disposition')).toBe(
+            `attachment; filename*=UTF-8''${encodeURIComponent('Віджет 1.zip')}`
+        )
+    })
+
+    test('shows Zoho’s message instead of a file when Zoho refuses', async () => {
+        const { origin, projectPath } = await startProject(() =>
+            Response.json({ code: 'INVALID_DATA', message: 'the widget has no package', details: {} }, { status: 400 })
+        )
+        await writeDataFile(projectPath, buildPath, hosted)
+
+        const response = await fetch(`${origin}/api/widgets/crm/build?path=${encodeURIComponent(buildPath)}`)
+
+        expect(response.status).toBe(502)
+        expect(await response.json()).toEqual({ error: 'the widget has no package (INVALID_DATA)' })
+    })
+
+    test('refuses an answer that is not a zip', async () => {
+        const { origin, projectPath } = await startProject(() => Response.json({ widgets: [] }))
+        await writeDataFile(projectPath, buildPath, hosted)
+
+        const response = await fetch(`${origin}/api/widgets/crm/build?path=${encodeURIComponent(buildPath)}`)
+
+        expect(response.status).toBe(502)
+        expect(((await response.json()) as { error: string }).error).toContain('something other than a zip')
+    })
+
+    test('offers no build for an external widget and asks Zoho nothing', async () => {
+        const { origin, projectPath } = await startProject()
+        await writeDataFile(projectPath, buildPath, { ...hosted, hosting: 'External' })
+
+        const response = await fetch(`${origin}/api/widgets/crm/build?path=${encodeURIComponent(buildPath)}`)
+
+        expect(response.status).toBe(400)
+        expect(stub!.requestedUrls).toEqual([])
+    })
+
+    test('reads only pulled widget files', async () => {
+        const { origin } = await startProject()
+
+        const response = await fetch(
+            `${origin}/api/widgets/crm/build?path=${encodeURIComponent('../.zoho-studio/settings.json')}`
+        )
+
+        expect(response.status).toBe(400)
     })
 })

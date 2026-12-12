@@ -62,6 +62,32 @@ test.describe('CRM widgets', () => {
     })
 })
 
+test.describe('CRM widget build', () => {
+    test('downloads the build of a widget hosted by Zoho and offers none for an external one', async ({ page }) => {
+        await page.route('**/api/widgets/crm/build?*', (route) =>
+            route.fulfill({ status: 200, contentType: 'application/zip', body: Buffer.from([0x50, 0x4b, 0x03, 0x04]) })
+        )
+        await openScreen(page, '/crm/widgets?path=zoho-crm%2Fwidgets%2FWorkDriveRelatedList.json')
+        const downloadEvent = page.waitForEvent('download')
+        await page.getByRole('button', { name: 'Download build' }).click()
+        expect((await downloadEvent).suggestedFilename()).toBe('WorkDriveRelatedList.zip')
+
+        await page.getByTestId('list-pane').getByRole('button', { name: /Dialer/ }).click()
+        await expect(page.getByRole('button', { name: 'Download build' })).toHaveCount(0)
+    })
+
+    test('shows Zoho’s refusal instead of a file', async ({ page, consoleErrors }) => {
+        await page.route('**/api/widgets/crm/build?*', (route) =>
+            route.fulfill({ status: 502, json: { error: 'the widget has no package (INVALID_DATA)' } })
+        )
+        await openScreen(page, '/crm/widgets?path=zoho-crm%2Fwidgets%2FWorkDriveRelatedList.json')
+        await page.getByRole('button', { name: 'Download build' }).click()
+        await expect(page.getByRole('status')).toContainText('the widget has no package')
+        // The browser logs the refused request itself.
+        consoleErrors.length = 0
+    })
+})
+
 test.describe('Widgets Lab', () => {
     test('use the list and detail template with a clear not-open state', async ({ page }) => {
         await openScreen(page, '/widgets-lab')

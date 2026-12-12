@@ -6,6 +6,7 @@ status: current
 observed: 2026-12-12
 checked: 2026-12-12
 source: sandbox-організація (EU); запит вебінтерфейсу CRM (DevTools), скрипт проєкту з OAuth-токеном
+code: packages/zoho-crm/src/entities/widget/api/download-crm-widget-build.request.ts
 ---
 
 # Пакет віджета — GET /settings/widgets/{id}/actions/download
@@ -32,3 +33,7 @@ app/assets/DiagnosticPanel-C6P8JJSW.js
 - v8 і інші версії — пробували лише v7.
 - Відповідь для віджета з `hosting: "External"` — у нього пакета немає.
 - Чи це останній завантажений пакет, чи можна попросити інший `version`.
+
+## У нашому коді
+
+Кнопка **Download build** у `zoho-studio browser` бере пакет цим запитом (v7) для віджета з `hosting: "Internal"` і перевіряє, що відповідь — zip; у проєкт нічого не пише.

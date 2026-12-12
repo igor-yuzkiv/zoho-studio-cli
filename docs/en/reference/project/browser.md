@@ -95,7 +95,7 @@ uses `open` on macOS and `xdg-open` on Linux. Only paths inside the project are 
 
 ## CRM widgets
 
-**Widgets** under UI in **Zoho CRM** (`/crm/widgets`) shows what [`z-crm:widgets:pull`](../crm-widgets/pull.md) saved in `data/zoho-crm/widgets/`: the widgets of the organization, grouped by type, with **All**, **Organization** and **Extensions** chips over the list. Each row ends with where the widget runs: `zoho · v4` for a widget uploaded to Zoho with its package version, `external` for one served from its own address, and `extension` for one an extension brought (`extension · zoho` when Zoho hosts it). A widget opens on its **JSON** tab; Details shows its source, type, hosting and version, whether it works on mobile, when it was created, when the group was pulled, and its file. **Pull** on the screen runs the same pull. These widgets are not linked to the ones in Widgets Lab.
+**Widgets** under UI in **Zoho CRM** (`/crm/widgets`) shows what [`z-crm:widgets:pull`](../crm-widgets/pull.md) saved in `data/zoho-crm/widgets/`: the widgets of the organization, grouped by type, with **All**, **Organization** and **Extensions** chips over the list. Each row ends with where the widget runs: `zoho · v4` for a widget uploaded to Zoho with its package version, `external` for one served from its own address, and `extension` for one an extension brought (`extension · zoho` when Zoho hosts it). A widget opens on its **JSON** tab; Details shows its source, type, hosting and version, whether it works on mobile, when it was created, when the group was pulled, and its file. A widget hosted by Zoho has **Download build** in its header: the server asks Zoho for the widget's package (`GET /crm/v7/settings/widgets/{id}/actions/download`, undocumented) with the project's token, and the browser saves it as `<file name>.zip` — the built `app/` folder, as it was uploaded. Nothing is written to the project. When Zoho refuses, the page shows Zoho's message instead. An external widget has no package and no button. **Pull** on the screen runs the same pull. These widgets are not linked to the ones in Widgets Lab.
 
 ## Widgets Lab
 
@@ -166,6 +166,7 @@ would leave `data/` is refused.
 | `GET /api/events` | a server-sent event stream with every change to a pull or the login |
 | `GET /api/widgets` | the widgets in `src/zoho-crm/widgets/`: name, url, location, default scenario, scenarios |
 | `POST /api/widgets/sessions` | opens a widget on the emulator: `{ "widget": "deal-card", "scenario": "saves" }` → `{ id, url, origin, scenario }` |
+| `GET /api/widgets/crm/build?path=zoho-crm/widgets/<file>.json` | the package of a pulled CRM widget hosted by Zoho, as `application/zip` with `Content-Disposition: attachment`; Zoho's refusal as `{ error }` with status 502 |
 | `GET /api/docs/api/services` | every service of the agent docs: name, title, whether its docs are built, operation count |
 | `GET /api/docs/api/operations?service=&q=` | every operation of a service, or with `q` the operations holding every word (across all services when `service` is left out), up to 200; `400` for an unknown service |
 | `GET /api/docs/api/operation?service=&id=` | the card of one operation; `404` when there is none |

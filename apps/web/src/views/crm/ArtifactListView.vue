@@ -2,8 +2,10 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { Download } from '@lucide/vue'
 import { api } from '@web/api/api.client'
 import AppBadge from '@web/components/AppBadge.vue'
+import AppButton from '@web/components/AppButton.vue'
 import CodeViewer from '@web/components/CodeViewer.vue'
 import DetailHeader from '@web/components/DetailHeader.vue'
 import DetailsRail, { type DetailFact } from '@web/components/DetailsRail.vue'
@@ -61,6 +63,8 @@ export type ArtifactListConfig = {
     badgesOf?: (entry: BundleEntry<ArtifactRecord>) => string[]
     /** The Details rail; without it the group, module, state, modified time and id. */
     factsOf?: (entry: BundleEntry<ArtifactRecord>, context: { pulledAt: string | null }) => DetailFact[]
+    /** A button in the header for the selected artifact, when it has one. */
+    headerActionOf?: (entry: BundleEntry<ArtifactRecord>) => { label: string; run: () => Promise<void> } | null
 }
 
 const props = defineProps<{ config: ArtifactListConfig }>()
@@ -155,6 +159,20 @@ const { data: source } = useApiData(
     () => (sourcePath.value ? api.getFileText(sourcePath.value) : Promise.resolve('')),
     [sourcePath]
 )
+
+const headerAction = computed(() => (selected.value ? (props.config.headerActionOf?.(selected.value) ?? null) : null))
+const headerActionRunning = ref(false)
+
+async function runHeaderAction() {
+    if (!headerAction.value) return
+
+    headerActionRunning.value = true
+    try {
+        await headerAction.value.run()
+    } finally {
+        headerActionRunning.value = false
+    }
+}
 
 function defaultFacts(entry: BundleEntry<ArtifactRecord>): DetailFact[] {
     return [
@@ -253,6 +271,11 @@ function moduleOf(entry: BundleEntry<ArtifactRecord>): string | undefined {
                         })
                     "
                 >
+                    <template v-if="headerAction" #actions>
+                        <AppButton size="sm" :disabled="headerActionRunning" @click="runHeaderAction">
+                            <Download :size="13" /> {{ headerAction.label }}
+                        </AppButton>
+                    </template>
                     <template #badges>
                         <template v-if="config.badgesOf">
                             <AppBadge v-for="badge in config.badgesOf(selected)" :key="badge">{{ badge }}</AppBadge>

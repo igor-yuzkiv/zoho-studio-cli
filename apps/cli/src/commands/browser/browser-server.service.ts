@@ -50,6 +50,7 @@ import {
     type ProgramLauncher,
 } from './project-opener.service'
 import { PullBusyError, PullRunner } from './pull-runner.service'
+import { downloadWidgetBuild } from './widget-build.service'
 
 export type BrowserServerOptions = {
     projectPath: string
@@ -278,6 +279,19 @@ export function startBrowserServer({
             },
 
             '/api/widgets': async () => Response.json(await readWidgetSummaries(projectPath)),
+
+            '/api/widgets/crm/build': async (request) => {
+                const download = await downloadWidgetBuild(projectPath, new URL(request.url).searchParams.get('path') ?? '')
+
+                return download.ok
+                    ? new Response(download.bytes, {
+                          headers: {
+                              'Content-Type': 'application/zip',
+                              'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(download.fileName)}`,
+                          },
+                      })
+                    : apiError(download.error, download.status)
+            },
 
             '/api/widgets/sessions': {
                 POST: async (request) => {

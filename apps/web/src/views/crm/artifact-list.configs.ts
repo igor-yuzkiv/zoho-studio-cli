@@ -1,3 +1,5 @@
+import { api } from '@web/api/api.client'
+import { useUiStore } from '@web/stores/ui.store'
 import { formatDate } from '@web/utils/bundle.utils'
 import { formatTimeAgo } from '@web/utils/time.utils'
 import { actionFunctionRelation, actionRulesRelation, type Relation } from '@web/utils/crm-relations'
@@ -42,6 +44,24 @@ function widgetHostingHint(widget: WidgetRecord): string {
     }
 
     return isHostedByZoho(widget) ? zoho : 'external'
+}
+
+/** The browser saves the package; nothing is written to the project. Zoho's refusal is shown instead. */
+async function downloadWidgetBuild(path: string, fileName: string): Promise<void> {
+    const ui = useUiStore()
+
+    try {
+        const url = URL.createObjectURL(await api.getCrmWidgetBuild(path))
+        const link = Object.assign(document.createElement('a'), { href: url, download: fileName })
+        document.body.append(link)
+        link.click()
+        link.remove()
+        // Firefox and Safari may still be reading the blob right after the click.
+        setTimeout(() => URL.revokeObjectURL(url), 1_000)
+        ui.toast(`Downloading ${fileName}`)
+    } catch (error) {
+        ui.toast(error instanceof Error ? error.message : String(error))
+    }
 }
 
 export const artifactListConfigs: Record<string, ArtifactListConfig> = {
@@ -118,6 +138,13 @@ export const artifactListConfigs: Record<string, ArtifactListConfig> = {
             ...(value.active === true ? ['active'] : value.active === false ? ['inactive'] : []),
             isExtensionWidget(value) ? 'extension' : 'organization',
         ],
+        headerActionOf: ({ value, path, fileName }) =>
+            isHostedByZoho(value)
+                ? {
+                      label: 'Download build',
+                      run: () => downloadWidgetBuild(path, fileName.replace(/\.json$/, '.zip')),
+                  }
+                : null,
         factsOf: ({ value }, { pulledAt }) => [
             { label: 'Source', value: isExtensionWidget(value) ? 'Extension' : 'Organization' },
             { label: 'Type', value: widgetTypeLabel(value) },
