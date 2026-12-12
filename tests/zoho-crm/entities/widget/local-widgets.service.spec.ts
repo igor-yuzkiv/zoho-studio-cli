@@ -26,26 +26,26 @@ afterEach(async () => {
 
 describe('resolveWidgetDirPath', () => {
     test('puts a widget under the folder of its Zoho service', () => {
-        expect(resolveWidgetDirPath('/project', 'card')).toBe('/project/widgets/zoho-crm/card')
+        expect(resolveWidgetDirPath('/project', 'card')).toBe('/project/src/zoho-crm/widgets/card')
     })
 })
 
 describe('listLocalWidgets', () => {
-    test('lists the widgets of widgets/zoho-crm/ by name', async () => {
-        await write('widgets/zoho-crm/b/widget.json', description)
-        await write('widgets/zoho-crm/a/widget.json', description)
+    test('lists the widgets of src/zoho-crm/widgets/ by name', async () => {
+        await write('src/zoho-crm/widgets/b/widget.json', description)
+        await write('src/zoho-crm/widgets/a/widget.json', description)
 
         expect((await listLocalWidgets(projectPath)).map((widget) => widget.name)).toEqual(['a', 'b'])
     })
 
     test('skips a folder without widget.json', async () => {
-        await write('widgets/zoho-crm/card/widget.json', description)
-        await mkdir(join(projectPath, 'widgets/zoho-crm/empty'), { recursive: true })
+        await write('src/zoho-crm/widgets/card/widget.json', description)
+        await mkdir(join(projectPath, 'src/zoho-crm/widgets/empty'), { recursive: true })
 
         expect((await listLocalWidgets(projectPath)).map((widget) => widget.name)).toEqual(['card'])
     })
 
-    test('finds none when the project has no widgets/zoho-crm/', async () => {
+    test('finds none when the project has no src/zoho-crm/widgets/', async () => {
         expect(await listLocalWidgets(projectPath)).toEqual([])
     })
 
@@ -59,7 +59,7 @@ describe('listLocalWidgets', () => {
 describe('readLocalWidget', () => {
     test('names the file it expected when the widget does not exist', async () => {
         await expect(readLocalWidget(projectPath, 'nope')).rejects.toThrow(
-            'Widget "nope" has no widgets/zoho-crm/nope/widget.json.'
+            'Widget "nope" has no src/zoho-crm/widgets/nope/widget.json.'
         )
     })
 })

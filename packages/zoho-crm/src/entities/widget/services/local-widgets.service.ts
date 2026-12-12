@@ -2,9 +2,9 @@ import { plugin } from 'bun'
 import { readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { resolveWorkspaceWidgetsPath, toPathSegment } from '@zoho-studio/core'
+import { resolveWorkspaceSourcePath, toPathSegment } from '@zoho-studio/core'
 
-import { zohoCrmDirName } from '../../../zoho-crm.config'
+import { crmWidgetsDirName, zohoCrmDirName } from '../../../zoho-crm.config'
 import type { WidgetDescription, WidgetMocks, WidgetScenario } from '../widget.types'
 import {
     defineWidgetMocks,
@@ -18,16 +18,16 @@ import {
     widgetTestingDirName,
 } from '../widget.utils'
 
-/** CRM widgets sit under the service's folder inside `widgets/`, so another product's widgets can sit next to them. */
+/** CRM widgets are developed locally, so they sit in `src/` under the service's folder. */
 function resolveCrmWidgetsPath(projectPath: string): string {
-    return join(resolveWorkspaceWidgetsPath(projectPath), zohoCrmDirName)
+    return join(resolveWorkspaceSourcePath(projectPath), zohoCrmDirName, crmWidgetsDirName)
 }
 
 export function resolveWidgetDirPath(projectPath: string, widgetName: string): string {
     return join(resolveCrmWidgetsPath(projectPath), toPathSegment(widgetName))
 }
 
-/** Every folder under `widgets/zoho-crm/` with a `widget.json`, ordered by name; no such folder means none. */
+/** Every folder under `src/zoho-crm/widgets/` with a `widget.json`, ordered by name; no such folder means none. */
 export async function listLocalWidgets(projectPath: string): Promise<WidgetDescription[]> {
     const entries = await readdir(resolveCrmWidgetsPath(projectPath), { withFileTypes: true }).catch(() => [])
     const widgets: WidgetDescription[] = []
@@ -66,7 +66,7 @@ function resolveWidgetTestingPath(projectPath: string, widgetName: string, dirNa
     return join(resolveWidgetDirPath(projectPath, widgetName), widgetTestingDirName, dirName)
 }
 
-/** Scenario names are the `.ts` files in `widgets/zoho-crm/<name>/testing/scenarios/`, without the extension. */
+/** Scenario names are the `.ts` files in `src/zoho-crm/widgets/<name>/testing/scenarios/`, without the extension. */
 export async function listWidgetScenarios(projectPath: string, widgetName: string): Promise<string[]> {
     const scenariosPath = resolveWidgetTestingPath(projectPath, widgetName, widgetScenariosDirName)
     const fileNames = await readdir(scenariosPath).catch(() => [])
@@ -111,7 +111,7 @@ export async function loadWidgetScenario(
     return scenario
 }
 
-/** Imports `widgets/zoho-crm/<name>/testing/mocks/<mocksName>.ts` afresh, like a scenario. */
+/** Imports `src/zoho-crm/widgets/<name>/testing/mocks/<mocksName>.ts` afresh, like a scenario. */
 export async function loadWidgetMocks(projectPath: string, widgetName: string, mocksName: string): Promise<WidgetMocks> {
     const mocksPath = join(
         resolveWidgetTestingPath(projectPath, widgetName, widgetMocksDirName),

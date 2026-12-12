@@ -1,4 +1,5 @@
 export * from './widget.types'
 export * from './widget.utils'
+export * from './api'
 export * from './services'
 export * from './emulator'

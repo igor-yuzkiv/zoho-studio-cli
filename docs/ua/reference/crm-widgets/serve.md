@@ -23,7 +23,7 @@ Press Ctrl+C to stop.
 
 ## Опції
 
-- `-w, --widget <name>` — відкриває сесію для `widgets/zoho-crm/<name>/` і друкує її адресу.
+- `-w, --widget <name>` — відкриває сесію для `src/zoho-crm/widgets/<name>/` і друкує її адресу.
 - `-s, --scenario <name>` — сценарій цієї сесії; без неї — `defaultScenario` з `widget.json`, а
   без нього — жодного сценарію (кожен виклик відхиляється).
 - `-p, --port <number>` — порт, за замовчуванням `4610`. Емулятор слухає лише `127.0.0.1`.
@@ -31,15 +31,16 @@ Press Ctrl+C to stop.
 ## Папка віджета
 
 ```text
-widgets/zoho-crm/<name>/
+src/zoho-crm/widgets/<name>/
   widget.json
   src/                       # код віджета, коли він лежить тут
   testing/
     scenarios/<scenario>.ts  # ситуація: PageLoad і які моки взяти
     mocks/<mocks>.ts         # відповіді методів SDK, спільні для сценаріїв і тестів
     tests/*.spec.ts
-  results/<test>/            # пишуть e2e-тести
 ```
+
+e2e-тести пишуть результати в `logs/zoho-crm/widgets/<name>/<test>/`, поза папкою віджета.
 
 `widget.json`:
 
@@ -210,7 +211,7 @@ test('saves the review', async ({ widgetPage }) => {
 - `frame` — сам віджет, `FrameLocator` Playwright.
 - `calls()`, `waitForCall(method, { timeout? })` — журнал викликів сесії.
 - `emit(name, data?)` — надсилає подію.
-- `screenshot(name)` — зберігає `widgets/zoho-crm/<widget>/results/<test>/<name>.png`.
+- `screenshot(name)` — зберігає `logs/zoho-crm/widgets/<widget>/<test>/<name>.png`.
 
 Після кожного тесту фікстура пише в ту саму папку `calls.json` і `final.png` та закриває сесію. Кожен
 тест має свою сесію, тож паралельні тести не бачать викликів одне одного.

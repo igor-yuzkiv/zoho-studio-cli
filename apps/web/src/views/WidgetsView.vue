@@ -29,7 +29,7 @@ const projectStore = useProjectStore()
 
 /** Where the widget's description lives in the project, the folder its code is described from. */
 function widgetFolder(widget: WidgetSummary): string {
-    return `widgets/zoho-crm/${widget.name}`
+    return `src/zoho-crm/widgets/${widget.name}`
 }
 const widgets = ref<WidgetSummary[] | null>(null)
 const loadError = ref<string | null>(null)
@@ -135,7 +135,7 @@ onBeforeUnmount(() => window.removeEventListener('message', onHarnessMessage))
     <EmptyState
         v-else-if="widgets && widgets.length === 0"
         title="No widgets yet"
-        message="Describe one in widgets/zoho-crm/<name>/widget.json, or run: zoho-studio z-crm:widgets:make --name=<name> --url=<address>"
+        message="Describe one in src/zoho-crm/widgets/<name>/widget.json, or run: zoho-studio z-crm:widgets:make --name=<name> --url=<address>"
     />
     <ListDetailLayout
         v-else

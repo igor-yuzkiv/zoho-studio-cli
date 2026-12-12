@@ -11,7 +11,7 @@ export const router = createRouter({
     history: createWebHashHistory(),
     routes: [
         { path: '/', name: 'home', component: HomeView },
-        { path: '/widgets', name: 'widgets', component: WidgetsView },
+        { path: '/widgets-lab', name: 'widgets-lab', component: WidgetsView },
         { path: '/docs/:service?', name: 'docs', component: DocsView, props: true },
         { path: '/pulls', name: 'pulls', component: PullHistoryView },
         { path: '/:area/:group', name: 'group', component: GroupView, props: true },

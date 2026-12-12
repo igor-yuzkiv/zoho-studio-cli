@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 
+import { crmClient } from '@zoho-studio/zoho-crm'
 import { getOrganizationRequest } from '@zoho-studio/zoho-crm/organization'
 
 import { buildSettings, createTempProject, removeTempProject } from '../../support/temp-project'
@@ -59,6 +60,16 @@ describe('crmClient', () => {
         await getOrganizationRequest()
 
         expect(lastRequest).toEqual({ path: '/crm/v8/org', authorization: 'Zoho-oauthtoken access' })
+    })
+
+    test('takes the API version of one request from its config, and the project version for the next', async () => {
+        await startProject(organizationAnswer)
+
+        await crmClient.get('/settings/widgets', { apiVersion: 'v7' })
+        expect(lastRequest?.path).toBe('/crm/v7/settings/widgets')
+
+        await getOrganizationRequest()
+        expect(lastRequest?.path).toBe('/crm/v8/org')
     })
 
     test('refreshes the token before the request when the stored one expired', async () => {

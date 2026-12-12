@@ -6,7 +6,7 @@ The base of every zoho-studio package: the project, its settings, and the files 
 
 - `getProjectSettings()` → `{ projectPath, settings }` — finds the project from the current folder up (the folder with `.zoho-studio/settings.json`) and reads its settings. Every script starts here.
 - `resolveArtifactPath(projectPath, segments)` — the path of a pulled artifact under `data/`. The folder names come from the product package: `resolveArtifactPath(projectPath, [zohoCrmDirName, modulesDirName])` is `data/zoho-crm/modules`.
-- `resolveSourcePath`, `resolveWorkspaceMigrationsPath`, `resolveWorkspaceWidgetsPath` — `src/`, `migrations/`, `widgets/`.
+- `resolveSourcePath`, `resolveWorkspaceMigrationsPath` — `src/`, `migrations/`.
 - `writeArtifactJson`, `writeArtifactText` — write under `data/` with the same formatting as the CLI's pulls.
 - `createCommandLogger(name)` — a logger that writes to the project's `logs/`.
 - `listPullChangeRecords(projectPath)`, `readPullChangeRecord(projectPath, id)` — what each pull added, changed and removed, from `logs/pulls/`, newest first. `trackCliPullChanges` wraps a pull so it writes such a record, the way the CLI's pull commands do.

@@ -2,7 +2,7 @@ import type { widgetEventNames, widgetLocations } from './widget.utils'
 
 export type WidgetLocation = (typeof widgetLocations)[number]
 
-/** `widgets/zoho-crm/<name>/widget.json`: where a widget already runs and what it is, as the studio needs it. */
+/** `src/zoho-crm/widgets/<name>/widget.json`: where a widget already runs and what it is, as the studio needs it. */
 export interface WidgetDescription {
     name: string
     url: string
@@ -68,3 +68,18 @@ export interface WidgetSdkCall {
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type WidgetSdkPayload = Record<string, any>
+
+/**
+ * A widget of the organization as `GET /crm/v7/settings/widgets` returns it; only the fields the
+ * studio reads are typed, the pulled file keeps all of them.
+ */
+export interface CrmWidget {
+    widgets_id: string
+    name: string
+    api_name: string | null
+    type?: string
+    source?: string
+    hosting?: 'Internal' | 'External' | string
+    version?: number | string | null
+    [field: string]: unknown
+}

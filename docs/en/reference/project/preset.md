@@ -13,7 +13,7 @@ zoho-studio preset pull-crm               # run one
 …
 [2/12] zoho-studio z-crm:modules:pull
 …
-Preset "pull-crm" finished: 13 steps
+Preset "pull-crm" finished: 14 steps
 ```
 
 ## Defining presets

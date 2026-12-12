@@ -48,6 +48,8 @@
 
 ## Widgets
 
+- [widgets-list-undocumented.md](widgets-list-undocumented.md) — `GET /settings/widgets` працює, але не задокументований; v2/v6/v7 повніші за v8 (`start_url`, `associated_places`, `version`); `api_name` буває `null`
+- [widget-download-archive.md](widget-download-archive.md) — `GET /settings/widgets/{id}/actions/download` з OAuth-токеном віддає `src.zip` віджета, розміщеного в Zoho: зібраний `app/`
 - [widget-sdk-trusts-service-origin.md](widget-sdk-trusts-service-origin.md) — SDK 1.5 приймає повідомлення від батька з origin із `serviceOrigin`, а не лише з домену Zoho; рукостискання REGISTER/SET_CONTEXT
 - [widget-sdk-service-origin-after-first-question-mark.md](widget-sdk-service-origin-after-first-question-mark.md) — SDK читає `serviceOrigin` з усього після першого `?`, разом із hash; параметр треба ставити в кінець адреси
 - [widget-sdk-crm-event-categories.md](widget-sdk-crm-event-categories.md) — усі виклики `ZOHO.CRM.*` ідуть як `CRM_EVENT` з `data.category`; відповідь `EVENT_RESPONSE`/`EVENT_RESPONSE_FAILURE`

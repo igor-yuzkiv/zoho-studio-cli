@@ -14,6 +14,7 @@ import { pullModules } from '@zoho-studio/zoho-crm/module'
 import { pullProfiles } from '@zoho-studio/zoho-crm/profile'
 import { pullStaticResources } from '@zoho-studio/zoho-crm/static-resource'
 import { pullWebhooks } from '@zoho-studio/zoho-crm/webhook'
+import { pullCrmWidgets } from '@zoho-studio/zoho-crm/widget'
 import { pullWorkflowActions } from '@zoho-studio/zoho-crm/workflow-action'
 import { pullWorkflows } from '@zoho-studio/zoho-crm/workflow-rule'
 
@@ -71,6 +72,7 @@ export const artifactGroups: ArtifactGroup[] = [
     { ...groups.profiles, area: 'crm', options: [], pull: (_, progress) => pullProfiles(progress) },
     { ...groups.clientScripts, area: 'crm', options: [], pull: (_, progress) => pullClientScripts(progress) },
     { ...groups.staticResources, area: 'crm', options: [], pull: (_, progress) => pullStaticResources(progress) },
+    { ...groups.widgets, area: 'crm', options: [], pull: (_, progress) => pullCrmWidgets(progress) },
 ]
 
 export function findArtifactGroup(area: string, id: string): ArtifactGroup | undefined {

@@ -62,6 +62,7 @@ The [documentation map](docs/en/README.md) shows where everything is. New to the
 **CRM widgets**
 
 - [z-crm:widgets:make](docs/en/reference/crm-widgets/make.md) — creating a widget folder with a scenario and a Playwright test
+- [z-crm:widgets:pull](docs/en/reference/crm-widgets/pull.md) — downloading the metadata of the organization's widgets
 - [z-crm:widgets:serve](docs/en/reference/crm-widgets/serve.md) — running widgets in an emulated Zoho CRM with mocked SDK answers
 
 **Zoho API specs**
