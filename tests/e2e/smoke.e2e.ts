@@ -15,7 +15,8 @@ const screens: { route: string; name: string; shows: string }[] = [
     { route: `/crm/${neverPulledGroup}`, name: neverPulledGroup, shows: 'never pulled' },
     { route: '/crm/client-scripts', name: 'client-scripts', shows: 'Validate email' },
     { route: '/crm/static-resources', name: 'static-resources', shows: 'helpers' },
-    { route: '/widgets', name: 'widgets', shows: 'lead-card' },
+    { route: '/crm/widgets', name: 'crm-widgets', shows: 'WorkDriveRelatedList' },
+    { route: '/widgets-lab', name: 'widgets-lab', shows: 'lead-card' },
     { route: '/docs', name: 'docs', shows: 'createFields' },
 ]
 

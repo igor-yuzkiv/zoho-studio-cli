@@ -41,9 +41,30 @@ test.describe('client scripts', () => {
     })
 })
 
-test.describe('widgets', () => {
+test.describe('CRM widgets', () => {
+    test('list by type, filter by source and show the widget in Details', async ({ page }) => {
+        await openScreen(page, '/crm/widgets')
+        const list = page.getByTestId('list-pane')
+        await expect(list).toContainText('Related list')
+        await expect(list).toContainText('Telephony')
+        await expect(list.getByRole('button', { name: /WorkDriveRelatedList/ })).toContainText('zoho · v4')
+        await list.getByRole('button', { name: 'Extensions' }).click()
+        await expect(list.getByRole('button', { name: /WorkDriveRelatedList/ })).toHaveCount(0)
+        await expect(list.getByRole('button', { name: /Dialer/ })).toContainText('extension')
+        await list.getByRole('button', { name: 'All' }).click()
+        await list.getByRole('button', { name: /WorkDriveRelatedList/ }).click()
+        const details = page.getByTestId('details-rail')
+        await expect(details).toContainText('Organization')
+        await expect(details).toContainText('Zoho · version 4')
+        await expect(details).toContainText('not compatible')
+        await expect(details).toContainText('zoho-crm/widgets/WorkDriveRelatedList.json')
+        await expect(page.getByRole('tab', { name: 'JSON' })).toBeVisible()
+    })
+})
+
+test.describe('Widgets Lab', () => {
     test('use the list and detail template with a clear not-open state', async ({ page }) => {
-        await openScreen(page, '/widgets')
+        await openScreen(page, '/widgets-lab')
         await expect(page.getByTestId('list-pane').getByRole('button', { name: /lead-card/ })).toBeVisible()
         await expect(page.getByTestId('widget-stage')).toContainText('The widget is not open')
         await expect(page.getByRole('button', { name: 'Clear' })).toBeDisabled()

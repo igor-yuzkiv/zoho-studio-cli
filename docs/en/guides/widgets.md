@@ -30,7 +30,7 @@ fields, the org, even `UI.Resize` — needs an answer in the scenario.
 zoho-studio browser
 ```
 
-Open **Widgets**, pick the widget and a scenario, press **Open**. The panel on the right shows every
+Open **Widgets Lab**, pick the widget and a scenario, press **Open**. The panel on the right shows every
 call the widget makes to Zoho and what it got back; a red dot is a call that failed. You can send
 the widget an event (`Notify`, `ContextUpdate`, …) from the bottom of the panel.
 

@@ -6,7 +6,7 @@ import { api } from '@web/api/api.client'
 import AppBadge from '@web/components/AppBadge.vue'
 import CodeViewer from '@web/components/CodeViewer.vue'
 import DetailHeader from '@web/components/DetailHeader.vue'
-import DetailsRail from '@web/components/DetailsRail.vue'
+import DetailsRail, { type DetailFact } from '@web/components/DetailsRail.vue'
 import EmptyState from '@web/components/EmptyState.vue'
 import JsonViewer from '@web/components/JsonViewer.vue'
 import ListDetailLayout from '@web/components/ListDetailLayout.vue'
@@ -55,6 +55,12 @@ export type ArtifactListConfig = {
     /** Other folders whose artifacts this one relates to, read next to the list. */
     relatedPaths?: string[]
     relationsOf?: (entry: BundleEntry<ArtifactRecord>, related: Record<string, JsonBundle | null>) => Relation[]
+    /** Chips above the list that narrow it; the first one shows everything. */
+    filters?: { label: string; matches: (entry: BundleEntry<ArtifactRecord>) => boolean }[]
+    /** Badges beside the title; without it the state and the row hint are shown. */
+    badgesOf?: (entry: BundleEntry<ArtifactRecord>) => string[]
+    /** The Details rail; without it the group, module, state, modified time and id. */
+    factsOf?: (entry: BundleEntry<ArtifactRecord>, context: { pulledAt: string | null }) => DetailFact[]
 }
 
 const props = defineProps<{ config: ArtifactListConfig }>()
@@ -67,6 +73,7 @@ const projectStore = useProjectStore()
 const artifactActions = useArtifactActions()
 const group = computed(() => projectStore.findGroup(crmArea, props.config.groupId))
 const filter = ref('')
+const activeFilter = ref(0)
 
 const {
     data: bundle,
@@ -81,7 +88,10 @@ const entries = computed(() =>
 )
 
 const sections = computed(() => {
-    const visible = entries.value.filter((entry) => matchesFilter(filter.value, labelOf(entry), entry.path))
+    const chip = props.config.filters?.[activeFilter.value]
+    const visible = entries.value.filter(
+        (entry) => matchesFilter(filter.value, labelOf(entry), entry.path) && (chip?.matches(entry) ?? true)
+    )
     const bySection = new Map<string, BundleEntry<ArtifactRecord>[]>()
 
     for (const entry of visible) {
@@ -118,8 +128,6 @@ const { selected, selectedKey, select, tab, tabs } = useListSelection<BundleEntr
     { matches: (entry, requested) => sourcePathOfEntry(entry) === requested }
 )
 
-
-
 const sourcePath = computed(() => (selected.value ? sourcePathOfEntry(selected.value) : null))
 useOpenArtifactName(
     () => (selected.value ? labelOf(selected.value) : null),
@@ -147,6 +155,16 @@ const { data: source } = useApiData(
     () => (sourcePath.value ? api.getFileText(sourcePath.value) : Promise.resolve('')),
     [sourcePath]
 )
+
+function defaultFacts(entry: BundleEntry<ArtifactRecord>): DetailFact[] {
+    return [
+        { label: 'Group', value: props.config.sectionOf?.(entry) },
+        { label: 'Module', value: moduleOf(entry) },
+        { label: 'State', value: entry.value.state },
+        { label: 'Modified', value: entry.value.modified_time ? formatDate(entry.value.modified_time) : null },
+        { label: 'ID', value: typeof entry.value.id === 'string' ? entry.value.id : null, mono: true },
+    ]
+}
 
 function labelOf(entry: BundleEntry<ArtifactRecord>): string {
     return entry.value.name ?? entry.value.display_label ?? entry.fileName.replace(/\.(metadata\.)?json$/, '')
@@ -177,6 +195,19 @@ function moduleOf(entry: BundleEntry<ArtifactRecord>): string | undefined {
         :empty-message="`No ${group?.label.toLowerCase() ?? 'items'} in this organization.`"
     >
         <template #list>
+            <div v-if="config.filters" class="flex flex-wrap gap-1 px-2 pb-1.5" data-testid="list-chips">
+                <button
+                    v-for="(chip, index) in config.filters"
+                    :key="chip.label"
+                    type="button"
+                    class="rounded-full border px-2 py-0.5 text-xs"
+                    :class="index === activeFilter ? 'border-fg text-fg' : 'border-line text-faint hover:text-fg'"
+                    :aria-pressed="index === activeFilter"
+                    @click="activeFilter = index"
+                >
+                    {{ chip.label }}
+                </button>
+            </div>
             <template v-for="[section, sectionEntries] in sections" :key="section">
                 <ExplorerSection v-if="section" :title="section" :count="sectionEntries.length">
                     <ExplorerItem
@@ -223,13 +254,18 @@ function moduleOf(entry: BundleEntry<ArtifactRecord>): string | undefined {
                     "
                 >
                     <template #badges>
-                        <AppBadge
-                            v-if="selected.value.state"
-                            :tone="selected.value.state === 'active' ? 'ok' : 'neutral'"
-                        >
-                            {{ selected.value.state }}
-                        </AppBadge>
-                        <AppBadge v-if="config.metaOf?.(selected)">{{ config.metaOf(selected) }}</AppBadge>
+                        <template v-if="config.badgesOf">
+                            <AppBadge v-for="badge in config.badgesOf(selected)" :key="badge">{{ badge }}</AppBadge>
+                        </template>
+                        <template v-else>
+                            <AppBadge
+                                v-if="selected.value.state"
+                                :tone="selected.value.state === 'active' ? 'ok' : 'neutral'"
+                            >
+                                {{ selected.value.state }}
+                            </AppBadge>
+                            <AppBadge v-if="config.metaOf?.(selected)">{{ config.metaOf(selected) }}</AppBadge>
+                        </template>
                     </template>
                 </DetailHeader>
                 <div class="detail-body">
@@ -257,20 +293,9 @@ function moduleOf(entry: BundleEntry<ArtifactRecord>): string | undefined {
                         <JsonViewer v-else :value="selected.value" flush />
                     </div>
                     <DetailsRail
-                        :facts="[
-                            { label: 'Group', value: config.sectionOf?.(selected) },
-                            { label: 'Module', value: moduleOf(selected) },
-                            { label: 'State', value: selected.value.state },
-                            {
-                                label: 'Modified',
-                                value: selected.value.modified_time ? formatDate(selected.value.modified_time) : null,
-                            },
-                            {
-                                label: 'ID',
-                                value: typeof selected.value.id === 'string' ? selected.value.id : null,
-                                mono: true,
-                            },
-                        ]"
+                        :facts="
+                            config.factsOf?.(selected, { pulledAt: group?.pulledAt ?? null }) ?? defaultFacts(selected)
+                        "
                         :relative-path="sourcePath ?? selected.path"
                         :absolute-path="joinAbsolutePath(projectStore.project?.dataPath, sourcePath ?? selected.path)"
                     >

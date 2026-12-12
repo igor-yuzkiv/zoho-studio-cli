@@ -104,6 +104,6 @@ tests do not see each other's calls. The fixture talks to `http://127.0.0.1:4610
 ## Looking at a widget by hand
 
 `zoho-studio z-crm:widgets:serve --widget=<name> [--scenario=<s>]` prints an address to open;
-`zoho-studio browser` → **Widgets** shows every SDK call live and sends events. If the page says the
+`zoho-studio browser` → **Widgets Lab** shows every SDK call live and sends events. If the page says the
 widget did not register in 10 seconds: it is not running at its `url`, does not load the SDK, or
 never calls `ZOHO.embeddedApp.init()`.

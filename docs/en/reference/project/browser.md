@@ -20,7 +20,7 @@ site open in the same browser, or one addressed to another host name, is refused
 
 ## The window
 
-The sidebar on the left lists the project's groups under **Zoho CRM**, sorted into Data model, Automation, Client scripts and Access, and the tool's own screens under **Studio**: Widgets, API docs and Pull history. Groups that only make sense together are one item with sub-items: **Workflows** holds Rules and Actions, **Client scripts** holds Scripts and Static resources, and **API docs** holds one sub-item per service. Each item shows how many artifacts its group holds, or `not pulled` for a group that was never pulled. **Collapse** at the bottom leaves only the icons; hovering an icon shows its name and its sub-items. The page remembers a collapsed menu.
+The sidebar on the left lists the project's groups under **Zoho CRM**, sorted into Data model, Automation, UI and Access, and the tool's own screens under **Studio**: Widgets Lab, API docs and Pull history. Groups that only make sense together are one item with sub-items: **Workflows** holds Rules and Actions, **Client scripts** holds Scripts and Static resources, and **API docs** holds one sub-item per service. Each item shows how many artifacts its group holds, or `not pulled` for a group that was never pulled. **Collapse** at the bottom leaves only the icons; hovering an icon shows its name and its sub-items. The page remembers a collapsed menu.
 
 The header shows the organization type (`sandbox` or `production`), where you are, the search, and on the right: when the open group was pulled, **Pull** for that group (with a menu when the screen covers several groups, such as Workflows or Modules), the last pull's state, the login state, and the theme switch. `Ctrl+K` (`⌘K` on macOS) or a click on the search opens a palette that finds artifacts by name in every group, API operations, and commands.
 
@@ -61,7 +61,7 @@ Home is where the page opens. Below the project's name, organization id, folder,
 - **Changed by the last pull** — the newest record from `logs/pulls/`, up to six changes, with a link to the rest in Pull history;
 - **Data freshness** — one row per sidebar item, grouped like the sidebar, with the count and pull time of each group the row pulls, and **Pull** for the row. **Pull all CRM…** asks for confirmation first, then pulls every CRM group one after another.
 
-The right column holds **Needs attention** — a group whose newest pull failed or finished with errors (with **Open log** and **Retry**), a group never pulled, and a group pulled more than 14 days ago — then shortcuts to Widgets, API docs, VS Code and Pull history, and the five newest pulls.
+The right column holds **Needs attention** — a group whose newest pull failed or finished with errors (with **Open log** and **Retry**), a group never pulled, and a group pulled more than 14 days ago — then shortcuts to Widgets Lab, API docs, VS Code and Pull history, and the five newest pulls.
 
 ## Pull history
 
@@ -93,9 +93,13 @@ browser page cannot. Open in VS Code needs VS Code's `code` command on PATH: on 
 VS Code with its `code` command line tool. Restart `zoho-studio browser` afterwards. Reveal folder
 uses `open` on macOS and `xdg-open` on Linux. Only paths inside the project are opened.
 
-## Widgets
+## CRM widgets
 
-The **Widgets** screen lists the widgets in `src/zoho-crm/widgets/` on the same list and detail template as the group screens, with the tabs Emulator, Scenarios and Manifest. Until a widget is opened, the stage says so. Pick a scenario, and **Open** shows the
+**Widgets** under UI in **Zoho CRM** (`/crm/widgets`) shows what [`z-crm:widgets:pull`](../crm-widgets/pull.md) saved in `data/zoho-crm/widgets/`: the widgets of the organization, grouped by type, with **All**, **Organization** and **Extensions** chips over the list. Each row ends with where the widget runs: `zoho · v4` for a widget uploaded to Zoho with its package version, `external` for one served from its own address, and `extension` for one an extension brought (`extension · zoho` when Zoho hosts it). A widget opens on its **JSON** tab; Details shows its source, type, hosting and version, whether it works on mobile, when it was created, when the group was pulled, and its file. **Pull** on the screen runs the same pull. These widgets are not linked to the ones in Widgets Lab.
+
+## Widgets Lab
+
+The **Widgets Lab** screen (`/widgets-lab`) lists the widgets in `src/zoho-crm/widgets/` on the same list and detail template as the group screens, with the tabs Emulator, Scenarios and Manifest. Until a widget is opened, the stage says so. Pick a scenario, and **Open** shows the
 widget the way [`z-crm:widgets:serve`](../crm-widgets/serve.md) runs it; the panel beside it
 lists every SDK call with its arguments and answer as the widget makes it, and sends events to it; **Clear** empties that list. The head opens the widget's folder in VS Code or the file manager.
 

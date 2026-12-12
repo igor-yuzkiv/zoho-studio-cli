@@ -110,6 +110,23 @@ describe('browser server', () => {
         })
     })
 
+    test('offers the pulled CRM widgets as a group', async () => {
+        const { origin, projectPath } = await startProject()
+        await writeDataFile(projectPath, 'zoho-crm/widgets/Card.json', {})
+        await writeDataFile(projectPath, 'zoho-crm/widgets/Dialer.json', {})
+
+        const groups = (await (await fetch(`${origin}/api/groups`)).json()) as ArtifactGroupSummary[]
+
+        expect(groups.find(({ id }) => id === 'widgets')).toMatchObject({
+            area: 'crm',
+            label: 'Widgets',
+            command: 'z-crm:widgets:pull',
+            options: [],
+            relativePath: 'zoho-crm/widgets',
+            count: 2,
+        })
+    })
+
     test('counts one artifact per pulled item', async () => {
         const { origin, projectPath } = await startProject()
         await writeDataFile(projectPath, 'zoho-crm/functions/first/first.metadata.json', {})

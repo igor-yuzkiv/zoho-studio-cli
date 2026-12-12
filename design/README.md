@@ -18,12 +18,12 @@ status bar.
 - Top: the project card — organization name, project folder, data centre.
 - `Home`.
 - One section per area, with a coloured dot and an uppercase title. `Zoho CRM` comes first,
-  `Studio` (features of the tool itself: Widgets, API docs, Pull history) after it. CRM artifacts
+  `Studio` (features of the tool itself: Widgets Lab, API docs, Pull history) after it. CRM artifacts
   and Studio features are never mixed in one section.
 - Inside `Zoho CRM`, items are grouped under small subgroup titles:
   - Data model — Modules (fields and layouts live inside a module), Global picklists
   - Automation — Functions, Workflows, Blueprints, Webhooks
-  - Client scripts — Client scripts
+  - UI — Client scripts, Widgets (the organization's widgets, pulled into `data/zoho-crm/widgets/`)
   - Access — Profiles
 - Artifacts that only make sense together are one item with sub-items, not separate items:
   - Workflows → Rules, Actions
@@ -55,7 +55,7 @@ Left to right:
 
 ### List + detail
 
-Every artifact screen, Widgets and API docs use the same pattern:
+Every artifact screen, Widgets Lab and API docs use the same pattern:
 
 - List pane: filter (`/` focuses it), optional status chips, items grouped by a natural key
   (category, module, file type, API resource) with counts, a footer with the total and the keyboard

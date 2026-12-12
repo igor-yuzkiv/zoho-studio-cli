@@ -27,6 +27,7 @@ test.describe('home', () => {
         await expect(table).toContainText('Data model')
         await expect(table).toContainText('Modules · Fields · Layouts')
         await expect(table.getByRole('row', { name: /Profiles/ })).toContainText('never')
+        await expect(table.getByRole('row', { name: /Widgets/ })).toContainText('2')
 
         await page.getByRole('button', { name: 'Pull all CRM…' }).click()
         const dialog = page.getByRole('dialog', { name: 'Pull all CRM groups?' })

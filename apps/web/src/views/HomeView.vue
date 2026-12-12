@@ -403,10 +403,10 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
             <section aria-labelledby="home-studio">
                 <h2 id="home-studio" class="home-heading">Studio</h2>
                 <div class="grid grid-cols-2 gap-2">
-                    <RouterLink :to="{ name: 'widgets' }" class="home-tile">
-                        <component :is="studioScreens.widgets.icon" :size="16" class="text-faint" />
+                    <RouterLink :to="{ name: 'widgets-lab' }" class="home-tile">
+                        <component :is="studioScreens['widgets-lab'].icon" :size="16" class="text-faint" />
                         <span
-                            ><b class="block font-medium">Widgets</b
+                            ><b class="block font-medium">Widgets Lab</b
                             ><span class="text-xs text-faint"
                                 >{{ projectStore.widgetCount ?? 0 }} registered</span
                             ></span

@@ -51,19 +51,20 @@ export const crmNavigation: NavSubgroup[] = [
         ],
     },
     {
-        title: 'Client scripts',
+        title: 'UI',
         items: [
             parentItem('client-scripts', 'Client scripts', [
                 { label: 'Scripts', groupId: 'client-scripts' },
                 { label: 'Static resources', groupId: 'static-resources' },
             ]),
+            groupItem('widgets', 'Widgets'),
         ],
     },
     { title: 'Access', items: [groupItem('profiles', 'Profiles')] },
 ]
 
 export const studioScreens = {
-    widgets: { label: 'Widgets', icon: AppWindow },
+    'widgets-lab': { label: 'Widgets Lab', icon: AppWindow },
     docs: { label: 'API docs', icon: BookOpen },
     pulls: { label: 'Pull history', icon: History },
 } as const
@@ -151,7 +152,7 @@ export function describeScreen(
         return { area: 'studio', crumbs, groupId: null }
     }
 
-    if (route.name === 'widgets' || route.name === 'pulls') {
+    if (route.name === 'widgets-lab' || route.name === 'pulls') {
         return {
             area: 'studio',
             crumbs: [{ label: areaCrumbs.studio }, { label: studioScreens[route.name].label }],
