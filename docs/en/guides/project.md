@@ -11,11 +11,12 @@ my-crm/
     migrations.json        which migrations ran, per organization
   data/zoho-crm/           snapshots: everything downloaded from the CRM
   src/zoho-crm/functions/  functions you develop locally
+  src/zoho-crm/widgets/    widgets you develop and test locally
   migrations/zoho-crm/     migration files you write
   logs/                    the log of every command
     pulls/                 what each pull added, changed and removed
+    zoho-crm/widgets/      widget test results and their HTML report
   scripts/                 scripts you write, including the migrate script
-  widgets/zoho-crm/        widgets you develop and test locally
   .claude/skills/          a Claude Code skill for testing widgets
   package.json             the packages scripts and migrations use
   tsconfig.json            type-checks scripts and migrations against the packages

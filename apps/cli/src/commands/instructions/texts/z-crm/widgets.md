@@ -10,15 +10,17 @@ not prove the widget works in Zoho.
 ## The widget folder
 
 ```text
-widgets/zoho-crm/<name>/
+src/zoho-crm/widgets/<name>/
   widget.json              # where the widget runs, where its code is, how to start it
   src/                     # the widget's code, when it lives in the project
   testing/
     scenarios/<s>.ts       # a situation: PageLoad and which mocks files to use
     mocks/<m>.ts           # answers of SDK methods, shared by scenarios and tests
     tests/*.spec.ts        # Playwright tests with the widgetPage fixture
-  results/<test>/          # written by the tests: calls.json, final.png, screenshots; out of git
 ```
+
+Test runs write `calls.json`, `final.png` and screenshots to `logs/zoho-crm/widgets/<name>/<test>/`, the HTML
+report to `logs/zoho-crm/widgets/.report/`; both are out of git.
 
 ```json
 { "url": "http://127.0.0.1:5000/app/widget.html", "location": "Custom Button", "defaultScenario": "default", "run": { "command": "npm run dev" } }
@@ -51,11 +53,11 @@ No folder yet: `zoho-studio z-crm:widgets:make --name=<name> --url=<address> [--
 
 ## Running the tests
 
-`bunx playwright test widgets/zoho-crm/<name>`. The project's `playwright.config.ts` starts
+`bunx playwright test src/zoho-crm/widgets/<name>`. The project's `playwright.config.ts` starts
 `z-crm:widgets:serve` itself, and the emulator starts the widget with `run`; without `run`, the
 widget must already answer at its `url`. A project runs Playwright
 after `bun add -d @playwright/test` and `bunx playwright install chromium` — both download (a
-package, a browser). A test failing on an SDK call: `widgets/zoho-crm/<name>/results/<test>/calls.json` shows
+package, a browser). A test failing on an SDK call: `logs/zoho-crm/widgets/<name>/<test>/calls.json` shows
 each call's key, `args`, and `error.code` (`ZOHO_STUDIO_NO_MOCK` names the method and the scenario
 file); screenshots are next to it.
 
@@ -93,7 +95,7 @@ test('shows Zoho rejecting the save', async ({ widgetPage }) => {
   locators, whatever Playwright version the project has.
 - `calls()`, `waitForCall(key, { timeout? })` — the session's call log.
 - `emit(name, data?)` — sends `Notify`, `NotifyAndWait`, `ContextUpdate`, `DialerActive` or `Dial`.
-- `screenshot(name)` — saves `widgets/zoho-crm/<widget>/results/<test>/<name>.png`.
+- `screenshot(name)` — saves `logs/zoho-crm/widgets/<widget>/<test>/<name>.png`.
 
 After each test the fixture writes `calls.json` and `final.png` and closes the session; parallel
 tests do not see each other's calls. The fixture talks to `http://127.0.0.1:4610` by default

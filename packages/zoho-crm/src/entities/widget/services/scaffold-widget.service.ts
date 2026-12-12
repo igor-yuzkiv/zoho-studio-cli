@@ -129,9 +129,9 @@ test('${widgetName} opens on a record', async ({ widgetPage }) => {
 const playwrightConfigTemplate = `import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
-    testDir: 'widgets',
+    testDir: 'src/zoho-crm/widgets',
     testMatch: '**/testing/tests/**/*.spec.ts',
-    reporter: [['list'], ['html', { outputFolder: 'widgets/.report', open: 'never' }]],
+    reporter: [['list'], ['html', { outputFolder: 'logs/zoho-crm/widgets/.report', open: 'never' }]],
     use: { video: 'retain-on-failure' },
     webServer: {
         command: 'zoho-studio z-crm:widgets:serve --port=4610',

@@ -13,7 +13,7 @@ The widget's behavior the person cares about is covered by tests that pass, and 
 
 ## Workflow
 
-1. **Find the widget** — `widgets/zoho-crm/<name>/widget.json`. None — add it with `/zoho-studio:crm-widget-add`. With `run` in `widget.json` the emulator starts the widget itself; without it, check the widget answers at its `url`, and if not, ask the person to start it or to give the command for `run`.
+1. **Find the widget** — `src/zoho-crm/widgets/<name>/widget.json`. None — add it with `/zoho-studio:crm-widget-add`. With `run` in `widget.json` the emulator starts the widget itself; without it, check the widget answers at its `url`, and if not, ask the person to start it or to give the command for `run`.
 2. **List the SDK calls** the code at `source` makes, as the instructions describe: for each call — the method, the `Entity`, and what the code reads from the answer. Mark the calls the emulator does not run, and tell the person which flows cannot be tested locally because of them.
 3. **Agree on what to test** when the person did not say: propose the behaviors — what is shown in a situation, what the widget sends to Zoho after an action, how it shows an error — and take their choice. Before saying a change of yours is done, test the changed behavior without asking.
 4. **Write the mocks, the scenarios and the tests.** Answers go into files of `testing/mocks/`, grouped by what they serve (the record, saving, errors), so scenarios and tests share them through `use`. One `default` scenario for the record the widget opens on; a test changes an answer through its own `use` or inline `mocks`; which of them can hold logic is in the instructions. Mock answers in the shape Zoho sends — look it up in the SDK reference when unsure; for `CONNECTION.invoke` and `zrc` the mock holds only the body, and the emulator wraps it as Zoho does (the instructions). One test — one behavior, seen from the user's side, with a screenshot of the state it checks.
@@ -29,6 +29,6 @@ The widget's behavior the person cares about is covered by tests that pass, and 
 
 ## Output
 
-- Which tests passed and which failed, with the paths of the screenshots that show the behavior (`widgets/zoho-crm/<name>/results/<test>/*.png`).
+- Which tests passed and which failed, with the paths of the screenshots that show the behavior (`logs/zoho-crm/widgets/<name>/<test>/*.png`).
 - For a failure — the relevant `calls.json` entries and whether the widget or the mock is wrong.
 - The calls and flows that could not be tested locally.

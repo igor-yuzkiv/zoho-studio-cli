@@ -1,6 +1,6 @@
-import { widgetsDirName } from '@zoho-studio/core'
+import { logsDirName, workspaceSourceDirName } from '@zoho-studio/core'
 
-import { zohoCrmDirName } from '../../zoho-crm.config'
+import { crmWidgetsDirName, zohoCrmDirName } from '../../zoho-crm.config'
 import type {
     WidgetDescription,
     WidgetLocation,
@@ -13,7 +13,12 @@ import type {
 
 /** A widget's folder relative to the project, as messages and lists of created files name it. */
 export function widgetRelativeDirPath(widgetName: string): string {
-    return `${widgetsDirName}/${zohoCrmDirName}/${widgetName}`
+    return `${workspaceSourceDirName}/${zohoCrmDirName}/${crmWidgetsDirName}/${widgetName}`
+}
+
+/** Where a widget's test runs write their results, relative to the project; logs stay out of git. */
+export function widgetResultsRelativeDirPath(widgetName: string): string {
+    return `${logsDirName}/${zohoCrmDirName}/${crmWidgetsDirName}/${widgetName}`
 }
 
 export const widgetDescriptionFileName = 'widget.json'
@@ -23,8 +28,6 @@ export const widgetTestingDirName = 'testing'
 export const widgetScenariosDirName = 'scenarios'
 export const widgetMocksDirName = 'mocks'
 export const widgetTestsDirName = 'tests'
-/** What the tests write, next to `testing/` and out of git. */
-export const widgetResultsDirName = 'results'
 
 /** The places Zoho CRM can show a widget; the studio records it but sends whatever the scenario says. */
 export const widgetLocations = [

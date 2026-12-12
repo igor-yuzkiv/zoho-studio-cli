@@ -2,7 +2,7 @@ import type { widgetEventNames, widgetLocations } from './widget.utils'
 
 export type WidgetLocation = (typeof widgetLocations)[number]
 
-/** `widgets/zoho-crm/<name>/widget.json`: where a widget already runs and what it is, as the studio needs it. */
+/** `src/zoho-crm/widgets/<name>/widget.json`: where a widget already runs and what it is, as the studio needs it. */
 export interface WidgetDescription {
     name: string
     url: string

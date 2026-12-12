@@ -15,7 +15,7 @@ the person are the `crm-widget-testing` skill of the zoho-studio plugin.
 ## Scenarios and mocks
 
 ```ts
-// widgets/zoho-crm/<name>/testing/mocks/saving.ts — answers, shared by scenarios and tests
+// src/zoho-crm/widgets/<name>/testing/mocks/saving.ts — answers, shared by scenarios and tests
 import { defineWidgetMocks } from '@zoho-studio/zoho-crm/widget'
 
 export default defineWidgetMocks({
@@ -28,7 +28,7 @@ export default defineWidgetMocks({
 ```
 
 ```ts
-// widgets/zoho-crm/<name>/testing/scenarios/saves.ts — a situation
+// src/zoho-crm/widgets/<name>/testing/scenarios/saves.ts — a situation
 import { defineWidgetScenario } from '@zoho-studio/zoho-crm/widget'
 
 export default defineWidgetScenario({

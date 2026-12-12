@@ -25,7 +25,7 @@ Initialized Zoho Studio project in my-project
   scripts/migrate.ts — created
   scripts/example-migration.ts.txt — created
   migrations/zoho-crm/.gitkeep — created
-  widgets/zoho-crm/.gitkeep — created
+  src/zoho-crm/widgets/.gitkeep — created
   .claude/settings.json — created
   CLAUDE.md — created
   findings/README.md — created
@@ -54,7 +54,7 @@ my-project/
   findings/
     README.md            # the project's findings about Zoho and zoho-studio, kept by the plugin's /zoho-studio:findings skill
   logs/
-    .gitignore           # keeps *.log out of git
+    .gitignore           # keeps *.log and widget test results (zoho-crm/widgets/) out of git
   migrations/
     zoho-crm/            # migration files, see ../crm-migrations/migrations.md
   package.json           # the framework packages as link: dependencies, and the migrate script
@@ -64,8 +64,8 @@ my-project/
     example-migration.ts.txt  # a migration to copy into migrations/zoho-crm/
   src/
     zoho-crm/functions/  # source: функції, які розробляються локально
+    zoho-crm/widgets/    # widgets, see ../crm-widgets/make.md
   tsconfig.json          # type-checks scripts/ against the packages' sources
-  widgets/               # widgets, see ../crm-widgets/make.md
 ```
 
 `data/` — це місце, куди пише кожне завантаження: `data/zoho-crm/functions`, `data/zoho-crm/modules`, `data/zoho-crm/workflows`. Ці шляхи

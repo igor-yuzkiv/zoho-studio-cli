@@ -95,7 +95,7 @@ uses `open` on macOS and `xdg-open` on Linux. Only paths inside the project are 
 
 ## Widgets
 
-The **Widgets** screen lists the widgets in `widgets/zoho-crm/` on the same list and detail template as the group screens, with the tabs Emulator, Scenarios and Manifest. Until a widget is opened, the stage says so. Pick a scenario, and **Open** shows the
+The **Widgets** screen lists the widgets in `src/zoho-crm/widgets/` on the same list and detail template as the group screens, with the tabs Emulator, Scenarios and Manifest. Until a widget is opened, the stage says so. Pick a scenario, and **Open** shows the
 widget the way [`z-crm:widgets:serve`](../crm-widgets/serve.md) runs it; the panel beside it
 lists every SDK call with its arguments and answer as the widget makes it, and sends events to it; **Clear** empties that list. The head opens the widget's folder in VS Code or the file manager.
 
@@ -160,7 +160,7 @@ would leave `data/` is refused.
 | `POST /api/profiles` | creates a profile: `{ "name": "acme", "clientId": "…", "clientSecret": "…" }`; `409` when the name is taken |
 | `POST /api/login` | starts a login: `{ "profile": "acme" }`; `409` while one waits for approval |
 | `GET /api/events` | a server-sent event stream with every change to a pull or the login |
-| `GET /api/widgets` | the widgets in `widgets/zoho-crm/`: name, url, location, default scenario, scenarios |
+| `GET /api/widgets` | the widgets in `src/zoho-crm/widgets/`: name, url, location, default scenario, scenarios |
 | `POST /api/widgets/sessions` | opens a widget on the emulator: `{ "widget": "deal-card", "scenario": "saves" }` → `{ id, url, origin, scenario }` |
 | `GET /api/docs/api/services` | every service of the agent docs: name, title, whether its docs are built, operation count |
 | `GET /api/docs/api/operations?service=&q=` | every operation of a service, or with `q` the operations holding every word (across all services when `service` is left out), up to 200; `400` for an unknown service |

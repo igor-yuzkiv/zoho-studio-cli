@@ -260,7 +260,7 @@ export const fixtureFiles: Record<string, unknown> = {
     'data/zoho-crm/static-resources/crm/helpers.1000000000000009001/helpers.js':
         'export const isBlank = (value) => !value;\n',
 
-    'widgets/zoho-crm/lead-card/widget.json': {
+    'src/zoho-crm/widgets/lead-card/widget.json': {
         name: 'lead-card',
         url: 'http://127.0.0.1:59999/',
         location: 'Custom Related List',
