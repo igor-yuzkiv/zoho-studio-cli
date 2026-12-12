@@ -1,6 +1,6 @@
 {
   "name": "zoho-studio-cli",
-  "version": "4.3.0",
+  "version": "4.4.0",
   "module": "apps/cli/src/index.ts",
   "type": "module",
   "private": true,
