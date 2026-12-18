@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import type { ArtifactGroupSummary, PullChangeRecord } from '@cli/commands/browser/browser.types'
-import { CircleAlert, Download, Search, SquareCode } from '@lucide/vue'
-import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { CircleAlert, Search, SquareCode } from '@lucide/vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
-import AppButton from '@web/components/AppButton.vue'
 import CopyButton from '@web/components/CopyButton.vue'
 import { useProjectStore } from '@web/stores/project.store'
 import { useUiStore } from '@web/stores/ui.store'
@@ -21,26 +20,6 @@ const projectStore = useProjectStore()
 const ui = useUiStore()
 
 const recent = ref(readRecentArtifacts())
-const confirmPullAll = ref(false)
-const confirmButton = ref<{ $el: HTMLElement } | null>(null)
-let focusBeforeConfirm: HTMLElement | null = null
-
-function closeOnEscape(event: KeyboardEvent) {
-    if (event.key === 'Escape') confirmPullAll.value = false
-}
-
-watch(confirmPullAll, async (open) => {
-    if (open) {
-        focusBeforeConfirm = document.activeElement instanceof HTMLElement ? document.activeElement : null
-        document.addEventListener('keydown', closeOnEscape)
-        await nextTick()
-        confirmButton.value?.$el.focus()
-    } else {
-        document.removeEventListener('keydown', closeOnEscape)
-        focusBeforeConfirm?.focus()
-    }
-})
-onUnmounted(() => document.removeEventListener('keydown', closeOnEscape))
 
 const organization = computed(() => projectStore.project?.organization ?? null)
 const organizationName = computed(() => String(organization.value?.company_name ?? projectStore.project?.name ?? ''))
@@ -90,10 +69,6 @@ function pullRow(groups: ArtifactGroupSummary[]) {
     }
 }
 
-function pullAll() {
-    confirmPullAll.value = false
-    void projectStore.startPullAll('crm').then(() => (ui.pullPanelOpen = true))
-}
 
 const lastRecord = computed(() => projectStore.pullRecords[0] ?? null)
 const lastChanges = computed(() =>
@@ -277,14 +252,6 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
             <section aria-labelledby="home-freshness">
                 <h2 id="home-freshness" class="home-heading">
                     Data freshness
-                    <AppButton
-                        size="sm"
-                        class="ml-auto tracking-normal normal-case"
-                        :disabled="!!projectStore.currentRun"
-                        @click="confirmPullAll = true"
-                    >
-                        <Download :size="13" /> Pull all CRM…
-                    </AppButton>
                 </h2>
                 <div class="home-card">
                     <table class="w-full text-[13px]" data-testid="freshness">
@@ -293,13 +260,12 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
                                 <th class="px-4 py-2 font-medium">Group</th>
                                 <th class="px-2 py-2 font-medium">Items</th>
                                 <th class="px-2 py-2 font-medium">Pulled</th>
-                                <th />
                             </tr>
                         </thead>
                         <tbody v-for="section in freshness" :key="section.title">
                             <tr>
                                 <td
-                                    colspan="4"
+                                    colspan="3"
                                     class="bg-surface-2 px-4 py-1 text-[11px] tracking-wider text-faint uppercase"
                                 >
                                     {{ section.title }}
@@ -310,17 +276,6 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
                                 <td class="px-2 py-1.5 font-mono text-xs">{{ row.counts }}</td>
                                 <td class="px-2 py-1.5 text-muted" :class="row.neverPulled && 'text-warn'">
                                     {{ row.pulled }}
-                                </td>
-                                <td class="px-4 py-1.5 text-right">
-                                    <button
-                                        type="button"
-                                        class="text-accent hover:underline disabled:opacity-50"
-                                        :disabled="!!projectStore.currentRun"
-                                        :aria-label="`Pull ${row.label}`"
-                                        @click="pullRow(row.groups)"
-                                    >
-                                        Pull
-                                    </button>
                                 </td>
                             </tr>
                         </tbody>
@@ -465,33 +420,6 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
                     </RouterLink>
                 </div>
             </section>
-        </div>
-
-        <div
-            v-if="confirmPullAll"
-            class="fixed inset-0 z-50 grid place-items-center bg-overlay"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="pull-all-title"
-            @click.self="confirmPullAll = false"
-            @keydown.tab.prevent
-        >
-            <div class="w-[460px] max-w-[92vw] rounded-xl border border-line bg-surface p-5 shadow-2xl">
-                <h2 id="pull-all-title" class="text-[17px] font-semibold">Pull all CRM groups?</h2>
-                <ul class="mt-2 list-disc space-y-1 pl-5 text-[13px] text-muted">
-                    <li>
-                        {{ crmGroups.length }} groups are pulled one after another; a large organization takes minutes.
-                    </li>
-                    <li>The local files of every group are replaced with what Zoho returns.</li>
-                    <li>Each pull is recorded in Pull history with what it changed.</li>
-                </ul>
-                <div class="mt-4 flex justify-end gap-2">
-                    <AppButton @click="confirmPullAll = false">Cancel</AppButton>
-                    <AppButton ref="confirmButton" variant="primary" @click="pullAll"
-                        ><Download :size="13" /> Pull all</AppButton
-                    >
-                </div>
-            </div>
         </div>
     </section>
 </template>

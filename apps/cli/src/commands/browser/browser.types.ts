@@ -5,7 +5,8 @@
 
 export type AreaId = 'crm'
 
-export type PullOptionName = 'module' | 'type'
+/** `id` pulls one artifact; every group takes it, so `options` of a group lists only the others. */
+export type PullOptionName = 'module' | 'type' | 'id'
 
 export type ArtifactGroupSummary = {
     area: AreaId

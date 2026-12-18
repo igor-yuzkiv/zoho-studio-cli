@@ -1,4 +1,5 @@
-import { getProjectSettings, summarizeRemovedArtifacts } from '@zoho-studio/core'
+import { getProjectSettings, pullSingleArtifact, summarizeRemovedArtifacts } from '@zoho-studio/core'
+import { layoutsDirName, modulesDirName, zohoCrmDirName } from '../../../zoho-crm.config'
 import { createCommandLogger } from '@zoho-studio/core'
 import type { PullProgress, PullResult } from '@zoho-studio/core'
 import { delay } from '@zoho-studio/core'
@@ -14,13 +15,40 @@ type FailedModule = {
     message: string
 }
 
-export type PullLayoutsOptions = { module?: string }
+export type PullLayoutsOptions = { module?: string; id?: string }
 
 export async function pullLayouts(options: PullLayoutsOptions, progress: PullProgress): Promise<PullResult> {
     const logger = await createCommandLogger('z-crm:layouts:pull')
-    logger.info({ module: options.module ?? null }, 'Starting layouts pull')
+    logger.info({ module: options.module ?? null, id: options.id ?? null }, 'Starting layouts pull')
+
+    if (options.id !== undefined && options.module === undefined) {
+        throw new Error('--id needs --module: Zoho looks a layout up within its module.')
+    }
 
     const { projectPath } = await getProjectSettings()
+
+    if (options.id !== undefined) {
+        const [moduleName] = await resolveLocalModuleNames(projectPath, options.module)
+
+        // Taken from the module's list, the record the full pull writes, so the file keeps its shape.
+        return pullSingleArtifact({
+            projectPath,
+            segments: [zohoCrmDirName, modulesDirName, moduleName!, layoutsDirName],
+            id: options.id,
+            label: 'layout',
+            fetch: async (id) => {
+                const layout = (await getLayoutsListRequest(moduleName!)).find((candidate) => candidate.id === id)
+
+                if (!layout) {
+                    throw new Error(`the module ${moduleName} has no layout with this id.`)
+                }
+
+                return layout
+            },
+            nameOf: (layout) => layout.api_name,
+            describeError: (error) => (error instanceof Error ? error.message : String(error)),
+        })
+    }
     const moduleNames = await resolveLocalModuleNames(projectPath, options.module)
 
     logger.info({ modules: moduleNames.length }, 'Local modules found')

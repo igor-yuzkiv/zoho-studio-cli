@@ -109,7 +109,7 @@ useOpenArtifactName(
                             name: selected.value.name,
                             relativePath: selected.path,
                             group,
-                            module: selected.value.module?.api_name,
+                            zohoId: selected.value.id,
                         })
                     "
                 >

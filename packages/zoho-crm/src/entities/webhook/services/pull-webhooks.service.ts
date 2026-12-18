@@ -1,6 +1,6 @@
 import { getProjectSettings } from '@zoho-studio/core'
 import { describeRequestError } from '../../../api'
-import { openArtifactSnapshot, resolveArtifactFileName, sortForStableFileNames, summarizeRemovedArtifacts } from '@zoho-studio/core'
+import { openArtifactSnapshot, pullSingleArtifact, resolveArtifactFileName, sortForStableFileNames, summarizeRemovedArtifacts } from '@zoho-studio/core'
 import { createCommandLogger } from '@zoho-studio/core'
 import type { PullProgress, PullResult } from '@zoho-studio/core'
 import { delay } from '@zoho-studio/core'
@@ -16,11 +16,24 @@ type FailedWebhook = {
     message: string
 }
 
-export async function pullWebhooks(progress: PullProgress): Promise<PullResult> {
+export type PullWebhooksOptions = { id?: string }
+
+export async function pullWebhooks(progress: PullProgress, options: PullWebhooksOptions = {}): Promise<PullResult> {
     const logger = await createCommandLogger('z-crm:webhooks:pull')
-    logger.info('Starting webhooks pull')
+    logger.info({ id: options.id ?? null }, 'Starting webhooks pull')
 
     const { projectPath } = await getProjectSettings()
+
+    if (options.id !== undefined) {
+        return pullSingleArtifact({
+            projectPath,
+            segments: [zohoCrmDirName, webhooksDirName],
+            id: options.id,
+            label: 'webhook',
+            fetch: getWebhookRequest,
+            describeError: describeRequestError,
+        })
+    }
 
     let webhooks: ZohoWebhook[]
 

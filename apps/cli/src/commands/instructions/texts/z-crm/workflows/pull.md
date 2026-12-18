@@ -8,3 +8,5 @@ Downloads every workflow rule, one JSON file per rule, with its criteria, instan
 
 To find what fires on a module and when. `--module=<api_name>` refreshes the rules of one module and
 leaves the others. Rule names are not unique: a duplicate carries its id in the file name.
+
+`--id=<zoho_id>` refreshes one rule and leaves the other files alone; it cannot be combined with `--module`.

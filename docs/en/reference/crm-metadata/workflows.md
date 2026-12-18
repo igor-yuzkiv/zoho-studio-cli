@@ -5,6 +5,7 @@ including the conditions and actions that the rule list alone does not carry.
 
 ```bash
 zoho-studio z-crm:workflows:pull
+zoho-studio z-crm:workflows:pull --id=1023338000000123456
 ```
 
 ```text
@@ -63,6 +64,10 @@ module that Zoho no longer has moves to `data/.removed/`. A file that cannot be 
 
 The value is a module API name. A value that is not a plain name is refused before anything is
 moved, and a module Zoho does not know stops the command with Zoho's own message.
+
+## One rule
+
+`--id=<zoho_id>` pulls one workflow rule. The file that already holds it is rewritten under its name; a rule pulled for the first time gets a file named by the usual rule. The other files stay as they are, and nothing moves to `data/.removed/`. `--id` and `--module` cannot be combined: the command refuses before it sends a request. An id Zoho does not know ends the command with code 1 and a message, and no file changes.
 
 ## Failures
 

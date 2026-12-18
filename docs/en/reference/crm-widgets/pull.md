@@ -4,6 +4,7 @@ Downloads the metadata of every widget of the Zoho CRM organization into a flat 
 
 ```bash
 zoho-studio z-crm:widgets:pull
+zoho-studio z-crm:widgets:pull --id=1023338000000123456
 ```
 
 ```text
@@ -39,6 +40,10 @@ The command has no options.
 ## Why v7
 
 The endpoint is not in Zoho's documentation. The command always calls API version v7, whatever `api.version` the project uses: v8 answers the same request in a poorer shape, without `start_url`, `version` and `associated_places`.
+
+## One widget
+
+`--id=<widgets_id>` rewrites the metadata of one widget, taken from the same list as in a full pull; a widget is identified by `widgets_id`. The file that already holds it keeps its name; a widget pulled for the first time gets a file named by the usual rule. The other files stay as they are, and nothing moves to `data/.removed/`. The build of a widget hosted by Zoho is not downloaded, as in a full pull. An id Zoho does not know ends the command with code 1 and a message, and no file changes.
 
 ## Failures
 

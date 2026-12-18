@@ -8,3 +8,5 @@ Downloads every profile, one JSON file per profile named by its API name, with t
 
 To check profile names before a migration (`profiles` in a `create` migration) or to review
 permissions.
+
+`--id=<zoho_id>` refreshes one profile and leaves the other files alone.

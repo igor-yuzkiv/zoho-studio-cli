@@ -14,7 +14,7 @@ The app runs until you press Ctrl+C in the terminal. It is reachable only from y
 
 - **Browse** the downloaded files by group — modules, functions, workflows, and the rest — and open
   any of them. A module's page shows its fields and its layouts — sections, the fields in each, and
-  the expression of every formula field — and **Pull this module** pulls both for that module.
+  the expression of every formula field — and the module's **Pull** tab pulls the groups you check — fields and layouts by default, also its workflow rules, workflow actions and blueprints — for that module.
 - **Pull again** any group; the page shows the progress and the same summary the command prints.
   One pull runs at a time.
 - **Start from Home**: recently opened artifacts, what the last pull changed, how fresh each group is, and what needs attention.

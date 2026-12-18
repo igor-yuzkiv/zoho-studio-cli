@@ -5,6 +5,7 @@ per picklist, including the `pick_list_values` that the picklist list alone does
 
 ```bash
 zoho-studio z-crm:global-picklists:pull
+zoho-studio z-crm:global-picklists:pull --id=1023338000000123456
 ```
 
 ```text
@@ -33,6 +34,10 @@ metadata plus every value with its `actual_value`, `display_value`, and `sequenc
 named after `api_name`; a picklist whose name leaves no usable file name is stored under its id.
 
 The folder mirrors what Zoho answered: a file whose content did not change stays as it is, a changed one is rewritten, and picklists deleted in Zoho move to `data/.removed/<date-time>/` — see [Pulling](../../guides/pulling.md). Nothing is moved until the list request succeeds, so a failed run leaves the previous snapshot in place.
+
+## One picklist
+
+`--id=<zoho_id>` pulls one global picklist with its values. The file that already holds it is rewritten under its name; a picklist pulled for the first time gets a file named by the usual rule. The other files stay as they are, and nothing moves to `data/.removed/`. An id Zoho does not know ends the command with code 1 and a message, and no file changes.
 
 ## When a single picklist fails
 

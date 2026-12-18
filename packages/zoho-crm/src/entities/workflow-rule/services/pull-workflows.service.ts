@@ -2,7 +2,9 @@ import { getProjectSettings } from '@zoho-studio/core'
 import { describeRequestError } from '../../../api'
 import {
     isRecordOfModule,
+    assertSingleArtifactScope,
     openArtifactSnapshot,
+    pullSingleArtifact,
     resolveArtifactFileName,
     sortForStableFileNames,
     summarizeRemovedArtifacts,
@@ -22,13 +24,25 @@ type FailedRule = {
     message: string
 }
 
-export type PullWorkflowsOptions = { module?: string }
+export type PullWorkflowsOptions = { module?: string; id?: string }
 
 export async function pullWorkflows(options: PullWorkflowsOptions, progress: PullProgress): Promise<PullResult> {
     const logger = await createCommandLogger('z-crm:workflows:pull')
-    logger.info({ module: options.module ?? null }, 'Starting workflow rules pull')
+    logger.info({ module: options.module ?? null, id: options.id ?? null }, 'Starting workflow rules pull')
 
+    assertSingleArtifactScope(options, 'module')
     const { projectPath } = await getProjectSettings()
+
+    if (options.id !== undefined) {
+        return pullSingleArtifact({
+            projectPath,
+            segments: [zohoCrmDirName, workflowsDirName],
+            id: options.id,
+            label: 'workflow rule',
+            fetch: getWorkflowRuleRequest,
+            describeError: describeRequestError,
+        })
+    }
     const module = options.module ? assertModuleName(options.module) : undefined
 
     let workflowRules: ZohoWorkflowRule[]

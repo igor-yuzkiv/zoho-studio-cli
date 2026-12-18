@@ -70,6 +70,8 @@ export const artifactListConfigs: Record<string, ArtifactListConfig> = {
         relativePath: 'zoho-crm/workflow-actions',
         metadataSuffix: '.json',
         sectionOf: sectionFromFolder,
+        // Zoho addresses an action by type and id; the type's folder is the type with dashes.
+        pullOptionsOf: (entry) => ({ type: sectionFromFolder(entry).replace(/-/g, '_') }),
         relatedPaths: ['zoho-crm/workflows', 'zoho-crm/functions'],
         relationsOf: (entry, related) =>
             [

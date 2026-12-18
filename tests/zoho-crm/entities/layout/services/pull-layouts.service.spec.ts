@@ -83,3 +83,32 @@ describe('pullLayouts', () => {
         expect(await readdir(join(modulesPath(crm.projectPath), 'Leads', 'layouts'))).toHaveLength(2)
     })
 })
+
+describe('pullLayouts with --id', () => {
+    test('writes only that layout of the module', async () => {
+        crm = await startCrmStub((request) => Response.json({ layouts: layoutsOf(new URL(request.url).searchParams.get('module')!) }))
+        await addLocalModules(crm.projectPath, ['Deals'])
+        await mkdir(join(modulesPath(crm.projectPath), 'Deals', 'layouts'), { recursive: true })
+        await writeFile(join(modulesPath(crm.projectPath), 'Deals', 'layouts', 'Other.json'), '{"id":"x"}\n')
+
+        const result = await pullLayouts({ module: 'Deals', id: 'Deals-2' }, silentPullProgress)
+
+        expect(result.removedPaths).toEqual([])
+        expect((await readdir(join(modulesPath(crm.projectPath), 'Deals', 'layouts'))).sort()).toEqual(['Other.json', 'Standard__s.json'])
+    })
+
+    test('--id without --module is refused before any request', async () => {
+        crm = await startCrmStub(() => Response.json({}))
+
+        await expect(pullLayouts({ id: '1' }, silentPullProgress)).rejects.toThrow('--id needs --module')
+        expect(crm.requests).toHaveLength(0)
+    })
+
+    test('an id of another module fails without writing', async () => {
+        crm = await startCrmStub((request) => Response.json({ layouts: layoutsOf(new URL(request.url).searchParams.get('module')!) }))
+        await addLocalModules(crm.projectPath, ['Deals'])
+
+        await expect(pullLayouts({ module: 'Deals', id: 'Leads-1' }, silentPullProgress)).rejects.toThrow('has no layout with this id')
+        expect(await readdir(join(modulesPath(crm.projectPath), 'Deals'))).toEqual([])
+    })
+})

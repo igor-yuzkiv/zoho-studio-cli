@@ -1,6 +1,6 @@
 import { getProjectSettings } from '@zoho-studio/core'
 import { describeRequestError } from '../../../api'
-import { openArtifactSnapshot, resolveArtifactFileName, summarizeRemovedArtifacts } from '@zoho-studio/core'
+import { openArtifactSnapshot, pullSingleArtifact, resolveArtifactFileName, summarizeRemovedArtifacts } from '@zoho-studio/core'
 import { createCommandLogger } from '@zoho-studio/core'
 import type { PullProgress, PullResult } from '@zoho-studio/core'
 import { delay } from '@zoho-studio/core'
@@ -17,11 +17,25 @@ type FailedPicklist = {
     message: string
 }
 
-export async function pullGlobalPicklists(progress: PullProgress): Promise<PullResult> {
+export type PullGlobalPicklistsOptions = { id?: string }
+
+export async function pullGlobalPicklists(progress: PullProgress, options: PullGlobalPicklistsOptions = {}): Promise<PullResult> {
     const logger = await createCommandLogger('z-crm:global-picklists:pull')
-    logger.info('Starting global picklists pull')
+    logger.info({ id: options.id ?? null }, 'Starting global picklists pull')
 
     const { projectPath } = await getProjectSettings()
+
+    if (options.id !== undefined) {
+        return pullSingleArtifact({
+            projectPath,
+            segments: [zohoCrmDirName, globalPicklistsDirName],
+            id: options.id,
+            label: 'global picklist',
+            fetch: getGlobalPicklistRequest,
+            nameOf: (picklist) => picklist.api_name,
+            describeError: describeRequestError,
+        })
+    }
 
     let globalPicklists: ZohoGlobalPicklist[]
 

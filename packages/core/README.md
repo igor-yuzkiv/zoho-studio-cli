@@ -8,6 +8,7 @@ The base of every zoho-studio package: the project, its settings, and the files 
 - `resolveArtifactPath(projectPath, segments)` — the path of a pulled artifact under `data/`. The folder names come from the product package: `resolveArtifactPath(projectPath, [zohoCrmDirName, modulesDirName])` is `data/zoho-crm/modules`.
 - `resolveSourcePath`, `resolveWorkspaceMigrationsPath` — `src/`, `migrations/`.
 - `writeArtifactJson`, `writeArtifactText` — write under `data/` with the same formatting as the CLI's pulls.
+- `resolveSingleArtifactFileName(projectPath, segments, { name, id })` — the file a pull of one record writes: the file that already holds this id, otherwise a new name by the usual rule. `assertSingleArtifactScope(options, 'module')` refuses `--id` together with a scope option.
 - `createCommandLogger(name)` — a logger that writes to the project's `logs/`.
 - `listPullChangeRecords(projectPath)`, `readPullChangeRecord(projectPath, id)` — what each pull added, changed and removed, from `logs/pulls/`, newest first. `trackCliPullChanges` wraps a pull so it writes such a record, the way the CLI's pull commands do.
 

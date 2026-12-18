@@ -86,8 +86,53 @@ test.describe('header', () => {
         await expect(page.getByTestId('environment')).toHaveText('sandbox')
         await page.getByRole('button', { name: /^Pull/ }).click()
         const menu = page.getByRole('menu')
-        await expect(menu.getByRole('menuitem')).toHaveText([/Workflow rules/, /Workflow actions/])
+        await expect(menu.getByRole('menuitem')).toHaveText([/Pull all CRM…/, /Workflow rules/, /Workflow actions/])
         await expect(page.getByRole('button', { name: /log in/i })).toBeVisible()
+    })
+
+    test('Pull all CRM… opens a checklist of every group and pulls only the checked ones', async ({ page }) => {
+        let requested: unknown = null
+        await page.route('**/api/pulls', async (route) => {
+            if (route.request().method() !== 'POST') {
+                return route.fallback()
+            }
+
+            requested ??= route.request().postDataJSON()
+            await route.fulfill({
+                status: 202,
+                json: {
+                    id: 'run-1',
+                    area: 'crm',
+                    group: 'webhooks',
+                    command: 'z-crm:webhooks:pull',
+                    status: 'running',
+                    total: 0,
+                    completed: 0,
+                    currentItem: null,
+                    log: [],
+                    startedAt: new Date().toISOString(),
+                    finishedAt: null,
+                    authRequired: false,
+                    changesId: null,
+                },
+            })
+        })
+        for (const screen of ['/pulls', '/docs', '/widgets-lab']) {
+            await openScreen(page, screen)
+            await expect(page.getByTestId('topbar').getByRole('button', { name: /^Pull/ })).toBeVisible()
+        }
+
+        await page.getByTestId('topbar').getByRole('button', { name: /^Pull/ }).click()
+        await page.getByRole('menuitem', { name: /Pull all CRM…/ }).click()
+        const dialog = page.getByRole('dialog', { name: 'Pull all CRM' })
+        await expect(dialog).toContainText('Automation')
+        await expect(dialog).toContainText('replaces fields and layouts')
+        await expect(dialog.getByRole('button', { name: /Pull 13 groups/ })).toBeFocused()
+
+        await dialog.getByRole('checkbox', { name: /All groups/ }).uncheck()
+        await dialog.getByRole('checkbox', { name: /Webhooks/ }).check()
+        await dialog.getByRole('button', { name: /Pull 1 group$/ }).click()
+        expect(requested).toEqual({ area: 'crm', group: 'webhooks', options: {} })
     })
 
     test('has no status bar', async ({ page }) => {

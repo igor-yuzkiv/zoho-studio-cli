@@ -1,6 +1,6 @@
 import { getProjectSettings } from '@zoho-studio/core'
 import { describeRequestError } from '../../../api'
-import { openArtifactSnapshot, resolveArtifactFileName, summarizeRemovedArtifacts } from '@zoho-studio/core'
+import { openArtifactSnapshot, pullSingleArtifact, resolveArtifactFileName, summarizeRemovedArtifacts } from '@zoho-studio/core'
 import { createCommandLogger } from '@zoho-studio/core'
 import type { PullProgress, PullResult } from '@zoho-studio/core'
 import { profilesDirName, zohoCrmDirName } from '../../../zoho-crm.config'
@@ -8,11 +8,34 @@ import { profilesDirName, zohoCrmDirName } from '../../../zoho-crm.config'
 import { getProfilesListRequest } from '../api'
 import type { ZohoProfile } from '../profile.types'
 
-export async function pullProfiles(progress: PullProgress): Promise<PullResult> {
+export type PullProfilesOptions = { id?: string }
+
+export async function pullProfiles(progress: PullProgress, options: PullProfilesOptions = {}): Promise<PullResult> {
     const logger = await createCommandLogger('z-crm:profiles:pull')
-    logger.info('Starting profiles pull')
+    logger.info({ id: options.id ?? null }, 'Starting profiles pull')
 
     const { projectPath } = await getProjectSettings()
+
+    if (options.id !== undefined) {
+        // Taken from the list, the record the full pull writes, so the file keeps the same shape.
+        return pullSingleArtifact({
+            projectPath,
+            segments: [zohoCrmDirName, profilesDirName],
+            id: options.id,
+            label: 'profile',
+            fetch: async (id) => {
+                const profile = (await getProfilesListRequest()).find((candidate) => candidate.id === id)
+
+                if (!profile) {
+                    throw new Error(`Zoho CRM has no profile with id "${id}".`)
+                }
+
+                return profile
+            },
+            nameOf: (profile) => profile.api_name,
+            describeError: describeRequestError,
+        })
+    }
 
     let profiles: ZohoProfile[]
 

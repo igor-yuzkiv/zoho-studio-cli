@@ -37,7 +37,8 @@
 - [blueprint-legacy-module-name.md](blueprint-legacy-module-name.md) — blueprint називає Deals як `Potentials`, фільтр приймає лише `Deals`
 - [blueprint-transition-inputs-exceed-spec.md](blueprint-transition-inputs-exceed-spec.md) — `during_inputs` буває понад 2 і з типом `notes`
 - [blueprint-parts-order-unstable.md](blueprint-parts-order-unstable.md) — порядок states, transitions та inputs змінюється з кожним запитом
-- [blueprint-transition-actions-and-ids-limit.md](blueprint-transition-actions-and-ids-limit.md) — форма `actions` не бачена; 50 ids на запит — припущення
+- [blueprint-transition-actions-and-ids-limit.md](blueprint-transition-actions-and-ids-limit.md) — `actions` приходять як посилання `{name, id, type}`; 50 ids на запит — припущення
+- [blueprint-batch-transitions-without-criteria.md](blueprint-batch-transitions-without-criteria.md) — `transitions?ids=` повертає `criteria` як `null`, `transitions/{id}` — заповненими
 
 ## Змінні та організація
 
@@ -61,3 +62,4 @@
 - [widget-sdk-org-variables-read-only.md](widget-sdk-org-variables-read-only.md) — SDK 1.5 має лише `getOrgVariable`; запис — через REST API
 - [widget-zrc-asks-parent-url.md](widget-zrc-asks-parent-url.md) — перед запитом `zrc` SDK шле `GET_PARENT_URL`, потім `ZRC_REQUEST` з абсолютним `url`
 - [widget-zrc-reject-shape.md](widget-zrc-reject-shape.md) — `zrc` відхиляє з `{ error, request, response }`, а не з `details`
+- [single-static-resource-and-widget-undocumented.md](single-static-resource-and-widget-undocumented.md) — `/settings/static_resources/{id}` і `/settings/widgets/{id}` відповідають 200, хоч їх немає в специфікаціях

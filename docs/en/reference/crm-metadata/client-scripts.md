@@ -5,6 +5,7 @@ directory per script, holding its metadata and its JavaScript source.
 
 ```bash
 zoho-studio z-crm:client-scripts:pull
+zoho-studio z-crm:client-scripts:pull --id=1023338000000123456
 ```
 
 ```text
@@ -66,6 +67,10 @@ Zoho exposes no earlier revisions of a script, so the pull holds the current ver
 the pulled tree to keep a history.
 
 **The folder mirrors the current pull.** A file whose content did not change stays as it is, and a changed one is rewritten, so a local edit inside it is lost. A script removed in Zoho moves to `data/.removed/<date-time>/` under its path — see [Pulling](../../guides/pulling.md).
+
+## One script
+
+`--id=<zoho_id>` pulls one client script, its metadata and source. Zoho lists scripts only per page and the folder is named after the page, so the command walks the pages, with a short delay between them, until it finds the one that holds the script. Only that script's files are written; the other files stay as they are, and nothing moves to `data/.removed/`. An id no page holds ends the command with code 1 and a message, and no file changes.
 
 ## Failures
 

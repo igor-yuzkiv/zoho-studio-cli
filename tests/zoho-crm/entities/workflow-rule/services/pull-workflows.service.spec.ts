@@ -46,3 +46,32 @@ describe('pullWorkflows', () => {
         ])
     })
 })
+
+describe('pullWorkflows with --id', () => {
+    test('rewrites only the rule with that id', async () => {
+        crm = await startCrmStub(answerWithLeadsRule)
+        await writeArtifactJson(crm.projectPath, ['zoho-crm', 'workflows', 'Renamed.json'], { id: '1', name: 'Old' })
+        await writeArtifactJson(crm.projectPath, ['zoho-crm', 'workflows', 'Deals Rule.json'], { id: '5', name: 'Deals Rule' })
+
+        const result = await pullWorkflows({ id: '1' }, silentPullProgress)
+
+        expect(result.removedPaths).toEqual([])
+        expect((await readdir(join(crm.projectPath, 'data/zoho-crm/workflows'))).sort()).toEqual(['Deals Rule.json', 'Renamed.json'])
+        expect(await Bun.file(join(crm.projectPath, 'data/zoho-crm/workflows/Renamed.json')).json()).toEqual(leadsRule)
+    })
+
+    test('refuses --id together with --module before any request', async () => {
+        crm = await startCrmStub(answerWithLeadsRule)
+
+        await expect(pullWorkflows({ id: '1', module: 'Leads' }, silentPullProgress)).rejects.toThrow('either --id or --module')
+        expect(crm.requests).toHaveLength(0)
+    })
+
+    test('an id Zoho does not know fails without writing', async () => {
+        crm = await startCrmStub(() => new Response(null, { status: 204 }))
+
+        await expect(pullWorkflows({ id: '404' }, silentPullProgress)).rejects.toThrow('workflow rule with id "404"')
+        expect(await readdir(join(crm.projectPath, 'data/zoho-crm/workflows')).catch(() => [])).toEqual([])
+    })
+})
+

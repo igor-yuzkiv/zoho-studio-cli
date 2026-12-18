@@ -63,6 +63,8 @@ export type ArtifactListConfig = {
     badgesOf?: (entry: BundleEntry<ArtifactRecord>) => string[]
     /** The Details rail; without it the group, module, state, modified time and id. */
     factsOf?: (entry: BundleEntry<ArtifactRecord>, context: { pulledAt: string | null }) => DetailFact[]
+    /** What the group's pull needs besides `--id` to pull this artifact alone. */
+    pullOptionsOf?: (entry: BundleEntry<ArtifactRecord>) => { type?: string }
     /** A button in the header for the selected artifact, when it has one. */
     headerActionOf?: (entry: BundleEntry<ArtifactRecord>) => { label: string; run: () => Promise<void> } | null
 }
@@ -192,6 +194,13 @@ function sourcePathOfEntry(entry: BundleEntry<ArtifactRecord>) {
     return props.config.sourcePathOf?.(entry) ?? null
 }
 
+/** Widgets carry their id as `widgets_id`; every other pulled record as `id`. */
+function zohoIdOf(entry: BundleEntry<ArtifactRecord>): string | undefined {
+    const id = entry.value.id ?? entry.value.widgets_id
+
+    return typeof id === 'string' || typeof id === 'number' ? String(id) : undefined
+}
+
 function moduleOf(entry: BundleEntry<ArtifactRecord>): string | undefined {
     const module = entry.value.module as { api_name?: unknown } | undefined
     return typeof module?.api_name === 'string' ? module.api_name : undefined
@@ -267,7 +276,8 @@ function moduleOf(entry: BundleEntry<ArtifactRecord>): string | undefined {
                             apiName: typeof selected.value.api_name === 'string' ? selected.value.api_name : undefined,
                             relativePath: sourcePath ?? selected.path,
                             group,
-                            module: moduleOf(selected),
+                            zohoId: zohoIdOf(selected),
+                            pullOptions: config.pullOptionsOf?.(selected),
                         })
                     "
                 >
