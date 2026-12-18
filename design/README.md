@@ -47,8 +47,8 @@ Left to right:
    `Studio / API docs / CRM`. Every screen has a correct title.
 3. Global search, `Ctrl/Cmd+K`: artifacts of every group, API operations, and commands (Pull…,
    Log in, Open in VS Code, switch theme).
-4. Right: data freshness of the current screen, `Pull` (scoped to the screen; `▾` lists the groups
-   it covers), the last pull's state (opens its progress panel), Open project in VS Code, auth
+4. Right: data freshness of the current screen, `Pull` (a menu: first, set apart by a divider and
+   always there, `Pull all CRM…`; below it, the groups of the current screen), the last pull's state (opens its progress panel), Open project in VS Code, auth
    state, theme switch.
 
 ## Screens
@@ -71,9 +71,18 @@ Every artifact screen, Widgets Lab and API docs use the same pattern:
 ### Home
 
 A launcher, not a wall of counters. In order: project header, a large search field, recently
-opened, what the last pull changed, data freshness as a compact table grouped like the sidebar with
-one `Pull all CRM…` (it asks for confirmation), and on the right: needs attention (failed pulls,
+opened, what the last pull changed, data freshness as a compact table grouped like the sidebar (no pull actions: pull lives in the
+header menu), and on the right: needs attention (failed pulls,
 groups never pulled or stale), Studio shortcuts, recent pulls grouped by run.
+
+### Pull
+
+- `Pull all CRM…` (header menu) opens a dialog that lists every CRM group, grouped like the sidebar,
+  each with its count and freshness and a checkbox, all checked; unchecking a group leaves it out.
+  A warning sits next to a group whose pull replaces others (Modules replaces fields and layouts).
+- Pulling by module lives on the `Pull` tab of a module: a checklist of the groups whose pull takes
+  `--module` (fields, layouts, workflow rules, workflow actions, blueprints), fields and layouts
+  checked by default, and the commands that will run.
 
 ## Quick actions
 
@@ -82,7 +91,8 @@ Things a developer does all the time are one click or one key away:
 - Open in VS Code — the project (header) and the artifact (detail header, primary button).
 - Copy — absolute path, relative path, name, API name; `⧉` on hover wherever a name or path is shown.
 - The `⋯` menu of an artifact: Open in VS Code, Reveal folder, Copy path, Copy relative path,
-  Copy API name, Open in Zoho CRM, Pull this artifact.
+  Copy API name, Open in Zoho CRM, Pull this artifact. Pull this artifact refreshes only the open
+  artifact (the group's pull with `--id`), never the whole group or a module of it.
 - One action appears once per screen: no duplicate `Copy path` in the header and the detail header.
 - `Open in Zoho CRM` appears only where the CRM address can be built from pulled data; pulled
   artifacts do not carry it today, so the menu leaves it out.
