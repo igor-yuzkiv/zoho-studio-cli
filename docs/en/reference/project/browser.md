@@ -22,7 +22,7 @@ site open in the same browser, or one addressed to another host name, is refused
 
 The sidebar on the left lists the project's groups under **Zoho CRM**, sorted into Data model, Automation, UI and Access, and the tool's own screens under **Studio**: Widgets Lab, API docs and Pull history. Groups that only make sense together are one item with sub-items: **Workflows** holds Rules and Actions, **Client scripts** holds Scripts and Static resources, and **API docs** holds one sub-item per service. Each item shows how many artifacts its group holds, or `not pulled` for a group that was never pulled. **Collapse** at the bottom leaves only the icons; hovering an icon shows its name and its sub-items. The page remembers a collapsed menu.
 
-The header shows the organization type (`sandbox` or `production`), where you are, the search, and on the right: when the open group was pulled, **Pull** for that group (with a menu when the screen covers several groups, such as Workflows or Modules), the last pull's state, the login state, and the theme switch. `Ctrl+K` (`⌘K` on macOS) or a click on the search opens a palette that finds artifacts by name in every group, API operations, and commands.
+The header shows the organization type (`sandbox` or `production`), where you are, the search, and on the right: when the open group was pulled, the **Pull** menu (on every screen: first **Pull all CRM…**, then the groups of the open screen with their freshness), the last pull's state, the login state, and the theme switch. `Ctrl+K` (`⌘K` on macOS) or a click on the search opens a palette that finds artifacts by name in every group, API operations, and commands.
 
 Every group screen is a list and the open artifact. `/` focuses the list filter; the arrow keys, Home and End move through the list; dragging the list's right edge changes its width, which the page remembers per screen. The address holds the open artifact and tab (`?path=…&tab=…`), so a reload or Back returns to them, and opening another artifact keeps the tab. The artifact's head shows its API name and name, each with a copy button; its `⋯` menu copies the absolute path, the path relative to `data/`, the name and the API name, and **Pull this artifact** runs the group's pull with `--id` for this artifact alone; the rest of the group stays as it is, and Pull history shows the command with `--id`. A field and a layout have the same action in their row on the module screen, with `--module` filled in; a workflow action passes its `--type`. The details on the right list its metadata and its file, and what it is linked to in the pulled data: a workflow rule lists its actions, an action lists the rules that use it, a function action names the function it runs, and a function lists the actions and rules that run it. Each link opens the linked artifact. When VS Code is available, the head's **Open in VS Code** button, or `E`, opens the artifact's file; the header's VS Code icon opens the whole project.
 
@@ -42,6 +42,8 @@ at a time: the pulls share the project folders and the token store, so a second 
 until the first finishes. The page shows the progress and, at the end, the same summary the
 command prints.
 
+**Pull all CRM…** in the header's Pull menu opens a checklist of every CRM group, grouped like the sidebar, with its count, freshness and a checkbox; all are checked. A note next to Modules says that its pull replaces fields and layouts. The button names how many groups are checked, and the checked groups are pulled one after another.
+
 ## What a pull changed
 
 Every pull — started from the page or run as a `z-crm:*:pull` command — records which artifacts it added, changed and removed, so the page can show what the last pull changed. The record compares the group's files on disk before and after the pull; it does not read the reports in `changes/zoho-crm/`.
@@ -59,7 +61,7 @@ Home is where the page opens. Below the project's name, organization id, folder,
 
 - **Recently opened** — the last six artifacts you picked on a group screen, kept in this browser;
 - **Changed by the last pull** — the newest record from `logs/pulls/`, up to six changes, with a link to the rest in Pull history;
-- **Data freshness** — one row per sidebar item, grouped like the sidebar, with the count and pull time of each group the row pulls, and **Pull** for the row. **Pull all CRM…** asks for confirmation first, then pulls every CRM group one after another.
+- **Data freshness** — one row per sidebar item, grouped like the sidebar, with the count and pull time of each group the row pulls. Home has no pull actions of its own: pulls start from the header.
 
 The right column holds **Needs attention** — a group whose newest pull failed or finished with errors (with **Open log** and **Retry**), a group never pulled, and a group pulled more than 14 days ago — then shortcuts to Widgets Lab, API docs, VS Code and Pull history, and the five newest pulls.
 

@@ -21,25 +21,15 @@ test.describe('home', () => {
         await expect(page.getByTestId('detail-header')).toContainText('z-crm:static-resources:pull')
     })
 
-    test('groups freshness like the sidebar and asks before pulling everything', async ({ page }) => {
+    test('groups freshness like the sidebar and has no pull actions', async ({ page }) => {
         await openScreen(page, '/')
         const table = page.getByTestId('freshness')
         await expect(table).toContainText('Data model')
         await expect(table).toContainText('Modules · Fields · Layouts')
         await expect(table.getByRole('row', { name: /Profiles/ })).toContainText('never')
         await expect(table.getByRole('row', { name: /Widgets/ })).toContainText('2')
-
-        await page.getByRole('button', { name: 'Pull all CRM…' }).click()
-        const dialog = page.getByRole('dialog', { name: 'Pull all CRM groups?' })
-        await expect(dialog).toContainText('replaced with what Zoho returns')
-        await dialog.getByRole('button', { name: 'Cancel' }).click()
-        await expect(dialog).toBeHidden()
-
-        await page.getByRole('button', { name: 'Pull all CRM…' }).click()
-        await expect(dialog.getByRole('button', { name: 'Pull all' })).toBeFocused()
-        await page.keyboard.press('Escape')
-        await expect(dialog).toBeHidden()
-        await expect(page.getByRole('button', { name: 'Pull all CRM…' })).toBeFocused()
+        await expect(table.getByRole('button')).toHaveCount(0)
+        await expect(page.locator('main').getByRole('button', { name: 'Pull all CRM…' })).toHaveCount(0)
     })
 
     test('remembers opened artifacts', async ({ page }) => {

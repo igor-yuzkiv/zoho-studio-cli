@@ -16,7 +16,7 @@ test.describe('workflows', () => {
     test('the pull of Workflows covers rules and actions', async ({ page }) => {
         await openScreen(page, '/crm/workflow-actions')
         await page.getByRole('button', { name: /^Pull/ }).click()
-        await expect(page.getByRole('menuitem')).toHaveText([/Workflow rules/, /Workflow actions/])
+        await expect(page.getByRole('menuitem')).toHaveText([/Pull all CRM…/, /Workflow rules/, /Workflow actions/])
     })
 })
 

@@ -64,14 +64,9 @@ const runTone = computed(() => {
 
 const authorized = computed(() => projectStore.project?.auth === 'authorized')
 
-function startPull() {
-    const [onlyGroup] = pullGroups.value
-
-    if (pullGroups.value.length > 1) {
-        pullMenuOpen.value = !pullMenuOpen.value
-    } else if (onlyGroup) {
-        ui.openPullDialog(onlyGroup)
-    }
+function openPullAll() {
+    pullMenuOpen.value = false
+    ui.pullAllOpen = true
 }
 
 watch(
@@ -129,35 +124,49 @@ watch(
                 {{ currentGroup.pulledAt ? `pulled ${formatTimeAgo(currentGroup.pulledAt)}` : 'not pulled' }}
             </span>
 
-            <div v-if="pullGroups.length" class="relative">
+            <div class="relative">
                 <AppButton
                     size="sm"
-                    :aria-expanded="pullGroups.length > 1 ? pullMenuOpen : undefined"
-                    :aria-haspopup="pullGroups.length > 1 ? 'menu' : undefined"
-                    @click="startPull"
+                    :aria-expanded="pullMenuOpen"
+                    aria-haspopup="menu"
+                    @click="pullMenuOpen = !pullMenuOpen"
                 >
                     <Download :size="13" /> Pull
-                    <ChevronDown v-if="pullGroups.length > 1" :size="13" class="text-faint" />
+                    <ChevronDown :size="13" class="text-faint" />
                 </AppButton>
                 <div
                     v-if="pullMenuOpen"
-                    class="absolute top-full right-0 z-40 mt-1 w-60 overflow-hidden rounded-lg border border-line bg-surface p-1 shadow-xl"
+                    class="absolute top-full right-0 z-40 mt-1 w-[270px] overflow-hidden rounded-lg border border-line bg-surface p-1 shadow-xl"
                     role="menu"
                 >
                     <button
-                        v-for="group in pullGroups"
-                        :key="group.id"
                         type="button"
                         role="menuitem"
                         class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] hover:bg-hover"
-                        @click="((pullMenuOpen = false), ui.openPullDialog(group))"
+                        @click="openPullAll"
                     >
-                        <component :is="groupIcon(group.id)" :size="14" class="text-faint" />
-                        {{ group.label }}
-                        <span class="ml-auto font-mono text-[11px] text-faint">{{
-                            formatTimeAgo(group.pulledAt)
-                        }}</span>
+                        <Download :size="14" class="text-faint" />
+                        <b class="font-semibold">Pull all CRM…</b>
+                        <span class="ml-auto text-[11px] text-faint">choose groups</span>
                     </button>
+                    <template v-if="pullGroups.length">
+                        <hr class="my-1 border-line" />
+                        <div class="px-2 pt-1 pb-0.5 text-[11px] tracking-wider text-faint uppercase">This screen</div>
+                        <button
+                            v-for="group in pullGroups"
+                            :key="group.id"
+                            type="button"
+                            role="menuitem"
+                            class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] hover:bg-hover"
+                            @click="((pullMenuOpen = false), ui.openPullDialog(group))"
+                        >
+                            <component :is="groupIcon(group.id)" :size="14" class="text-faint" />
+                            {{ group.label }}
+                            <span class="ml-auto font-mono text-[11px] text-faint">{{
+                                formatTimeAgo(group.pulledAt)
+                            }}</span>
+                        </button>
+                    </template>
                 </div>
             </div>
 

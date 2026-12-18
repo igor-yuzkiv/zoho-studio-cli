@@ -32,7 +32,8 @@ for (const theme of themes) {
 
         test('pull dialog opens', async ({ page }) => {
             await openScreen(page, '/crm/functions', theme)
-            await page.getByRole('button', { name: /Pull/ }).first().click()
+            await page.getByTestId('topbar').getByRole('button', { name: /^Pull/ }).click()
+            await page.getByRole('menuitem', { name: /Functions/ }).click()
             await expect(page.getByRole('dialog')).toBeVisible()
             await keepScreenshot(page, `pull-dialog-${theme}`)
         })
