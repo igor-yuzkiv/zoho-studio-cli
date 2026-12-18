@@ -49,6 +49,12 @@ function answerAs(overrides: Overrides = {}) {
             return Response.json({ modules: [{ id: '49', api_name: 'Deals', module_name: 'Potentials' }] })
         }
 
+        const singleTransition = pathname.match(/\/settings\/blueprints\/transitions\/(\w+)$/)
+
+        if (singleTransition) {
+            return Response.json({ transitions: [{ ...fullTransition, criteria: { group_operator: 'and', group: [] } }] })
+        }
+
         if (pathname.endsWith('/settings/blueprints/transitions')) {
             return overrides.transitions?.() ?? Response.json({ transitions: [fullTransition] })
         }
@@ -172,5 +178,51 @@ describe('pullBlueprints', () => {
 
         expect(result.failedCount).toBe(1)
         expect(result.summary.join('\n')).toContain('ZohoCRM.settings.transitions.READ')
+    })
+})
+
+describe('pullBlueprints with --id', () => {
+    test('saves the blueprint with each transition fetched on its own, criteria included', async () => {
+        const paths: string[] = []
+        const answer = answerAs()
+        crm = await startCrmStub((request) => {
+            paths.push(new URL(request.url).pathname)
+            return answer(request)
+        })
+
+        const result = await pullBlueprints({ id: '10' }, silentPullProgress)
+
+        expect(result.failedCount).toBe(0)
+        const saved = (await readArtifactJson(crm.projectPath, blueprintPath)) as { transitions: { criteria: unknown }[] }
+        expect(saved.transitions[0]!.criteria).toEqual({ group_operator: 'and', group: [] })
+        expect(paths.filter((path) => path.includes('/transitions'))).toEqual([expect.stringMatching(/\/transitions\/t1$/)])
+    })
+
+    test('keeps the existing file name of the record and leaves the other files untouched', async () => {
+        crm = await startCrmStub(answerAs())
+        await writeArtifactJson(crm.projectPath, ['zoho-crm', 'blueprints', 'Renamed.json'], { id: '10', name: 'Old' })
+        await writeArtifactJson(crm.projectPath, ['zoho-crm', 'blueprints', 'Other.json'], { id: '99', name: 'Other' })
+        const otherBefore = await Bun.file(join(crm.projectPath, 'data', 'zoho-crm', 'blueprints', 'Other.json')).text()
+
+        await pullBlueprints({ id: '10' }, silentPullProgress)
+
+        expect((await readdir(join(crm.projectPath, 'data', 'zoho-crm', 'blueprints'))).sort()).toEqual(['Other.json', 'Renamed.json'])
+        expect(await readArtifactJson(crm.projectPath, ['zoho-crm', 'blueprints', 'Renamed.json'])).toMatchObject({ name: 'Sales Process' })
+        expect(await Bun.file(join(crm.projectPath, 'data', 'zoho-crm', 'blueprints', 'Other.json')).text()).toBe(otherBefore)
+    })
+
+    test('refuses --id together with --module before any request', async () => {
+        crm = await startCrmStub(answerAs())
+
+        await expect(pullBlueprints({ id: '10', module: 'Deals' }, silentPullProgress)).rejects.toThrow('either --id or --module')
+        expect(crm.requests).toHaveLength(0)
+    })
+
+    test('an id Zoho does not know fails and leaves the files as they were', async () => {
+        crm = await startCrmStub(answerAs({ details: () => Response.json({ code: 'INVALID_DATA' }, { status: 400 }) }))
+        await writeArtifactJson(crm.projectPath, ['zoho-crm', 'blueprints', 'Sales Process.json'], { id: '10', name: 'Kept' })
+
+        await expect(pullBlueprints({ id: '404' }, silentPullProgress)).rejects.toThrow('blueprint with id "404"')
+        expect(await readArtifactJson(crm.projectPath, blueprintPath)).toEqual({ id: '10', name: 'Kept' })
     })
 })

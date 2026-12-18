@@ -37,7 +37,8 @@
 - [blueprint-legacy-module-name.md](blueprint-legacy-module-name.md) — blueprint називає Deals як `Potentials`, фільтр приймає лише `Deals`
 - [blueprint-transition-inputs-exceed-spec.md](blueprint-transition-inputs-exceed-spec.md) — `during_inputs` буває понад 2 і з типом `notes`
 - [blueprint-parts-order-unstable.md](blueprint-parts-order-unstable.md) — порядок states, transitions та inputs змінюється з кожним запитом
-- [blueprint-transition-actions-and-ids-limit.md](blueprint-transition-actions-and-ids-limit.md) — форма `actions` не бачена; 50 ids на запит — припущення
+- [blueprint-transition-actions-and-ids-limit.md](blueprint-transition-actions-and-ids-limit.md) — `actions` приходять як посилання `{name, id, type}`; 50 ids на запит — припущення
+- [blueprint-batch-transitions-without-criteria.md](blueprint-batch-transitions-without-criteria.md) — `transitions?ids=` повертає `criteria` як `null`, `transitions/{id}` — заповненими
 
 ## Змінні та організація
 

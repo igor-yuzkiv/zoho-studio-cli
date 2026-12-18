@@ -4,8 +4,8 @@ service: crm
 type: undocumented
 status: needs-recheck
 observed: 2026-12-07
-checked: 2026-12-07
-source: ZO-29, sandbox-організація, проба
+checked: 2026-12-18
+source: ZO-29, ZS-100, sandbox-організація, проба
 code: packages/zoho-crm/src/entities/blueprint/api/get-blueprint-transitions.request.ts
 ---
 
@@ -13,8 +13,8 @@ code: packages/zoho-crm/src/entities/blueprint/api/get-blueprint-transitions.req
 
 ## Що відбувається
 
-Кожен перехід в організації мав `"actions": null`, тож форму справжніх дій не бачили. Жоден
-blueprint не мав більше кількох переходів.
+Налаштовані дії переходу приходять у `actions` лише як посилання: `{ "name", "id", "type" }`, без
+вмісту дії (ZS-100). Переходи без дій мають `"actions": null`.
 
 **Припущення:** 50 ids на запит приймається; blueprint містить до 301 переходу
 (blueprints.yaml:12406-12415).
@@ -26,8 +26,7 @@ blueprint не мав більше кількох переходів.
 
 ## Що перевірити в Zoho
 
-Запит `transitions?ids=` з 50 ids (і більше, щоб знайти межу) та перехід із налаштованими діями,
-щоб побачити форму `actions`.
+Запит `transitions?ids=` з 50 ids (і більше, щоб знайти межу).
 
 ## У нашому коді
 

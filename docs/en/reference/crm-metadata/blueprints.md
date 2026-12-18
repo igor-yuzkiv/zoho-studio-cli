@@ -5,6 +5,7 @@ Downloads every Zoho CRM blueprint, active or inactive, into a flat `data/zoho-c
 ```bash
 zoho-studio z-crm:blueprints:pull
 zoho-studio z-crm:blueprints:pull --module=Deals
+zoho-studio z-crm:blueprints:pull --id=1023338000007108015
 ```
 
 ```text
@@ -16,7 +17,7 @@ Blueprints failed: 0
 
 The command needs a project that has been through [`zoho-studio login`](../project/login.md), with the `ZohoCRM.settings.transitions.READ` scope granted. `ZohoCRM.settings.ALL` does not cover it. Without it Zoho answers `OAUTH_SCOPE_MISMATCH` for the transitions, and every blueprint fails with a message that names the missing scope. The scope is in the default [settings](../project/settings.md). A project scaffolded before it was added needs the scope in `auth.scopes` and a new `zoho-studio login`.
 
-Each blueprint takes up to three requests: the list, then the blueprint with its states and its transitions in brief, then the full records of those transitions. The transitions are requested 50 ids at a time. A short delay separates blueprints to stay clear of Zoho's API limits.
+Each blueprint takes up to three requests: the list, then the blueprint with its states and its transitions in brief, then the full records of those transitions. The transitions are requested 50 ids at a time. That batch request leaves the before criteria of a transition (`criteria`) and the conditions of its inputs (`during_inputs[].validation_filter.criteria`) empty; `--id` fetches them — see [One blueprint](#one-blueprint). A short delay separates blueprints to stay clear of Zoho's API limits.
 
 ## What lands on disk
 
@@ -45,6 +46,14 @@ Files are named after the blueprint. Only characters a path segment cannot conta
 `--module=<api_name>` pulls the blueprints of one module and leaves the files of the others alone. It takes the module's current API name, the one in `data/zoho-crm/modules/`. A blueprint of that module removed in Zoho still moves to `data/.removed/`.
 
 Zoho may name a module in a blueprint by its legacy API name. A blueprint of `Deals`, for example, has `"module": { "api_name": "Potentials" }`, while `--module=Potentials` is rejected with `INVALID_MODULE`. That is why the command recognizes the files of a module by `module.id`, and why a script that reads these files should match the module by its id too.
+
+## One blueprint
+
+`--id=<zoho_id>` pulls one blueprint and fetches each of its transitions with its own request, `GET /settings/blueprints/transitions/{id}`. Only that request returns the before criteria of a transition and the conditions of its inputs; the full pull leaves them `null`. A blueprint with many transitions takes as many requests, with a short delay between them.
+
+The file that already holds this blueprint is rewritten under its name; a blueprint pulled for the first time gets a file named by the usual rule. The other files of the folder stay as they are, and nothing moves to `data/.removed/`.
+
+`--id` and `--module` cannot be combined: the command refuses before it sends a request. An id Zoho does not know ends the command with code 1 and a message, and no file changes.
 
 ## Failures
 
