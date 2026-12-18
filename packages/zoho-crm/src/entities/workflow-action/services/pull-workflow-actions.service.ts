@@ -1,7 +1,9 @@
 import { getProjectSettings } from '@zoho-studio/core'
 import {
+    assertSingleArtifactScope,
     isRecordOfModule,
     openArtifactSnapshot,
+    pullSingleArtifact,
     resolveArtifactFileName,
     sortForStableFileNames,
     summarizeRemovedArtifacts,
@@ -32,14 +34,23 @@ type PullNote = {
     message: string
 }
 
-export type PullWorkflowActionsOptions = { module?: string; type?: string }
+export type PullWorkflowActionsOptions = { module?: string; type?: string; id?: string }
 
 export async function pullWorkflowActions(
     options: PullWorkflowActionsOptions,
     progress: PullProgress
 ): Promise<PullResult> {
     const logger = await createCommandLogger('z-crm:workflow-actions:pull')
-    logger.info({ module: options.module ?? null, type: options.type ?? null }, 'Starting workflow actions pull')
+    logger.info(
+        { module: options.module ?? null, type: options.type ?? null, id: options.id ?? null },
+        'Starting workflow actions pull'
+    )
+
+    assertSingleArtifactScope(options, 'module')
+
+    if (options.id !== undefined) {
+        return pullSingleWorkflowAction(options.id, options.type)
+    }
 
     const { projectPath } = await getProjectSettings()
     const module = options.module ? assertModuleName(options.module) : undefined
@@ -147,6 +158,33 @@ export async function pullWorkflowActions(
         failedCount: failed.length,
         removedPaths,
     }
+}
+
+/** The request for one action is addressed by its type, so `--id` needs `--type` too. */
+async function pullSingleWorkflowAction(id: string, type: string | undefined): Promise<PullResult> {
+    if (type === undefined) {
+        throw new Error('--id needs --type: Zoho addresses a workflow action by its type and id.')
+    }
+
+    const actionType = assertWorkflowActionType(type)
+    const { projectPath } = await getProjectSettings()
+
+    return pullSingleArtifact({
+        projectPath,
+        segments: [zohoCrmDirName, workflowActionsDirName, toWorkflowActionDirName(actionType)],
+        id,
+        label: `${actionType} action`,
+        fetch: async (actionId) => {
+            const action = await getWorkflowActionRequest(actionType, actionId)
+
+            if (!action) {
+                throw new Error(`Zoho CRM returned no ${actionType} action for id "${actionId}".`)
+            }
+
+            return action
+        },
+        describeError: describePullError,
+    })
 }
 
 /** A full pull mirrors what Zoho returned; a single-module pull owns only that module's actions. */

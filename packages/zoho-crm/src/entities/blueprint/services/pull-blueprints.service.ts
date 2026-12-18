@@ -6,8 +6,7 @@ import {
     getProjectSettings,
     openArtifactSnapshot,
     resolveArtifactFileName,
-    resolveSingleArtifactFileName,
-    writeArtifactJson,
+    pullSingleArtifact,
     sortForStableFileNames,
     summarizeRemovedArtifacts,
 } from '@zoho-studio/core'
@@ -37,7 +36,15 @@ export async function pullBlueprints(options: PullBlueprintsOptions, progress: P
     const { projectPath } = await getProjectSettings()
 
     if (options.id !== undefined) {
-        return pullSingleBlueprint(projectPath, options.id, logger)
+        // The batch transitions request leaves out the before criteria, so each transition is fetched on its own.
+        return pullSingleArtifact({
+            projectPath,
+            segments: [zohoCrmDirName, blueprintsDirName],
+            id: options.id,
+            label: 'blueprint',
+            fetch: fetchBlueprintWithEachTransition,
+            describeError: describeBlueprintPullError,
+        })
     }
     const module = options.module ? assertModuleName(options.module) : undefined
 
@@ -124,32 +131,6 @@ async function fetchFullBlueprint(id: string): Promise<ZohoBlueprint> {
     const transitions = (blueprint.transitions ?? []).map((brief) => fullTransitions.get(brief.id) ?? brief)
 
     return sortBlueprintParts({ ...blueprint, transitions })
-}
-
-/**
- * One blueprint, with each transition fetched on its own: the batch request leaves out the before
- * criteria. The other files of the folder stay as they are.
- */
-async function pullSingleBlueprint(
-    projectPath: string,
-    id: string,
-    logger: Awaited<ReturnType<typeof createCommandLogger>>
-): Promise<PullResult> {
-    let blueprint: ZohoBlueprint
-
-    try {
-        blueprint = await fetchBlueprintWithEachTransition(id)
-    } catch (error) {
-        logger.error({ err: error, id }, 'Failed to pull a blueprint')
-        throw new Error(`Could not pull the blueprint with id "${id}": ${describeBlueprintPullError(error)}`, { cause: error })
-    }
-
-    const segments = [zohoCrmDirName, blueprintsDirName]
-    const fileName = await resolveSingleArtifactFileName(projectPath, segments, blueprint)
-    await writeArtifactJson(projectPath, [...segments, fileName], blueprint)
-    logger.info({ id, fileName }, 'Blueprint pulled')
-
-    return { summary: [`Blueprint saved: ${blueprint.name} (${fileName})`], failedCount: 0, removedPaths: [] }
 }
 
 async function fetchBlueprintWithEachTransition(id: string): Promise<ZohoBlueprint> {

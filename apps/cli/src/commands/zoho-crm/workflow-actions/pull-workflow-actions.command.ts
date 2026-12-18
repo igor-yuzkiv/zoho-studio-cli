@@ -8,6 +8,7 @@ export const pullWorkflowActionsCommand = new Command('z-crm:workflow-actions:pu
     .description('Download every Zoho CRM workflow action, with its full configuration, into the project')
     .option('--module <api_name>', 'Pull the workflow actions of a single module')
     .option('--type <action_type>', `Pull a single action type (${workflowActionTypes.join(', ')})`)
+    .option('--id <zoho_id>', 'Pull one workflow action; needs --type')
     .action(async (options: PullWorkflowActionsOptions) => {
         reportPullResult(await trackCliPullChanges(crmArtifactGroups.workflowActions, () => pullWorkflowActions(options, createCliPullProgress('workflow actions'))))
     })

@@ -6,6 +6,7 @@ does not carry.
 
 ```bash
 zoho-studio z-crm:webhooks:pull
+zoho-studio z-crm:webhooks:pull --id=1023338000000123456
 ```
 
 ```text
@@ -60,6 +61,10 @@ Not pulled. Zoho reports that separately, through
 `settings/automation/webhooks/{id}/actions/associations`, and this command does not call it. The
 reverse direction is available: a rule file from [`z-crm:workflows:pull`](workflows.md)
 lists the webhooks it invokes.
+
+## One webhook
+
+`--id=<zoho_id>` pulls one webhook. The file that already holds it is rewritten under its name; a webhook pulled for the first time gets a file named by the usual rule. The other files stay as they are, and nothing moves to `data/.removed/`. An id Zoho does not know ends the command with code 1 and a message, and no file changes.
 
 ## Failures
 

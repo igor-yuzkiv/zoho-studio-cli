@@ -1,7 +1,8 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { resolveArtifactFileName, resolveArtifactPath } from './artifacts.service'
+import type { PullResult } from '../pull/pull.types'
+import { resolveArtifactFileName, resolveArtifactPath, writeArtifactJson } from './artifacts.service'
 
 type RecordIdOf = (record: unknown) => unknown
 
@@ -39,4 +40,34 @@ export function assertSingleArtifactScope(options: { id?: string } & Record<stri
     if (options.id !== undefined && options[scopeOption] !== undefined) {
         throw new Error(`Pass either --id or --${scopeOption}, not both.`)
     }
+}
+
+export interface SingleArtifactPull<T extends { name: string; id: string }> {
+    projectPath: string
+    /** The folder of the group, the one a full pull mirrors. */
+    segments: string[]
+    id: string
+    /** What the record is called in messages: `blueprint`, `workflow rule`. */
+    label: string
+    fetch: (id: string) => Promise<T>
+    describeError: (error: unknown) => string
+}
+
+/**
+ * Pulls one record of a flat group into its file and leaves the rest of the folder alone: nothing
+ * moves to `data/.removed/`. A record Zoho cannot return fails the pull before anything is written.
+ */
+export async function pullSingleArtifact<T extends { name: string; id: string }>(pull: SingleArtifactPull<T>): Promise<PullResult> {
+    let record: T
+
+    try {
+        record = await pull.fetch(pull.id)
+    } catch (error) {
+        throw new Error(`Could not pull the ${pull.label} with id "${pull.id}": ${pull.describeError(error)}`, { cause: error })
+    }
+
+    const fileName = await resolveSingleArtifactFileName(pull.projectPath, pull.segments, record)
+    await writeArtifactJson(pull.projectPath, [...pull.segments, fileName], record)
+
+    return { summary: [`Saved the ${pull.label} ${record.name}: ${fileName}`], failedCount: 0, removedPaths: [] }
 }
