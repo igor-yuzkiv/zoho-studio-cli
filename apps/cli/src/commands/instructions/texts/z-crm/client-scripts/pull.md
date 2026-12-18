@@ -8,6 +8,8 @@ Downloads every client script with its JavaScript source as the author wrote it,
 
 To read or review client scripts. The CLI cannot deploy them: changes go through the Zoho UI.
 
+`--id=<zoho_id>` refreshes one script, metadata and source; it walks the pages to find it.
+
 ## Side effects
 
 The source is fetched from the script's hosting URL without the OAuth token, as the CRM web UI does.

@@ -9,6 +9,8 @@ Downloads every static resource — the JS files client scripts load — with it
 To read the libraries client scripts depend on. Usually only `user/` is of interest. The CLI cannot
 upload them.
 
+`--id=<zoho_id>` refreshes one resource, metadata and file.
+
 ## Side effects
 
 Files are written byte for byte; Zoho's gzip resources stay gzip.

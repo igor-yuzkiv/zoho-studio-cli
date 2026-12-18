@@ -62,3 +62,4 @@
 - [widget-sdk-org-variables-read-only.md](widget-sdk-org-variables-read-only.md) — SDK 1.5 має лише `getOrgVariable`; запис — через REST API
 - [widget-zrc-asks-parent-url.md](widget-zrc-asks-parent-url.md) — перед запитом `zrc` SDK шле `GET_PARENT_URL`, потім `ZRC_REQUEST` з абсолютним `url`
 - [widget-zrc-reject-shape.md](widget-zrc-reject-shape.md) — `zrc` відхиляє з `{ error, request, response }`, а не з `details`
+- [single-static-resource-and-widget-undocumented.md](single-static-resource-and-widget-undocumented.md) — `/settings/static_resources/{id}` і `/settings/widgets/{id}` відповідають 200, хоч їх немає в специфікаціях
