@@ -118,3 +118,48 @@ test.describe('API docs', () => {
         await expect(page.getByTestId('list-pane').locator('[data-state="empty"]')).toContainText('No operation holds every word')
     })
 })
+
+test.describe('module pull tab', () => {
+    test('pulls the checked groups for the module, fields and layouts by default', async ({ page }) => {
+        const requested: unknown[] = []
+        await page.route('**/api/pulls', async (route) => {
+            if (route.request().method() !== 'POST') {
+                return route.fallback()
+            }
+
+            requested.push(route.request().postDataJSON())
+            await route.fulfill({
+                status: 202,
+                json: {
+                    id: 'run-1',
+                    area: 'crm',
+                    group: 'fields',
+                    command: 'z-crm:fields:pull --module=Leads',
+                    status: 'running',
+                    total: 0,
+                    completed: 0,
+                    currentItem: null,
+                    log: [],
+                    startedAt: new Date().toISOString(),
+                    finishedAt: null,
+                    authRequired: false,
+                    changesId: null,
+                },
+            })
+        })
+        await openScreen(page, '/crm/modules?module=Leads')
+        await expect(page.getByRole('button', { name: 'Pull this module' })).toHaveCount(0)
+        await page.getByRole('tab', { name: 'Pull' }).click()
+
+        const tab = page.getByTestId('module-pull')
+        await expect(tab.getByRole('checkbox')).toHaveCount(5)
+        await expect(page.getByTestId('module-pull-commands')).toHaveText(
+            'z-crm:fields:pull --module=Leads · z-crm:layouts:pull --module=Leads'
+        )
+        await tab.getByRole('checkbox', { name: /Blueprints/ }).check()
+        await expect(page.getByTestId('module-pull-commands')).toContainText('z-crm:blueprints:pull --module=Leads')
+
+        await tab.getByRole('button', { name: 'Pull selected for Leads' }).click()
+        await expect.poll(() => requested[0]).toEqual({ area: 'crm', group: 'fields', options: { module: 'Leads' } })
+    })
+})

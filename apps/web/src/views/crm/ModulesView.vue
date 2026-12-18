@@ -5,7 +5,6 @@ import { computed, reactive, ref } from 'vue'
 
 import { api } from '@web/api/api.client'
 import AppBadge from '@web/components/AppBadge.vue'
-import AppButton from '@web/components/AppButton.vue'
 import EmptyState from '@web/components/EmptyState.vue'
 import JsonDialog from '@web/components/JsonDialog.vue'
 import JsonViewer from '@web/components/JsonViewer.vue'
@@ -14,7 +13,6 @@ import ExplorerItem from '@web/components/ExplorerItem.vue'
 import TabBar from '@web/components/TabBar.vue'
 import { useApiData } from '@web/composables/useApiData'
 import { useProjectStore } from '@web/stores/project.store'
-import { useUiStore } from '@web/stores/ui.store'
 import { bundleEntries, formatDate, matchesFilter } from '@web/utils/bundle.utils'
 import { formatTimeAgo } from '@web/utils/time.utils'
 import { useRouteQuery } from '@web/composables/useRouteQuery'
@@ -26,12 +24,12 @@ import CopyButton from '@web/components/CopyButton.vue'
 import { crmArea } from './crm.config'
 import type { FieldMetadata, LayoutMetadata, ModuleMetadata, WorkflowRule } from './crm.types'
 import ModuleLayouts from './ModuleLayouts.vue'
+import ModulePullTab from './ModulePullTab.vue'
 import WorkflowDetail from './WorkflowDetail.vue'
 
 type FieldColumn = 'field_label' | 'api_name' | 'data_type'
 
 const projectStore = useProjectStore()
-const ui = useUiStore()
 const artifactActions = useArtifactActions()
 const pullArtifact = usePullArtifact()
 const modulesGroup = computed(() => projectStore.findGroup(crmArea, 'modules'))
@@ -40,8 +38,8 @@ const layoutsGroup = computed(() => projectStore.findGroup(crmArea, 'layouts'))
 
 const moduleFilter = ref('')
 const fieldFilter = ref('')
-type ModuleTab = 'fields' | 'layouts' | 'settings' | 'workflows' | 'client-scripts'
-const moduleTabs: ModuleTab[] = ['fields', 'layouts', 'settings', 'workflows', 'client-scripts']
+type ModuleTab = 'fields' | 'layouts' | 'settings' | 'workflows' | 'client-scripts' | 'pull'
+const moduleTabs: ModuleTab[] = ['fields', 'layouts', 'settings', 'workflows', 'client-scripts', 'pull']
 const requestedModule = useRouteQuery('module')
 const requestedTab = useRouteQuery('tab')
 const tab = computed<ModuleTab>({
@@ -180,15 +178,6 @@ function describeRelation(field: FieldMetadata): string {
     return expression ? `${field.formula.return_type} = ${expression}` : `formula: ${field.formula.return_type}`
 }
 
-async function pullModule() {
-    const groups = [fieldsGroup.value, layoutsGroup.value].filter((group) => group !== undefined)
-
-    if (groups.length && selectedModule.value) {
-        await projectStore.startPullSequence(groups, { module: selectedModule.value })
-        ui.pullPanelOpen = true
-    }
-}
-
 const columns: { id: FieldColumn; label: string }[] = [
     { id: 'field_label', label: 'Label' },
     { id: 'api_name', label: 'API name' },
@@ -240,7 +229,6 @@ const columns: { id: FieldColumn; label: string }[] = [
                             <AppBadge v-if="metadata?.generated_type === 'custom'" tone="accent">custom</AppBadge>
                         </div>
                     </div>
-                    <AppButton size="sm" @click="pullModule"><Download :size="13" /> Pull this module</AppButton>
                     <ArtifactMenu
                         :actions="
                             artifactActions({
@@ -263,6 +251,7 @@ const columns: { id: FieldColumn; label: string }[] = [
                         { id: 'settings', label: 'Module settings' },
                         { id: 'workflows', label: `Workflows · ${moduleWorkflows.length}` },
                         { id: 'client-scripts', label: `Client scripts · ${moduleClientScripts.length}` },
+                        { id: 'pull', label: 'Pull' },
                     ]"
                 />
 
@@ -276,7 +265,7 @@ const columns: { id: FieldColumn; label: string }[] = [
                     <EmptyState
                         v-if="fields.length === 0"
                         title="No fields pulled for this module"
-                        message="Pull this module's fields to see them here."
+                        message="Pull this module's fields on the Pull tab to see them here."
                     />
                     <div v-else class="mt-3 overflow-hidden rounded-[10px] border border-line bg-surface">
                         <table class="w-full text-[13px]">
@@ -382,7 +371,7 @@ const columns: { id: FieldColumn; label: string }[] = [
                     <EmptyState
                         v-if="layouts.length === 0"
                         title="No layouts pulled for this module"
-                        message="Pull this module to see its layouts, sections and formulas here."
+                        message="Pull this module's layouts on the Pull tab to see their sections and formulas here."
                     />
                     <ModuleLayouts
                         v-else
@@ -426,6 +415,16 @@ const columns: { id: FieldColumn; label: string }[] = [
                         />
                     </div>
                 </div>
+
+                <ModulePullTab
+                    v-else-if="tab === 'pull'"
+                    :module="currentModule.name"
+                    :counts-by-group="{
+                        fields: fields.length,
+                        layouts: layouts.length,
+                        workflows: moduleWorkflows.length,
+                    }"
+                />
 
                 <div v-else class="mt-3 flex flex-col gap-2">
                     <p v-if="!moduleClientScripts.length" class="text-muted">No client scripts for this module.</p>

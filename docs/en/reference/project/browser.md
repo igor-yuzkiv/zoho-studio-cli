@@ -42,6 +42,8 @@ at a time: the pulls share the project folders and the token store, so a second 
 until the first finishes. The page shows the progress and, at the end, the same summary the
 command prints.
 
+Pulling by module lives on the **Pull** tab of a module: a checklist of the groups whose pull takes `--module` — fields, layouts, workflow rules, workflow actions and blueprints — with fields and layouts checked by default, the commands that will run, and **Pull selected for <module>**, which pulls the checked groups in turn.
+
 **Pull all CRM…** in the header's Pull menu opens a checklist of every CRM group, grouped like the sidebar, with its count, freshness and a checkbox; all are checked. A note next to Modules says that its pull replaces fields and layouts. The button names how many groups are checked, and the checked groups are pulled one after another.
 
 ## What a pull changed
