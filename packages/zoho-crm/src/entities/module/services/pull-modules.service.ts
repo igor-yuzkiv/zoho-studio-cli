@@ -6,6 +6,7 @@ import {
     fileIdentity,
     moveArtifactToRemoved,
     openArtifactSnapshot,
+    writeArtifactJson,
     resolveArtifactPath,
     summarizeRemovedArtifacts,
     toPathSegment,
@@ -20,11 +21,17 @@ import { moduleMetadataFilePath } from '../module.utils'
 
 const modulesSegments = [zohoCrmDirName, modulesDirName]
 
-export async function pullModules(progress: PullProgress): Promise<PullResult> {
+export type PullModulesOptions = { id?: string }
+
+export async function pullModules(progress: PullProgress, options: PullModulesOptions = {}): Promise<PullResult> {
     const logger = await createCommandLogger('z-crm:modules:pull')
-    logger.info('Starting modules pull')
+    logger.info({ id: options.id ?? null }, 'Starting modules pull')
 
     const { projectPath } = await getProjectSettings()
+
+    if (options.id !== undefined) {
+        return pullSingleModule(projectPath, options.id)
+    }
 
     let modules: ZohoModule[]
 
@@ -71,6 +78,30 @@ export async function pullModules(progress: PullProgress): Promise<PullResult> {
         failedCount: 0,
         removedPaths,
     }
+}
+
+/**
+ * The metadata of one module, taken from the list as in the full pull. Its fields and layouts are
+ * left alone, and no folder moves.
+ */
+async function pullSingleModule(projectPath: string, id: string): Promise<PullResult> {
+    let module: ZohoModule | undefined
+
+    try {
+        module = (await getModulesListRequest()).find((candidate) => candidate.id === id)
+    } catch (error) {
+        throw new Error(`Could not pull the module with id "${id}": ${error instanceof Error ? error.message : String(error)}`, {
+            cause: error,
+        })
+    }
+
+    if (!module) {
+        throw new Error(`Could not pull the module with id "${id}": Zoho CRM has no module with this id.`)
+    }
+
+    await writeArtifactJson(projectPath, moduleMetadataFilePath(module.api_name), module)
+
+    return { summary: [`Saved the metadata of the module ${module.api_name}`], failedCount: 0, removedPaths: [] }
 }
 
 /** A module Zoho no longer has takes its whole folder along — fields and layouts included. */

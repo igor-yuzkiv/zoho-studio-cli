@@ -5,6 +5,7 @@ JSON file per field.
 
 ```bash
 zoho-studio z-crm:fields:pull
+zoho-studio z-crm:fields:pull --module=Leads --id=1023338000000002595
 ```
 
 ```text
@@ -55,6 +56,10 @@ zoho-studio z-crm:fields:pull --module=Leads
 The value is a module API name — the name of its local directory. A value that is not a plain
 directory name, or a module that has no local directory, stops the command before anything is
 written or moved.
+
+## One field
+
+`--id=<zoho_id>` pulls one field and needs `--module`, because Zoho looks a field up within its module; without `--module` the command refuses before it sends a request. The field is taken from the module's list, the same record a full pull writes, and only its file is written. The other fields stay as they are, and nothing moves to `data/.removed/`. An id the module does not have ends the command with code 1 and a message, and no file changes.
 
 ## Failures
 

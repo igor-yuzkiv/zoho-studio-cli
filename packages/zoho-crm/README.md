@@ -14,7 +14,7 @@ Zoho CRM for zoho-studio projects: the API client, a request function per endpoi
 - `allowCrmWrites()`, `disallowCrmWrites()` — turn writes on and back off.
 - `describeRequestError(error)` — Zoho's own message for a rejected request, instead of the HTTP status.
 - `pullBlueprints({ id })` — one blueprint, each transition fetched on its own (`getBlueprintTransitionRequest(id)`), so the before criteria come through; the batch `getBlueprintTransitionsRequest(ids)` leaves them `null`.
-- Every `pull*` service takes `id` to pull one record and leave the rest of its folder alone: `pullWorkflows({ id })`, `pullWorkflowActions({ type, id })` (the type is required), `pullWebhooks(progress, { id })`, `pullFunctions(progress, { id })`.
+- Every `pull*` service takes `id` to pull one record and leave the rest of its folder alone: `pullWorkflows({ id })`, `pullWorkflowActions({ type, id })` (the type is required), `pullWebhooks(progress, { id })`, `pullFunctions(progress, { id })`, `pullModules(progress, { id })`, `pullFields({ module, id })` and `pullLayouts({ module, id })` (the module is required), `pullGlobalPicklists(progress, { id })`, `pullProfiles(progress, { id })`.
 - `crmArtifactGroups` — every pulled CRM group with its folder under `data/` and the files that make one artifact; pass one to `trackCliPullChanges` from `@zoho-studio/core` to record what a scripted pull changed.
 - `runMigrationScript()` — the whole `bun run migrate` (`scripts/migrate.ts`).
 - `@zoho-studio/zoho-crm/widget-testing` — Playwright fixtures for widgets; see `zoho-studio instructions z-crm:widgets`.

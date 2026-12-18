@@ -66,3 +66,21 @@ describe('pullModules', () => {
         }
     })
 })
+
+describe('pullModules with --id', () => {
+    test('writes the metadata of that module only and moves no folder', async () => {
+        crm = await startCrmStub(modulesAnswer('Leads', 'Deals'))
+        await writeArtifactJson(crm.projectPath, ['zoho-crm', 'modules', 'Gone', 'Gone.metadata.json'], { id: 'Gone' })
+
+        const result = await pullModules(silentPullProgress, { id: 'Leads' })
+
+        expect(result.removedPaths).toEqual([])
+        expect((await readdir(join(crm.projectPath, 'data/zoho-crm/modules'))).sort()).toEqual(['Gone', 'Leads'])
+    })
+
+    test('an id Zoho does not know fails', async () => {
+        crm = await startCrmStub(modulesAnswer('Leads'))
+
+        await expect(pullModules(silentPullProgress, { id: '404' })).rejects.toThrow('module with id "404"')
+    })
+})

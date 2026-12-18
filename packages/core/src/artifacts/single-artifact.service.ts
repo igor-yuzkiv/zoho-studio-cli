@@ -42,7 +42,9 @@ export function assertSingleArtifactScope(options: { id?: string } & Record<stri
     }
 }
 
-export interface SingleArtifactPull<T extends { name: string; id: string }> {
+type PulledRecord = { id: string; name?: string; api_name?: string }
+
+export interface SingleArtifactPull<T extends PulledRecord> {
     projectPath: string
     /** The folder of the group, the one a full pull mirrors. */
     segments: string[]
@@ -50,6 +52,8 @@ export interface SingleArtifactPull<T extends { name: string; id: string }> {
     /** What the record is called in messages: `blueprint`, `workflow rule`. */
     label: string
     fetch: (id: string) => Promise<T>
+    /** What the file is named after, as in the full pull; the record's `name` by default. */
+    nameOf?: (record: T) => string
     describeError: (error: unknown) => string
 }
 
@@ -57,7 +61,7 @@ export interface SingleArtifactPull<T extends { name: string; id: string }> {
  * Pulls one record of a flat group into its file and leaves the rest of the folder alone: nothing
  * moves to `data/.removed/`. A record Zoho cannot return fails the pull before anything is written.
  */
-export async function pullSingleArtifact<T extends { name: string; id: string }>(pull: SingleArtifactPull<T>): Promise<PullResult> {
+export async function pullSingleArtifact<T extends PulledRecord>(pull: SingleArtifactPull<T>): Promise<PullResult> {
     let record: T
 
     try {
@@ -66,8 +70,9 @@ export async function pullSingleArtifact<T extends { name: string; id: string }>
         throw new Error(`Could not pull the ${pull.label} with id "${pull.id}": ${pull.describeError(error)}`, { cause: error })
     }
 
-    const fileName = await resolveSingleArtifactFileName(pull.projectPath, pull.segments, record)
+    const name = pull.nameOf ? pull.nameOf(record) : String(record.name ?? record.id)
+    const fileName = await resolveSingleArtifactFileName(pull.projectPath, pull.segments, { name, id: record.id })
     await writeArtifactJson(pull.projectPath, [...pull.segments, fileName], record)
 
-    return { summary: [`Saved the ${pull.label} ${record.name}: ${fileName}`], failedCount: 0, removedPaths: [] }
+    return { summary: [`Saved the ${pull.label} ${name}: ${fileName}`], failedCount: 0, removedPaths: [] }
 }

@@ -5,6 +5,7 @@ profile.
 
 ```bash
 zoho-studio z-crm:profiles:pull
+zoho-studio z-crm:profiles:pull --id=1023338000000026011
 ```
 
 ```text
@@ -34,3 +35,7 @@ Each file is one profile exactly as Zoho returned it from `settings/profiles` â€
 profile whose name leaves no usable file name is stored under its id.
 
 The folder mirrors what Zoho answered: a file whose content did not change stays as it is, a changed one is rewritten, and profiles deleted in Zoho move to `data/.removed/<date-time>/` â€” see [Pulling](../../guides/pulling.md). Nothing is moved until the list request succeeds, so a failed run leaves the previous snapshot in place.
+
+## One profile
+
+`--id=<zoho_id>` pulls one profile, taken from the same list as in a full pull. The file that already holds it is rewritten under its name; a profile pulled for the first time gets a file named by the usual rule. The other files stay as they are, and nothing moves to `data/.removed/`. An id Zoho does not know ends the command with code 1 and a message, and no file changes.

@@ -9,6 +9,7 @@ export const pullLayoutsCommand = new Command('z-crm:layouts:pull')
         'Download the layouts of every local module, with their sections and formulas, into its layouts directory'
     )
     .option('--module <api_name>', 'Pull the layouts of a single module')
+    .option('--id <zoho_id>', 'Pull one layout; needs --module')
     .action(async (options: PullLayoutsOptions) => {
         reportPullResult(await trackCliPullChanges(crmArtifactGroups.layouts, () => pullLayouts(options, createCliPullProgress('layouts'))))
     })
