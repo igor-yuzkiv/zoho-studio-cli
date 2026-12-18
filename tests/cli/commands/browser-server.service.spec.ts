@@ -310,6 +310,24 @@ describe('browser server', () => {
         expect(run.status).toBe('failed')
     })
 
+    test('pulls one artifact by id and names --id in the command', async () => {
+        const { origin, projectPath } = await startProject((request) =>
+            new URL(request.url).pathname.endsWith('/settings/functions')
+                ? Response.json({ functions: twoFunctions, info: { more_records: false } })
+                : new Response('void f() {}')
+        )
+
+        const response = await fetch(`${origin}/api/pulls`, {
+            method: 'POST',
+            headers: jsonHeaders,
+            body: JSON.stringify({ area: 'crm', group: 'functions', options: { id: twoFunctions[1]!.id } }),
+        })
+        const run = await waitForRun(origin, ((await response.json()) as PullRun).id)
+
+        expect(run).toMatchObject({ status: 'done', command: `z-crm:functions:pull --id=${twoFunctions[1]!.id}` })
+        expect(await Bun.file(join(projectPath, 'data/zoho-crm/functions/first/first.metadata.json')).exists()).toBe(false)
+    })
+
     test('answers an unknown group with 404', async () => {
         const { origin } = await startProject()
 

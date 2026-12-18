@@ -24,6 +24,7 @@ type PullOptions = Partial<Record<PullOptionName, string>>
 
 export type ArtifactGroup = CrmArtifactGroup & {
     area: AreaId
+    /** The scope options besides `id`, which every group takes. */
     options: PullOptionName[]
     pull: (options: PullOptions, progress: PullProgress) => Promise<PullResult>
 }
@@ -31,25 +32,25 @@ export type ArtifactGroup = CrmArtifactGroup & {
 const groups = crmArtifactGroups
 
 export const artifactGroups: ArtifactGroup[] = [
-    { ...groups.functions, area: 'crm', options: [], pull: (_, progress) => pullFunctions(progress) },
-    { ...groups.modules, area: 'crm', options: [], pull: (_, progress) => pullModules(progress) },
+    { ...groups.functions, area: 'crm', options: [], pull: (options, progress) => pullFunctions(progress, { id: options.id }) },
+    { ...groups.modules, area: 'crm', options: [], pull: (options, progress) => pullModules(progress, { id: options.id }) },
     {
         ...groups.fields,
         area: 'crm',
         options: ['module'],
-        pull: (options, progress) => pullFields({ module: options.module }, progress),
+        pull: (options, progress) => pullFields({ module: options.module, id: options.id }, progress),
     },
     {
         ...groups.layouts,
         area: 'crm',
         options: ['module'],
-        pull: (options, progress) => pullLayouts({ module: options.module }, progress),
+        pull: (options, progress) => pullLayouts({ module: options.module, id: options.id }, progress),
     },
     {
         ...groups.workflows,
         area: 'crm',
         options: ['module'],
-        pull: (options, progress) => pullWorkflows({ module: options.module }, progress),
+        pull: (options, progress) => pullWorkflows({ module: options.module, id: options.id }, progress),
     },
     {
         ...groups.workflowActions,
@@ -57,7 +58,7 @@ export const artifactGroups: ArtifactGroup[] = [
         options: ['module', 'type'],
         pull: (options, progress) =>
             pullWorkflowActions(
-                { module: options.module, type: options.type } as Parameters<typeof pullWorkflowActions>[0],
+                { module: options.module, type: options.type, id: options.id } as Parameters<typeof pullWorkflowActions>[0],
                 progress
             ),
     },
@@ -65,14 +66,14 @@ export const artifactGroups: ArtifactGroup[] = [
         ...groups.blueprints,
         area: 'crm',
         options: ['module'],
-        pull: (options, progress) => pullBlueprints({ module: options.module }, progress),
+        pull: (options, progress) => pullBlueprints({ module: options.module, id: options.id }, progress),
     },
-    { ...groups.webhooks, area: 'crm', options: [], pull: (_, progress) => pullWebhooks(progress) },
-    { ...groups.globalPicklists, area: 'crm', options: [], pull: (_, progress) => pullGlobalPicklists(progress) },
-    { ...groups.profiles, area: 'crm', options: [], pull: (_, progress) => pullProfiles(progress) },
-    { ...groups.clientScripts, area: 'crm', options: [], pull: (_, progress) => pullClientScripts(progress) },
-    { ...groups.staticResources, area: 'crm', options: [], pull: (_, progress) => pullStaticResources(progress) },
-    { ...groups.widgets, area: 'crm', options: [], pull: (_, progress) => pullCrmWidgets(progress) },
+    { ...groups.webhooks, area: 'crm', options: [], pull: (options, progress) => pullWebhooks(progress, { id: options.id }) },
+    { ...groups.globalPicklists, area: 'crm', options: [], pull: (options, progress) => pullGlobalPicklists(progress, { id: options.id }) },
+    { ...groups.profiles, area: 'crm', options: [], pull: (options, progress) => pullProfiles(progress, { id: options.id }) },
+    { ...groups.clientScripts, area: 'crm', options: [], pull: (options, progress) => pullClientScripts(progress, { id: options.id }) },
+    { ...groups.staticResources, area: 'crm', options: [], pull: (options, progress) => pullStaticResources(progress, { id: options.id }) },
+    { ...groups.widgets, area: 'crm', options: [], pull: (options, progress) => pullCrmWidgets(progress, { id: options.id }) },
 ]
 
 export function findArtifactGroup(area: string, id: string): ArtifactGroup | undefined {

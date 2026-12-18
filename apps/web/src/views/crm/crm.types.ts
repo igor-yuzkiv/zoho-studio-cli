@@ -1,4 +1,5 @@
 export type ModuleMetadata = {
+    id?: string
     api_name: string
     module_name?: string
     plural_label?: string
@@ -9,6 +10,7 @@ export type ModuleMetadata = {
 }
 
 export type FieldMetadata = {
+    id?: string
     api_name: string
     field_label: string
     data_type: string

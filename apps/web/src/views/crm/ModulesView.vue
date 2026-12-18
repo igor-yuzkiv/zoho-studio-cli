@@ -19,7 +19,7 @@ import { bundleEntries, formatDate, matchesFilter } from '@web/utils/bundle.util
 import { formatTimeAgo } from '@web/utils/time.utils'
 import { useRouteQuery } from '@web/composables/useRouteQuery'
 import { useOpenArtifactName } from '@web/composables/useOpenArtifactName'
-import { useArtifactActions } from '@web/composables/useArtifactActions'
+import { useArtifactActions, usePullArtifact } from '@web/composables/useArtifactActions'
 import ArtifactMenu from '@web/components/ArtifactMenu.vue'
 import CopyButton from '@web/components/CopyButton.vue'
 
@@ -33,6 +33,7 @@ type FieldColumn = 'field_label' | 'api_name' | 'data_type'
 const projectStore = useProjectStore()
 const ui = useUiStore()
 const artifactActions = useArtifactActions()
+const pullArtifact = usePullArtifact()
 const modulesGroup = computed(() => projectStore.findGroup(crmArea, 'modules'))
 const fieldsGroup = computed(() => projectStore.findGroup(crmArea, 'fields'))
 const layoutsGroup = computed(() => projectStore.findGroup(crmArea, 'layouts'))
@@ -246,6 +247,8 @@ const columns: { id: FieldColumn; label: string }[] = [
                                 name: metadata?.plural_label ?? currentModule.name,
                                 apiName: currentModule.name,
                                 relativePath: currentModule.entry.path,
+                                group: modulesGroup,
+                                zohoId: metadata?.id,
                             })
                         "
                     />
@@ -358,6 +361,16 @@ const columns: { id: FieldColumn; label: string }[] = [
                                         >
                                             { }
                                         </button>
+                                        <button
+                                            v-if="fieldsGroup && field.id"
+                                            type="button"
+                                            class="ml-1 rounded-md border border-line px-2 py-0.5 text-xs whitespace-nowrap text-muted transition-colors hover:border-accent hover:text-accent"
+                                            :aria-label="`Pull this artifact: ${field.api_name}`"
+                                            title="Pull this artifact"
+                                            @click="pullArtifact(fieldsGroup, { module: currentModule.name, id: field.id })"
+                                        >
+                                            <Download :size="12" class="inline" />
+                                        </button>
                                     </td>
                                 </tr>
                             </tbody>
@@ -371,7 +384,11 @@ const columns: { id: FieldColumn; label: string }[] = [
                         title="No layouts pulled for this module"
                         message="Pull this module to see its layouts, sections and formulas here."
                     />
-                    <ModuleLayouts v-else :layouts="layouts" />
+                    <ModuleLayouts
+                        v-else
+                        :layouts="layouts"
+                        @pull="(layout) => layoutsGroup && pullArtifact(layoutsGroup, { module: currentModule!.name, id: layout.id })"
+                    />
                 </template>
 
                 <JsonViewer v-else-if="tab === 'settings'" :value="metadata" class="!mx-0" />

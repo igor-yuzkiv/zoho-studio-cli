@@ -141,6 +141,8 @@ useOpenArtifactName(
                             name: selected.value.name,
                             apiName: selected.value.api_name,
                             relativePath: codePath ?? selected.path,
+                            group,
+                            zohoId: selected.value.id,
                         })
                     "
                 >
