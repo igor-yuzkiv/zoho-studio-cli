@@ -7,6 +7,7 @@ itself, because Zoho returns the expression only as part of a layout.
 
 ```bash
 zoho-studio z-crm:layouts:pull
+zoho-studio z-crm:layouts:pull --module=Deals --id=1023338000000091055
 ```
 
 ```text
@@ -69,6 +70,10 @@ zoho-studio z-crm:layouts:pull --module=Deals
 The value is a module API name — the name of its local directory. A value that is not a plain
 directory name, or a module that has no local directory, stops the command before anything is
 written or moved.
+
+## One layout
+
+`--id=<zoho_id>` pulls one layout and needs `--module`; without it the command refuses before it sends a request. The layout is taken from the module's list, the same record a full pull writes. The file that already holds it is rewritten under its name; a layout pulled for the first time gets a file named by the usual rule. The other layouts stay as they are, and nothing moves to `data/.removed/`. An id the module does not have ends the command with code 1 and a message, and no file changes.
 
 ## Failures
 

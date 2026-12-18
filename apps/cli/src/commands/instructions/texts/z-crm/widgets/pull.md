@@ -8,6 +8,8 @@ Downloads the metadata of every widget of the organization — its own (`source:
 
 To see which widgets the CRM has, where they are hosted (`hosting`: `Internal` — uploaded to Zoho, with `version`; `External` — `base_url`), their `type`, `start_url` and `associated_places`. The widget's code is not downloaded. These files are metadata of the CRM; the widgets developed in the project live in `src/zoho-crm/widgets/` and are not touched.
 
+`--id=<widgets_id>` refreshes the metadata of one widget.
+
 ## Files
 
 `data/zoho-crm/widgets/<api_name>.json`; a widget without `api_name` (some extension widgets) is named by `name`; a second widget with the same name gets `.<widgets_id>` before `.json`. A widget gone from Zoho is moved to `data/.removed/`.

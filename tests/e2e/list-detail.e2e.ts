@@ -71,6 +71,42 @@ test.describe('quick actions', () => {
         await expect(page.getByRole('status')).toContainText('Copied relative path')
     })
 
+    test('Pull this artifact pulls the open artifact with --id', async ({ page }) => {
+        let requested: unknown = null
+        await page.route('**/api/pulls', async (route) => {
+            if (route.request().method() !== 'POST') {
+                return route.fallback()
+            }
+
+            requested = route.request().postDataJSON()
+            await route.fulfill({
+                status: 202,
+                json: {
+                    id: 'run-1',
+                    area: 'crm',
+                    group: 'functions',
+                    command: 'z-crm:functions:pull --id=1000000000000001001',
+                    status: 'running',
+                    total: 0,
+                    completed: 0,
+                    currentItem: null,
+                    log: [],
+                    startedAt: new Date().toISOString(),
+                    finishedAt: null,
+                    authRequired: false,
+                    changesId: null,
+                },
+            })
+        })
+        await openScreen(page, '/crm/functions?path=zoho-crm%2Ffunctions%2Fsend_welcome%2Fsend_welcome.metadata.json')
+        await page.getByRole('button', { name: 'More actions' }).click()
+        await expect(page.getByRole('menuitem', { name: /^Pull .* of / })).toHaveCount(0)
+        await page.getByRole('menuitem', { name: 'Pull this artifact' }).click()
+
+        await expect(page.getByRole('status')).toContainText('--id=1000000000000001001')
+        expect(requested).toEqual({ area: 'crm', group: 'functions', options: { id: '1000000000000001001' } })
+    })
+
     test('no action appears twice on a screen', async ({ page }) => {
         await openScreen(page, '/crm/functions')
         await expect(page.getByRole('button', { name: /^Copy path/ })).toHaveCount(1)

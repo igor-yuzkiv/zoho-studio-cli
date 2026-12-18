@@ -11,6 +11,8 @@ Before reading, importing or running a function from `data/`, and after a deploy
 stores (it drops leading tabs and the trailing newline, so the snapshot never matches `src/` byte
 for byte).
 
+`--id=<zoho_id>` refreshes one function, metadata and code, and leaves the other files alone.
+
 ## Side effects
 
 Code is fetched one function at a time; a function whose code fails keeps its metadata and its code

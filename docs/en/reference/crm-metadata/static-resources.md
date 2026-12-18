@@ -5,6 +5,7 @@ Downloads every Zoho CRM static resource — the JavaScript files client scripts
 
 ```bash
 zoho-studio z-crm:static-resources:pull
+zoho-studio z-crm:static-resources:pull --id=1023338000000123456
 ```
 
 ```text
@@ -49,6 +50,10 @@ byte for byte — Zoho's gzip resources stay gzip. The `uri` lies outside Zoho C
 without the OAuth token, the way the CRM web UI requests it.
 
 **The folder mirrors the current pull.** A file whose content did not change stays as it is, and a changed one is rewritten, so a local edit inside it is lost. A resource removed in Zoho moves to `data/.removed/<date-time>/` under its path — see [Pulling](../../guides/pulling.md).
+
+## One resource
+
+`--id=<zoho_id>` pulls one static resource: its metadata, taken from the same list as in a full pull, and its file. The other resources stay as they are, and nothing moves to `data/.removed/`. An id Zoho does not know ends the command with code 1 and a message, and no file changes.
 
 ## Failures
 

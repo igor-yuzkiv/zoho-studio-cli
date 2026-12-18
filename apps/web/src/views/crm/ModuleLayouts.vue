@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
+import { Download } from '@lucide/vue'
 import JsonDialog from '@web/components/JsonDialog.vue'
 
 import type { LayoutMetadata } from './crm.types'
 import LayoutSectionCard from './LayoutSectionCard.vue'
 
 const props = defineProps<{ layouts: LayoutMetadata[] }>()
+const emit = defineEmits<{ pull: [layout: LayoutMetadata] }>()
 
 /** The sections of the record page; quick create and business card sections live in modes of their own. */
 const recordPageModes = new Set([undefined, 'default_create'])
@@ -63,6 +65,16 @@ const otherModeSections = computed(() => sections.value.filter(({ mode }) => !re
                 @click="rawLayout = layout"
             >
                 { }
+            </button>
+            <button
+                v-if="layout"
+                type="button"
+                class="rounded-md border border-line px-2 py-0.5 text-xs text-muted transition-colors hover:border-accent hover:text-accent"
+                :aria-label="`Pull this artifact: ${layout.api_name}`"
+                title="Pull this artifact"
+                @click="emit('pull', layout)"
+            >
+                <Download :size="12" class="inline" />
             </button>
         </div>
 

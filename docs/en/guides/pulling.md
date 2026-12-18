@@ -45,6 +45,12 @@ each command's page in the [technical reference](../reference/README.md#document
 
 Most commands download items one at a time. When one item fails — a single function, say — such a command reports it at the end, goes on with the rest, and exits with code 1 so a script or a preset can tell a partial pull from a clean one. `z-crm:modules:pull` and `z-crm:profiles:pull` fetch everything in one request, so an error there stops the command.
 
+## One item
+
+Every command in the table except `z-crm:org:info` takes `--id=<zoho_id>` to download one item: `zoho-studio z-crm:workflows:pull --id=1023338000000123456`. Only the files of that item are written; the other files of the folder stay as they are, and nothing moves to `data/.removed/`. A file that already holds the item keeps its name. An id Zoho does not know ends the command with code 1, and no file changes.
+
+Fields and layouts need `--module` with `--id`, and workflow actions need `--type`, because Zoho looks those items up within a module or a type. Where a command has `--module`, `--id` cannot be combined with it otherwise. For blueprints `--id` also brings the before criteria of the transitions, which the full pull cannot get — see [`z-crm:blueprints:pull`](../reference/crm-metadata/blueprints.md#one-blueprint).
+
 ## Presets
 
 A preset is a named list of commands in `.zoho-studio/settings.json`:

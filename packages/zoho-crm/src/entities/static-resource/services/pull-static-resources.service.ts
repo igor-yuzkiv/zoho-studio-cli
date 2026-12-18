@@ -1,5 +1,5 @@
 import { getProjectSettings } from '@zoho-studio/core'
-import { openArtifactSnapshot, summarizeRemovedArtifacts } from '@zoho-studio/core'
+import { openArtifactSnapshot, summarizeRemovedArtifacts, writeArtifactBytes, writeArtifactJson } from '@zoho-studio/core'
 import { createCommandLogger } from '@zoho-studio/core'
 import type { PullProgress, PullResult } from '@zoho-studio/core'
 import { staticResourcesDirName, zohoCrmDirName } from '../../../zoho-crm.config'
@@ -14,11 +14,17 @@ type FailedResource = {
     message: string
 }
 
-export async function pullStaticResources(progress: PullProgress): Promise<PullResult> {
+export type PullStaticResourcesOptions = { id?: string }
+
+export async function pullStaticResources(progress: PullProgress, options: PullStaticResourcesOptions = {}): Promise<PullResult> {
     const logger = await createCommandLogger('z-crm:static-resources:pull')
-    logger.info('Starting static resources pull')
+    logger.info({ id: options.id ?? null }, 'Starting static resources pull')
 
     const { projectPath } = await getProjectSettings()
+
+    if (options.id !== undefined) {
+        return pullSingleStaticResource(projectPath, options.id)
+    }
 
     let resources: StaticResource[]
 
@@ -83,4 +89,33 @@ export async function pullStaticResources(progress: PullProgress): Promise<PullR
         failedCount: failed.length,
         removedPaths,
     }
+}
+
+/** One resource, metadata and file. The metadata is taken from the list, as in the full pull. */
+async function pullSingleStaticResource(projectPath: string, id: string): Promise<PullResult> {
+    let resource: StaticResource | undefined
+    let content: Uint8Array
+
+    try {
+        resource = (await getStaticResourcesListRequest()).find((candidate) => candidate.id === id)
+
+        if (!resource) {
+            throw new Error(`Zoho CRM has no static resource with id "${id}".`)
+        }
+
+        if (!resource.uri) {
+            throw new Error('Zoho returned no uri for the file')
+        }
+
+        content = await getStaticResourceContentRequest(resource.uri)
+    } catch (error) {
+        throw new Error(`Could not pull the static resource with id "${id}": ${error instanceof Error ? error.message : String(error)}`, {
+            cause: error,
+        })
+    }
+
+    await writeArtifactJson(projectPath, staticResourceMetadataFilePath(resource), resource)
+    await writeArtifactBytes(projectPath, staticResourceContentFilePath(resource), content)
+
+    return { summary: [`Saved the static resource ${resource.name}`], failedCount: 0, removedPaths: [] }
 }

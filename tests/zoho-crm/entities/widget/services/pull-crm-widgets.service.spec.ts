@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { listPullChangeRecords, silentPullProgress, trackPullChanges } from '@zoho-studio/core'
+import { listPullChangeRecords, silentPullProgress, trackPullChanges, writeArtifactJson } from '@zoho-studio/core'
 import { crmArtifactGroups } from '@zoho-studio/zoho-crm'
 import { getCrmWidgetsListRequest, pullCrmWidgets } from '@zoho-studio/zoho-crm/widget'
 
@@ -118,3 +118,23 @@ describe('pullCrmWidgets', () => {
         expect(await listPullChangeRecords(projectPath)).toHaveLength(1)
     })
 })
+
+describe('pullCrmWidgets with --id', () => {
+    test('writes only the widget with that widgets_id and keeps its file name', async () => {
+        crm = await startCrmStub(answerWith([workDrive, dialer]))
+        await writeArtifactJson(crm.projectPath, ['zoho-crm', 'widgets', 'Renamed.json'], { widgets_id: '1002' })
+
+        const result = await pullCrmWidgets(silentPullProgress, { id: '1002' })
+
+        expect(result.removedPaths).toEqual([])
+        expect(await readdir(join(crm.projectPath, 'data/zoho-crm/widgets'))).toEqual(['Renamed.json'])
+        expect(await Bun.file(join(crm.projectPath, 'data/zoho-crm/widgets/Renamed.json')).json()).toEqual(dialer)
+    })
+
+    test('an id Zoho does not know fails', async () => {
+        crm = await startCrmStub(answerWith([workDrive]))
+
+        await expect(pullCrmWidgets(silentPullProgress, { id: '404' })).rejects.toThrow('widget with id "404"')
+    })
+})
+

@@ -5,6 +5,7 @@ one directory per module, holding its metadata file.
 
 ```bash
 zoho-studio z-crm:modules:pull
+zoho-studio z-crm:modules:pull --id=1023338000000002175
 ```
 
 ```text
@@ -42,6 +43,10 @@ A module removed in Zoho moves to `data/.removed/<date-time>/` with its whole fo
 
 The location is fixed: `data/zoho-crm/modules/` under the project root, created if it is not there. No
 setting moves it — see [`zoho-studio init`](../project/init.md) for the project tree.
+
+## One module
+
+`--id=<zoho_id>` rewrites the metadata file of one module, taken from the same list as in a full pull. Its fields and layouts are left alone, and no file or folder moves to `data/.removed/`. An id Zoho does not know ends the command with code 1 and a message, and no file changes.
 
 ## Failures
 

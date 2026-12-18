@@ -12,6 +12,8 @@ export type PullDialogTarget = {
 export const useUiStore = defineStore('ui', () => {
     const pullDialogTarget = ref<PullDialogTarget | null>(null)
     const pullPanelOpen = ref(false)
+    /** The Pull all CRM checklist, opened from the header's Pull menu. */
+    const pullAllOpen = ref(false)
     const loginDialogOpen = ref(false)
     const paletteOpen = ref(false)
     /** The git popover of the header; Home and the palette open it too. */
@@ -58,6 +60,7 @@ export const useUiStore = defineStore('ui', () => {
 
     return {
         pullDialogTarget,
+        pullAllOpen,
         pullPanelOpen,
         loginDialogOpen,
         paletteOpen,

@@ -1,10 +1,12 @@
 import {
     assertModuleName,
+    assertSingleArtifactScope,
     createCommandLogger,
     delay,
     getProjectSettings,
     openArtifactSnapshot,
     resolveArtifactFileName,
+    pullSingleArtifact,
     sortForStableFileNames,
     summarizeRemovedArtifacts,
 } from '@zoho-studio/core'
@@ -13,7 +15,7 @@ import type { PullProgress, PullResult } from '@zoho-studio/core'
 import { describeRequestError } from '../../../api'
 import { blueprintsDirName, zohoCrmDirName } from '../../../zoho-crm.config'
 import { getModulesListRequest } from '../../module'
-import { getBlueprintRequest, getBlueprintsListRequest, getBlueprintTransitionsRequest } from '../api'
+import { getBlueprintRequest, getBlueprintsListRequest, getBlueprintTransitionRequest, getBlueprintTransitionsRequest } from '../api'
 import type { ZohoBlueprint } from '../blueprint.types'
 import { describeBlueprintPullError, sortBlueprintParts } from '../blueprint.utils'
 
@@ -24,13 +26,26 @@ type FailedBlueprint = {
     message: string
 }
 
-export type PullBlueprintsOptions = { module?: string }
+export type PullBlueprintsOptions = { module?: string; id?: string }
 
 export async function pullBlueprints(options: PullBlueprintsOptions, progress: PullProgress): Promise<PullResult> {
     const logger = await createCommandLogger('z-crm:blueprints:pull')
-    logger.info({ module: options.module ?? null }, 'Starting blueprints pull')
+    logger.info({ module: options.module ?? null, id: options.id ?? null }, 'Starting blueprints pull')
 
+    assertSingleArtifactScope(options, 'module')
     const { projectPath } = await getProjectSettings()
+
+    if (options.id !== undefined) {
+        // The batch transitions request leaves out the before criteria, so each transition is fetched on its own.
+        return pullSingleArtifact({
+            projectPath,
+            segments: [zohoCrmDirName, blueprintsDirName],
+            id: options.id,
+            label: 'blueprint',
+            fetch: fetchBlueprintWithEachTransition,
+            describeError: describeBlueprintPullError,
+        })
+    }
     const module = options.module ? assertModuleName(options.module) : undefined
 
     let blueprints: ZohoBlueprint[]
@@ -114,6 +129,21 @@ async function fetchFullBlueprint(id: string): Promise<ZohoBlueprint> {
         (await getBlueprintTransitionsRequest(transitionIds)).map((transition) => [transition.id, transition])
     )
     const transitions = (blueprint.transitions ?? []).map((brief) => fullTransitions.get(brief.id) ?? brief)
+
+    return sortBlueprintParts({ ...blueprint, transitions })
+}
+
+async function fetchBlueprintWithEachTransition(id: string): Promise<ZohoBlueprint> {
+    const blueprint = await getBlueprintRequest(id)
+    const transitions: NonNullable<ZohoBlueprint['transitions']> = []
+
+    for (const [index, brief] of (blueprint.transitions ?? []).entries()) {
+        if (index > 0) {
+            await delay(delayBetweenBlueprintRequestsMs)
+        }
+
+        transitions.push(await getBlueprintTransitionRequest(brief.id))
+    }
 
     return sortBlueprintParts({ ...blueprint, transitions })
 }

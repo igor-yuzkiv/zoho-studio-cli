@@ -8,6 +8,7 @@ import AppTopbar from '@web/components/AppTopbar.vue'
 import CommandPalette from '@web/components/CommandPalette.vue'
 import LoginDialog from '@web/components/LoginDialog.vue'
 import PullDialog from '@web/components/PullDialog.vue'
+import PullAllDialog from '@web/components/PullAllDialog.vue'
 import PullPanel from '@web/components/PullPanel.vue'
 import { useProjectStore } from '@web/stores/project.store'
 import { useUiStore } from '@web/stores/ui.store'
@@ -103,6 +104,7 @@ onUnmounted(() => {
         </div>
     </div>
     <PullDialog />
+    <PullAllDialog />
     <PullPanel />
     <LoginDialog />
     <CommandPalette />

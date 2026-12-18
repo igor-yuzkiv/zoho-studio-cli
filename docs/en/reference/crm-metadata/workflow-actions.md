@@ -5,6 +5,7 @@ grouped by action type, including the configuration that the action list alone d
 
 ```bash
 zoho-studio z-crm:workflow-actions:pull
+zoho-studio z-crm:workflow-actions:pull --type=webhooks --id=1023338000000123456
 ```
 
 ```text
@@ -111,6 +112,10 @@ module API name, `--type` one of the five types above.
 ```bash
 zoho-studio z-crm:workflow-actions:pull --module=Deals --type=webhooks
 ```
+
+## One action
+
+`--id=<zoho_id>` pulls one workflow action and needs `--type`, because Zoho addresses an action by its type and id; without `--type` the command refuses before it sends a request. The file that already holds the action in the folder of its type is rewritten under its name; an action pulled for the first time gets a file named by the usual rule. The other files stay as they are, and nothing moves to `data/.removed/`. `--id` and `--module` cannot be combined. An id Zoho does not know ends the command with code 1 and a message, and no file changes.
 
 ## Failures
 

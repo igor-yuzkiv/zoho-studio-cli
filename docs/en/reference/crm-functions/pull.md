@@ -5,6 +5,7 @@ per function, holding its metadata and its Deluge source.
 
 ```bash
 zoho-studio z-crm:functions:pull
+zoho-studio z-crm:functions:pull --id=1023338000000123456
 ```
 
 ```text
@@ -41,6 +42,10 @@ it is never formatted, wrapped, or parsed.
 
 The location is fixed: `data/zoho-crm/functions/` under the project root, created if it is not there. No
 setting moves it — see [`zoho-studio init`](../project/init.md) for the project tree.
+
+## One function
+
+`--id=<zoho_id>` pulls one function: its metadata, taken from the list so it has the same shape as in a full pull, and its code. The files of the other functions stay as they are, and nothing moves to `data/.removed/`. An id Zoho does not know ends the command with code 1 and a message, and no file changes.
 
 ## Failures
 

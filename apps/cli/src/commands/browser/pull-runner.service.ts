@@ -130,7 +130,8 @@ export class PullRunner {
 }
 
 function describeCommand(group: ArtifactGroup, options: Partial<Record<PullOptionName, string>>): string {
-    const flags = group.options.filter((name) => options[name]).map((name) => `--${name}=${options[name]}`)
+    const names: PullOptionName[] = [...group.options, 'id']
+    const flags = names.filter((name) => options[name]).map((name) => `--${name}=${options[name]}`)
 
     return [group.command, ...flags].join(' ')
 }
