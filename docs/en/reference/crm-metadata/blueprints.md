@@ -55,6 +55,8 @@ The file that already holds this blueprint is rewritten under its name; a bluepr
 
 `--id` and `--module` cannot be combined: the command refuses before it sends a request. An id Zoho does not know ends the command with code 1 and a message, and no file changes.
 
+The two modes write different files for the same blueprint: a later full pull sets the criteria back to `null`, and a later `--id` fills them in again. Either change shows in the pull's change record although nothing changed in Zoho.
+
 ## Failures
 
 A blueprint that cannot be fetched does not stop the run. It is listed in the summary with a short error, its file from an earlier pull stays as it was, the remaining blueprints are still pulled, and the command exits with code 1.
