@@ -29,6 +29,7 @@ Initialized Zoho Studio project in my-project
   .claude/settings.json — created
   CLAUDE.md — created
   findings/README.md — created
+  .zoho-studio/version — created
   .git — initialized
 
 Next steps:
@@ -50,6 +51,7 @@ my-project/
   .zoho-studio/
     .gitignore           # keeps settings.json, org.json and migrations.json out of git
     settings.json        # project settings, chmod 0600
+    version              # the zoho-studio version the project's layout matches; kept in git
   CLAUDE.md              # what an agent reads first: where to start, the layout, what to check before designing, and a section for the team
   findings/
     README.md            # the project's findings about Zoho and zoho-studio, kept by the plugin's /zoho-studio:findings skill
@@ -72,9 +74,11 @@ my-project/
 фіксовані, і жодне налаштування їх не змінює. Кожна папка з'являється під час першого
 завантаження, яке її наповнює. Артефакти іншого сервісу Zoho, яких CLI не завантажує, кладіть у `data/zoho-<service>/`, наприклад `data/zoho-workdrive/`: жодна команда їх не чіпає.
 
-Усе, крім `settings.json`, береться з шаблону, і **наявний файл ніколи не перезаписується** — ні з
+Усе, крім `settings.json` і `version`, береться з шаблону, і **наявний файл ніколи не перезаписується** — ні з
 `--force`, ні без нього. Редагуйте отримані файли; пізніший `init` лише додає те, чого бракує.
 Видаліть файл і знову запустіть `init`, щоб повернути його.
+
+`.zoho-studio/version` містить версію zoho-studio, якою створено проєкт, а згодом — версію, до якої його востаннє оновили. `init` записує його, лише коли файлу немає, тож `--force` його не змінює.
 
 Кореневий `.gitignore` створюється, лише коли в проєкті його немає; наявний лишається рівно таким,
 як є. Два `.gitignore` усередині папок ідуть разом із тим, що вони захищають, тож файл

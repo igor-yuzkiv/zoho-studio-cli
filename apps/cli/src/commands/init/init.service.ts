@@ -1,8 +1,10 @@
 import { mkdir, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
-import { workspaceSettingsFileName, resolveWorkspaceSettingsDirPath, resolveWorkspaceSettingsPath } from '@zoho-studio/core'
+import { resolveStudioVersionPath, studioVersionRelativePath, workspaceSettingsFileName, resolveWorkspaceSettingsDirPath, resolveWorkspaceSettingsPath } from '@zoho-studio/core'
 import { defaultProjectSettings, saveProjectSettings } from '@zoho-studio/core'
+
+import { version as studioVersion } from '../../../../../package.json'
 
 import { initializeProjectGit } from './init-git.service'
 import { templateFiles } from './template.manifest'
@@ -23,7 +25,7 @@ export async function initializeProject(
         )
     }
 
-    const copied = await copyTemplateFiles(projectPath)
+    const copied = [...(await copyTemplateFiles(projectPath)), await recordStudioVersion(projectPath)]
 
     await saveProjectSettings(projectPath, defaultProjectSettings)
 
@@ -52,6 +54,19 @@ async function copyTemplateFiles(projectPath: string): Promise<TemplateFileResul
     }
 
     return results
+}
+
+/** Kept when present: after the first init it is the upgrade's record, not init's. */
+async function recordStudioVersion(projectPath: string): Promise<TemplateFileResult> {
+    const versionPath = resolveStudioVersionPath(projectPath)
+
+    if (await Bun.file(versionPath).exists()) {
+        return { path: studioVersionRelativePath, outcome: 'skipped' }
+    }
+
+    await Bun.write(versionPath, `${studioVersion}\n`)
+
+    return { path: studioVersionRelativePath, outcome: 'created' }
 }
 
 async function assertPathIsNotAFile(path: string): Promise<void> {

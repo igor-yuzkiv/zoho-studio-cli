@@ -20,7 +20,20 @@
 
 ## How to update
 
-<Concrete commands and steps. For a breaking change — what changed and how to move over.>
+### This machine
+
+```bash
+git pull
+bun run setup
+```
+
+<Then `/reload-plugins` or a new Claude Code session; anything else the machine needs.>
+
+### Existing projects
+
+<Every step a project made by an earlier version needs, each one concrete enough to check and
+apply without guessing: what to move, which file to change and to what. When nothing is needed:
+"Existing projects need no changes." `/project-upgrade` reads this section.>
 
 ## Related documents
 

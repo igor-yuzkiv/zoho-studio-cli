@@ -14,6 +14,18 @@ export const workspaceOrganizationFileName = 'org.json'
 export const workspaceOrganizationRelativePath = `${workspaceSettingsDirName}/${workspaceOrganizationFileName}`
 
 /**
+ * The studio version the project's layout matches; kept apart from the settings because
+ * settings.json stays out of git, and everyone who clones the project needs to see it.
+ */
+export const studioVersionFileName = 'version'
+
+export const studioVersionRelativePath = `${workspaceSettingsDirName}/${studioVersionFileName}`
+
+export function resolveStudioVersionPath(projectPath: string): string {
+    return join(projectPath, studioVersionRelativePath)
+}
+
+/**
  * Snapshots — every artifact a pull downloads — live here. The layout is fixed rather than
  * configurable so that later features can rely on where things are.
  */
