@@ -3,7 +3,8 @@ import { mkdtemp, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { resolveWorkspaceSettingsDirPath, resolveWorkspaceSettingsPath } from '@zoho-studio/core'
+import { resolveStudioVersionPath, resolveWorkspaceSettingsDirPath, resolveWorkspaceSettingsPath } from '@zoho-studio/core'
+import { version as studioVersion } from '../../../package.json'
 import { initializeProject } from '@/commands/init/init.service'
 import { clearProjectCache, defaultProjectSettings } from '@zoho-studio/core'
 
@@ -139,6 +140,31 @@ describe('initializeProject', () => {
         await initializeProject(workingPath, { force: true })
 
         expect(await Bun.file(artifactPath).text()).toBe('info "sent";')
+    })
+
+    test('records the studio version the project starts from', async () => {
+        const result = await initializeProject(workingPath)
+
+        expect(await Bun.file(resolveStudioVersionPath(workingPath)).text()).toBe(`${studioVersion}\n`)
+        expect(result.templateFiles).toContainEqual({ path: '.zoho-studio/version', outcome: 'created' })
+    })
+
+    test('keeps the recorded studio version when forced', async () => {
+        await initializeProject(workingPath)
+        await Bun.write(resolveStudioVersionPath(workingPath), '1.0.0\n')
+
+        const result = await initializeProject(workingPath, { force: true })
+
+        expect(await Bun.file(resolveStudioVersionPath(workingPath)).text()).toBe('1.0.0\n')
+        expect(result.templateFiles).toContainEqual({ path: '.zoho-studio/version', outcome: 'skipped' })
+    })
+
+    test('leaves the studio version to git', async () => {
+        await initializeProject(workingPath)
+
+        const ignored = Bun.spawnSync(['git', 'check-ignore', '-q', '.zoho-studio/version'], { cwd: workingPath })
+
+        expect(ignored.exitCode).toBe(1)
     })
 
     test('fails on an already initialized folder', async () => {

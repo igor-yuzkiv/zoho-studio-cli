@@ -29,6 +29,7 @@ Initialized Zoho Studio project in my-project
   .claude/settings.json — created
   CLAUDE.md — created
   findings/README.md — created
+  .zoho-studio/version — created
   .git — initialized
 
 Next steps:
@@ -50,6 +51,7 @@ my-project/
   .zoho-studio/
     .gitignore           # keeps settings.json, org.json and migrations.json out of git
     settings.json        # project settings, chmod 0600
+    version              # the zoho-studio version the project's layout matches; kept in git
   CLAUDE.md              # what an agent reads first: where to start, the layout, what to check before designing, and a section for the team
   findings/
     README.md            # the project's findings about Zoho and zoho-studio, kept by the plugin's /zoho-studio:findings skill
@@ -71,9 +73,11 @@ my-project/
 `data/` is where every pull writes: `data/zoho-crm/functions`, `data/zoho-crm/modules`, `data/zoho-crm/workflows`. Those paths are
 fixed and no setting moves them. Each folder appears on the first pull that fills it. Artifacts of another Zoho service that the CLI does not pull go to `data/zoho-<service>/`, such as `data/zoho-workdrive/`: no command touches them.
 
-Everything except `settings.json` comes from the template, and **an existing file is never
+Everything except `settings.json` and `version` comes from the template, and **an existing file is never
 overwritten** — with or without `--force`. Edit the files you were given; a later `init` only fills
 in what is missing. Delete one and re-run `init` to get it back.
+
+`.zoho-studio/version` holds the version of zoho-studio that created the project, and later the version it was last brought up to. `init` writes it only when it is missing, so `--force` keeps it.
 
 A root `.gitignore` is created only when the project has none; an existing one is left exactly as
 it is. The two `.gitignore` files inside the folders travel with what they protect, so the settings

@@ -44,7 +44,8 @@ version number and the moment of the release are the user's; how to choose a num
    in both.
 6. **Write the change log** `CHANGELOG/v<version>.md` by
    [changelog-template.md](changelog-template.md): what a user of the CLI and the plugin gets, not
-   a list of commits.
+   a list of commits. "Existing projects" is never left out: it lists every step a project made by
+   an earlier version needs, or says that none is needed.
 7. **Check:** `bun run check` passes.
 8. **Review.** Show the version and the change log to the user (through Plannotator when it is a
    long text) and wait for their approval.
