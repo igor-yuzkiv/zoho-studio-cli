@@ -38,7 +38,7 @@ describe('pullLayouts', () => {
 
         const result = await pullLayouts({}, silentPullProgress)
 
-        expect(result.failedCount).toBe(0)
+        expect(result.failures).toHaveLength(0)
         expect(result.summary).toContain('Layouts saved: 4')
         expect(crm.requestedUrls.map((url) => url.searchParams.get('module'))).toEqual(['Deals', 'Leads'])
 
@@ -77,7 +77,7 @@ describe('pullLayouts', () => {
 
         const result = await pullLayouts({}, silentPullProgress)
 
-        expect(result.failedCount).toBe(1)
+        expect(result.failures).toHaveLength(1)
         expect(result.summary.some((line) => line.startsWith('  - Deals:'))).toBe(true)
         expect(await readFile(previousLayout, 'utf8')).toBe('{}')
         expect(await readdir(join(modulesPath(crm.projectPath), 'Leads', 'layouts'))).toHaveLength(2)

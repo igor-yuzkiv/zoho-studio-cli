@@ -13,7 +13,7 @@ Pulling fields |████████████████████| 42
 Modules processed: 42
 Fields saved: 913
 Modules failed: 1
-  - Ghost_Module: Request failed with status code 400
+  - Ghost_Module: The value provided to the param is Invalid (INVALID_MODULE)
 ```
 
 **Run [`zoho-studio z-crm:modules:pull`](modules.md) first.** The list of modules to walk comes from the local modules folder, not from the API, so a module new in Zoho gets its fields only after `z-crm:modules:pull` has saved it.
@@ -76,7 +76,6 @@ currently being pulled.
 
 ## Logs
 
-The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), `logs/zoho-studio-cli.log` by
-default. `z-crm:fields:pull` records the start of the run, how many local modules were found, the final
+The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), one file per day, `logs/zoho-studio-cli-<YYYY-MM-DD>.log` by default. `z-crm:fields:pull` records the start of the run, how many local modules were found, the final
 counts, and every failure with its stack trace. Individual successful modules are not logged — the
 progress bar already shows them.

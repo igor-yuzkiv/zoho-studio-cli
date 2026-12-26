@@ -9,9 +9,10 @@ import {
     summarizeRemovedArtifacts,
     type ArtifactSnapshot,
 } from '@zoho-studio/core'
-import { createCommandLogger } from '@zoho-studio/core'
-import type { PullProgress, PullResult } from '@zoho-studio/core'
+import { createCommandLogger, pullFinishLevel } from '@zoho-studio/core'
+import type { PullFailure, PullProgress, PullResult } from '@zoho-studio/core'
 import { assertModuleName, delay } from '@zoho-studio/core'
+import { pullFailureLevel } from '../../../api'
 import { workflowActionsDirName, zohoCrmDirName } from '../../../zoho-crm.config'
 
 import { getWorkflowActionRequest, getWorkflowActionsListRequest } from '../api'
@@ -26,12 +27,6 @@ type PendingAction = {
     snapshot: ArtifactSnapshot
     /** The file names its directory already holds, so a collision resolves against them. */
     takenFileNames: Set<string>
-}
-
-/** One line of the run summary: a failure, or an action saved without its details. */
-type PullNote = {
-    name: string
-    message: string
 }
 
 export type PullWorkflowActionsOptions = { module?: string; type?: string; id?: string }
@@ -56,7 +51,7 @@ export async function pullWorkflowActions(
     const module = options.module ? assertModuleName(options.module) : undefined
     const types = options.type ? [assertWorkflowActionType(options.type)] : [...workflowActionTypes]
 
-    const failed: PullNote[] = []
+    const failed: PullFailure[] = []
     const listedByType = new Map<WorkflowActionType, ZohoWorkflowAction[]>()
 
     for (const [index, type] of types.entries()) {
@@ -68,7 +63,7 @@ export async function pullWorkflowActions(
             listedByType.set(type, sortForStableFileNames(await getWorkflowActionsListRequest(type, module)))
         } catch (error) {
             failed.push({ name: type, message: describePullError(error) })
-            logger.error({ err: error, type }, 'Failed to fetch a workflow actions list')
+            logger[pullFailureLevel(error)]({ err: error, type }, 'Failed to fetch a workflow actions list')
         }
     }
 
@@ -120,7 +115,7 @@ export async function pullWorkflowActions(
             } catch (error) {
                 snapshot.keep(fileSegments)
                 failed.push({ name: `${type}: ${action.name}`, message: describePullError(error) })
-                logger.error({ err: error, type, action: action.name }, 'Failed to pull a workflow action')
+                logger[pullFailureLevel(error)]({ err: error, type, action: action.name }, 'Failed to pull a workflow action')
             }
 
             progress.increment()
@@ -129,7 +124,7 @@ export async function pullWorkflowActions(
         progress.stop()
     }
 
-    logger.info(
+    logger[pullFinishLevel(failed)](
         {
             total: pending.length,
             saved: savedActions,
@@ -155,7 +150,7 @@ export async function pullWorkflowActions(
             ...failed.map((failure) => `  - ${failure.name}: ${failure.message}`),
             ...summarizeRemovedArtifacts(removedPaths),
         ],
-        failedCount: failed.length,
+        failures: failed,
         removedPaths,
     }
 }

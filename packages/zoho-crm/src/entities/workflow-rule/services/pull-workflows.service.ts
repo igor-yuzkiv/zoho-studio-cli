@@ -1,5 +1,5 @@
 import { getProjectSettings } from '@zoho-studio/core'
-import { describeRequestError } from '../../../api'
+import { describeRequestError, pullFailureLevel } from '../../../api'
 import {
     isRecordOfModule,
     assertSingleArtifactScope,
@@ -9,8 +9,8 @@ import {
     sortForStableFileNames,
     summarizeRemovedArtifacts,
 } from '@zoho-studio/core'
-import { createCommandLogger } from '@zoho-studio/core'
-import type { PullProgress, PullResult } from '@zoho-studio/core'
+import { createCommandLogger, pullFinishLevel } from '@zoho-studio/core'
+import type { PullFailure, PullProgress, PullResult } from '@zoho-studio/core'
 import { assertModuleName, delay } from '@zoho-studio/core'
 import { workflowsDirName, zohoCrmDirName } from '../../../zoho-crm.config'
 
@@ -18,11 +18,6 @@ import { getWorkflowRuleRequest, getWorkflowRulesListRequest } from '../api'
 import type { ZohoWorkflowRule } from '../workflow-rule.types'
 
 const delayBetweenRuleRequestsMs = 300
-
-type FailedRule = {
-    name: string
-    message: string
-}
 
 export type PullWorkflowsOptions = { module?: string; id?: string }
 
@@ -50,7 +45,6 @@ export async function pullWorkflows(options: PullWorkflowsOptions, progress: Pul
     try {
         workflowRules = sortForStableFileNames(await getWorkflowRulesListRequest(module))
     } catch (error) {
-        logger.error({ err: error }, 'Failed to fetch the workflow rules list')
         throw new Error(describeRequestError(error), { cause: error })
     }
 
@@ -62,7 +56,7 @@ export async function pullWorkflows(options: PullWorkflowsOptions, progress: Pul
     })
     const takenFileNames = new Set(snapshot.keptFileNames)
 
-    const failed: FailedRule[] = []
+    const failed: PullFailure[] = []
     let savedRules = 0
     progress.start(workflowRules.length)
 
@@ -87,7 +81,7 @@ export async function pullWorkflows(options: PullWorkflowsOptions, progress: Pul
             } catch (error) {
                 snapshot.keep([zohoCrmDirName, workflowsDirName, fileName])
                 failed.push({ name: workflowRule.name, message: describeRequestError(error) })
-                logger.error({ err: error, rule: workflowRule.name }, 'Failed to pull a workflow rule')
+                logger[pullFailureLevel(error)]({ err: error, rule: workflowRule.name }, 'Failed to pull a workflow rule')
             }
 
             progress.increment()
@@ -96,7 +90,7 @@ export async function pullWorkflows(options: PullWorkflowsOptions, progress: Pul
         progress.stop()
     }
 
-    logger.info(
+    logger[pullFinishLevel(failed)](
         { total: workflowRules.length, saved: savedRules, failed: failed.length },
         'Workflow rules pull finished'
     )
@@ -111,7 +105,7 @@ export async function pullWorkflows(options: PullWorkflowsOptions, progress: Pul
             ...failed.map((failure) => `  - ${failure.name}: ${failure.message}`),
             ...summarizeRemovedArtifacts(removedPaths),
         ],
-        failedCount: failed.length,
+        failures: failed,
         removedPaths,
     }
 }

@@ -51,4 +51,4 @@ When the list cannot be fetched, the command stops with Zoho's error and writes 
 
 ## Logs
 
-`logs/zoho-studio-cli.log` records the start of the run, the number of widgets and any failure with its stack trace.
+The log, `logs/zoho-studio-cli-<YYYY-MM-DD>.log` by default, records the start of the run, the number of widgets and any failure with its stack trace.

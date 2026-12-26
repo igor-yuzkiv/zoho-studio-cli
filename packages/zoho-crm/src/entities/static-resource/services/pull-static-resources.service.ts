@@ -1,18 +1,13 @@
 import { getProjectSettings } from '@zoho-studio/core'
 import { openArtifactSnapshot, summarizeRemovedArtifacts, writeArtifactBytes, writeArtifactJson } from '@zoho-studio/core'
-import { createCommandLogger } from '@zoho-studio/core'
-import type { PullProgress, PullResult } from '@zoho-studio/core'
+import { createCommandLogger, pullFinishLevel } from '@zoho-studio/core'
+import type { PullFailure, PullProgress, PullResult } from '@zoho-studio/core'
+import { describeRequestError, pullFailureLevel } from '../../../api'
 import { staticResourcesDirName, zohoCrmDirName } from '../../../zoho-crm.config'
 
 import { getStaticResourceContentRequest, getStaticResourcesListRequest } from '../api'
 import type { StaticResource } from '../static-resource.types'
 import { staticResourceContentFilePath, staticResourceMetadataFilePath } from '../static-resource.utils'
-
-type FailedResource = {
-    name: string
-    source: string
-    message: string
-}
 
 export type PullStaticResourcesOptions = { id?: string }
 
@@ -31,8 +26,7 @@ export async function pullStaticResources(progress: PullProgress, options: PullS
     try {
         resources = await getStaticResourcesListRequest()
     } catch (error) {
-        logger.error({ err: error }, 'Failed to fetch the static resources list')
-        throw error
+        throw new Error(describeRequestError(error), { cause: error })
     }
 
     logger.info({ total: resources.length }, 'Static resources found')
@@ -40,7 +34,7 @@ export async function pullStaticResources(progress: PullProgress, options: PullS
     // The directory mirrors exactly what this pull returned, so stale resources are dropped.
     const snapshot = await openArtifactSnapshot(projectPath, [zohoCrmDirName, staticResourcesDirName])
 
-    const failed: FailedResource[] = []
+    const failed: PullFailure[] = []
 
     progress.start(resources.length)
 
@@ -59,11 +53,10 @@ export async function pullStaticResources(progress: PullProgress, options: PullS
             } catch (error) {
                 snapshot.keep(staticResourceContentFilePath(resource))
                 failed.push({
-                    name: resource.name,
-                    source: resource.source,
-                    message: error instanceof Error ? error.message : String(error),
+                    name: `${resource.name} (${resource.source})`,
+                    message: describeRequestError(error),
                 })
-                logger.error({ err: error, resourceId: resource.id }, 'Failed to fetch static resource file')
+                logger[pullFailureLevel(error)]({ err: error, resourceId: resource.id }, 'Failed to fetch static resource file')
             }
 
             progress.increment()
@@ -73,7 +66,7 @@ export async function pullStaticResources(progress: PullProgress, options: PullS
     }
 
     const downloaded = resources.length - failed.length
-    logger.info({ total: resources.length, downloaded, failed: failed.length }, 'Static resources pull finished')
+    logger[pullFinishLevel(failed)]({ total: resources.length, downloaded, failed: failed.length }, 'Static resources pull finished')
 
     const removedPaths = await snapshot.close()
 
@@ -83,10 +76,10 @@ export async function pullStaticResources(progress: PullProgress, options: PullS
             `Metadata saved: ${resources.length}`,
             `Files downloaded: ${downloaded}`,
             `Files failed: ${failed.length}`,
-            ...failed.map((failure) => `  - ${failure.name} (${failure.source}): ${failure.message}`),
+            ...failed.map((failure) => `  - ${failure.name}: ${failure.message}`),
             ...summarizeRemovedArtifacts(removedPaths),
         ],
-        failedCount: failed.length,
+        failures: failed,
         removedPaths,
     }
 }
@@ -109,7 +102,7 @@ async function pullSingleStaticResource(projectPath: string, id: string): Promis
 
         content = await getStaticResourceContentRequest(resource.uri)
     } catch (error) {
-        throw new Error(`Could not pull the static resource with id "${id}": ${error instanceof Error ? error.message : String(error)}`, {
+        throw new Error(`Could not pull the static resource with id "${id}": ${describeRequestError(error)}`, {
             cause: error,
         })
     }
@@ -117,5 +110,5 @@ async function pullSingleStaticResource(projectPath: string, id: string): Promis
     await writeArtifactJson(projectPath, staticResourceMetadataFilePath(resource), resource)
     await writeArtifactBytes(projectPath, staticResourceContentFilePath(resource), content)
 
-    return { summary: [`Saved the static resource ${resource.name}`], failedCount: 0, removedPaths: [] }
+    return { summary: [`Saved the static resource ${resource.name}`], failures: [], removedPaths: [] }
 }

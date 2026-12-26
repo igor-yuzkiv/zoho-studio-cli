@@ -81,7 +81,7 @@ describe('pullBlueprints', () => {
 
         const result = await pullBlueprints({}, silentPullProgress)
 
-        expect(result.failedCount).toBe(0)
+        expect(result.failures).toHaveLength(0)
         expect(await readArtifactJson(crm.projectPath, blueprintPath)).toEqual({
             ...blueprintDetails,
             transitions: [fullTransition],
@@ -158,7 +158,7 @@ describe('pullBlueprints', () => {
 
         const result = await pullBlueprints({}, silentPullProgress)
 
-        expect(result.failedCount).toBe(1)
+        expect(result.failures).toHaveLength(1)
         expect(result.summary.join('\n')).toContain('Sales Process')
         expect(await readArtifactJson(crm.projectPath, blueprintPath)).toMatchObject({ old: true })
     })
@@ -176,7 +176,7 @@ describe('pullBlueprints', () => {
 
         const result = await pullBlueprints({}, silentPullProgress)
 
-        expect(result.failedCount).toBe(1)
+        expect(result.failures).toHaveLength(1)
         expect(result.summary.join('\n')).toContain('ZohoCRM.settings.transitions.READ')
     })
 })
@@ -192,7 +192,7 @@ describe('pullBlueprints with --id', () => {
 
         const result = await pullBlueprints({ id: '10' }, silentPullProgress)
 
-        expect(result.failedCount).toBe(0)
+        expect(result.failures).toHaveLength(0)
         const saved = (await readArtifactJson(crm.projectPath, blueprintPath)) as { transitions: { criteria: unknown }[] }
         expect(saved.transitions[0]!.criteria).toEqual({ group_operator: 'and', group: [] })
         expect(paths.filter((path) => path.includes('/transitions'))).toEqual([expect.stringMatching(/\/transitions\/t1$/)])

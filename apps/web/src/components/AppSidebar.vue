@@ -172,6 +172,14 @@ const docsChildren = computed(() =>
             :collapsed="collapsed"
             section="Studio"
         />
+        <SidebarItem
+            :label="studioScreens.logs.label"
+            :icon="studioScreens.logs.icon"
+            :to="{ name: 'logs' }"
+            :active="route.name === 'logs'"
+            :collapsed="collapsed"
+            section="Studio"
+        />
 
         <div class="mt-auto w-full border-t border-line pt-1.5" :class="collapsed && 'flex justify-center'">
             <button

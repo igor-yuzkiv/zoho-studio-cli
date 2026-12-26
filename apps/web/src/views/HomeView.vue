@@ -100,22 +100,25 @@ type Issue = {
     groups: ArtifactGroupSummary[]
 }
 
-/** The newest record of each group decides whether its last pull failed. */
+/** The newest pull of each group decides whether it failed; an older record has one status for all its groups. */
 const issues = computed<Issue[]>(() => {
     const list: Issue[] = []
     const seenGroups = new Set<string>()
 
     for (const record of projectStore.pullRecords) {
-        const fresh = record.groups.filter((id) => !seenGroups.has(id))
+        const statusOf = (id: string) =>
+            record.changes.filter((change) => change.group === id).at(-1)?.status ?? record.status
+        const troubled = record.groups.filter((id) => !seenGroups.has(id) && statusOf(id) !== 'done')
         record.groups.forEach((id) => seenGroups.add(id))
-        if (record.status === 'done' || fresh.length === 0) continue
+        if (troubled.length === 0) continue
+        const failed = troubled.some((id) => statusOf(id) === 'failed')
         list.push({
             key: `record:${record.id}`,
-            tone: record.status === 'failed' ? 'err' : 'warn',
-            title: `${record.command} ${record.status === 'failed' ? 'failed' : 'finished with errors'}`,
+            tone: failed ? 'err' : 'warn',
+            title: `${record.command} ${failed ? 'failed' : 'finished with errors'}`,
             detail: formatTimeAgo(record.finishedAt),
             recordId: record.id,
-            groups: groupsOf(fresh),
+            groups: groupsOf(troubled),
         })
     }
 
@@ -143,11 +146,6 @@ const issues = computed<Issue[]>(() => {
 
     return list
 })
-
-/** CLI runs keep no log of their own; their output is in the project log. */
-function logTabOf(recordId: string) {
-    return projectStore.runs.some((run) => run.changesId === recordId) ? 'log' : 'project-log'
-}
 
 const git = computed(() => (projectStore.git.available ? projectStore.git : null))
 const gitSections = computed(() => projectStore.gitSections)
@@ -307,7 +305,7 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
                                     v-if="issue.recordId"
                                     :to="{
                                         name: 'pulls',
-                                        query: { path: issue.recordId, tab: logTabOf(issue.recordId) },
+                                        query: { path: issue.recordId, tab: 'log' },
                                     }"
                                     class="text-accent hover:underline"
                                 >
@@ -410,7 +408,7 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
                             class="size-1.5 shrink-0 rounded-full"
                             :class="{
                                 'bg-ok': record.status === 'done',
-                                'bg-warn': record.status === 'partial',
+                                'bg-warn': record.status === 'partial' || record.status === 'unfinished',
                                 'bg-err': record.status === 'failed',
                             }"
                         />

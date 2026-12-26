@@ -1,7 +1,8 @@
 import { getProjectSettings, pullSingleArtifact, summarizeRemovedArtifacts } from '@zoho-studio/core'
+import { describeRequestError, pullFailureLevel } from '../../../api'
 import { layoutsDirName, modulesDirName, zohoCrmDirName } from '../../../zoho-crm.config'
-import { createCommandLogger } from '@zoho-studio/core'
-import type { PullProgress, PullResult } from '@zoho-studio/core'
+import { createCommandLogger, pullFinishLevel } from '@zoho-studio/core'
+import type { PullFailure, PullProgress, PullResult } from '@zoho-studio/core'
 import { delay } from '@zoho-studio/core'
 import { resolveLocalModuleNames } from '../../module'
 
@@ -9,11 +10,6 @@ import { getLayoutsListRequest } from '../api'
 import { saveModuleLayouts } from './save-module-layouts.service'
 
 const delayBetweenModuleRequestsMs = 300
-
-type FailedModule = {
-    apiName: string
-    message: string
-}
 
 export type PullLayoutsOptions = { module?: string; id?: string }
 
@@ -46,7 +42,7 @@ export async function pullLayouts(options: PullLayoutsOptions, progress: PullPro
                 return layout
             },
             nameOf: (layout) => layout.api_name,
-            describeError: (error) => (error instanceof Error ? error.message : String(error)),
+            describeError: describeRequestError,
         })
     }
     const moduleNames = await resolveLocalModuleNames(projectPath, options.module)
@@ -54,7 +50,7 @@ export async function pullLayouts(options: PullLayoutsOptions, progress: PullPro
     logger.info({ modules: moduleNames.length }, 'Local modules found')
 
     const removedPaths: string[] = []
-    const failed: FailedModule[] = []
+    const failed: PullFailure[] = []
     let savedLayouts = 0
     progress.start(moduleNames.length)
 
@@ -75,10 +71,10 @@ export async function pullLayouts(options: PullLayoutsOptions, progress: PullPro
                 savedLayouts += layouts.length
             } catch (error) {
                 failed.push({
-                    apiName: moduleName,
-                    message: error instanceof Error ? error.message : String(error),
+                    name: moduleName,
+                    message: describeRequestError(error),
                 })
-                logger.error({ err: error, module: moduleName }, 'Failed to pull module layouts')
+                logger[pullFailureLevel(error)]({ err: error, module: moduleName }, 'Failed to pull module layouts')
             }
 
             progress.increment()
@@ -87,17 +83,17 @@ export async function pullLayouts(options: PullLayoutsOptions, progress: PullPro
         progress.stop()
     }
 
-    logger.info({ modules: moduleNames.length, layouts: savedLayouts, failed: failed.length }, 'Layouts pull finished')
+    logger[pullFinishLevel(failed)]({ modules: moduleNames.length, layouts: savedLayouts, failed: failed.length }, 'Layouts pull finished')
 
     return {
         summary: [
             `Modules processed: ${moduleNames.length}`,
             `Layouts saved: ${savedLayouts}`,
             `Modules failed: ${failed.length}`,
-            ...failed.map((failure) => `  - ${failure.apiName}: ${failure.message}`),
+            ...failed.map((failure) => `  - ${failure.name}: ${failure.message}`),
             ...summarizeRemovedArtifacts(removedPaths),
         ],
-        failedCount: failed.length,
+        failures: failed,
         removedPaths,
     }
 }

@@ -1,5 +1,6 @@
 import { Command } from 'commander'
 
+import { createCommandLogger, createRunContext, finishPullRun, runInContext } from '@zoho-studio/core'
 import { allowCrmWrites } from '@zoho-studio/zoho-crm'
 
 import { version } from '../../../package.json'
@@ -72,4 +73,30 @@ export function createProgram(): Command {
     program.addCommand(instructionsCommand)
 
     return program
+}
+
+/** Runs one command line as one run: its log lines share an id, its pulls one record, and its error is logged. */
+export async function runProgram(args: string[] = process.argv.slice(2)): Promise<void> {
+    const program = createProgram()
+    const run = createRunContext('cli', args.join(' '))
+
+    await runInContext(run, async () => {
+        try {
+            await program.parseAsync(args, { from: 'user' })
+            await finishPullRun(run)
+        } catch (error) {
+            await finishPullRun(run, error)
+            await logCommandError(program, args, error)
+            throw error
+        }
+    })
+}
+
+/** Only the command's name is logged: its arguments can be record data, as those of `z-crm:functions:run`. */
+async function logCommandError(program: Command, args: string[], error: unknown): Promise<void> {
+    const command = program.commands.find((candidate) => candidate.name() === args[0])?.name() ?? program.name()
+    // Outside a project there is no log to write to.
+    const logger = await createCommandLogger(command).catch(() => null)
+
+    logger?.error({ err: error }, 'Command failed')
 }

@@ -55,7 +55,7 @@ describe('initializeProject', () => {
         expect(await Bun.file(resolveWorkspaceSettingsPath(workingPath)).json()).toEqual(defaultProjectSettings)
         expect(await Bun.file(join(workingPath, 'data/.gitkeep')).exists()).toBe(true)
         expect(await Bun.file(join(workingPath, 'src/zoho-crm/functions/.gitkeep')).exists()).toBe(true)
-        expect(await readTemplateFile(workingPath, 'logs/.gitignore')).toBe('*.log\nzoho-crm/widgets/\n')
+        expect(await readTemplateFile(workingPath, 'logs/.gitignore')).toBe('*.log\npulls/\nzoho-crm/widgets/\n')
         expect(await readTemplateFile(workingPath, '.zoho-studio/.gitignore')).toBe(
             'settings.json\norg.json\nmigrations.json\n'
         )
@@ -128,7 +128,7 @@ describe('initializeProject', () => {
 
         const result = await initializeProject(workingPath, { force: true })
 
-        expect(await readTemplateFile(workingPath, 'logs/.gitignore')).toBe('*.log\nzoho-crm/widgets/\n')
+        expect(await readTemplateFile(workingPath, 'logs/.gitignore')).toBe('*.log\npulls/\nzoho-crm/widgets/\n')
         expect(result.templateFiles).toContainEqual({ path: 'logs/.gitignore', outcome: 'created' })
     })
 

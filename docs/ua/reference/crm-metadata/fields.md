@@ -13,7 +13,7 @@ Pulling fields |████████████████████| 42
 Modules processed: 42
 Fields saved: 913
 Modules failed: 1
-  - Ghost_Module: Request failed with status code 400
+  - Ghost_Module: The value provided to the param is Invalid (INVALID_MODULE)
 ```
 
 **Спершу запустіть [`zoho-studio z-crm:modules:pull`](modules.md).** Перелік модулів для обходу береться з локальної папки модулів, а не з API, тож новий у Zoho модуль отримує поля лише після того, як `z-crm:modules:pull` його збереже.
@@ -74,7 +74,7 @@ zoho-studio z-crm:fields:pull --module=Leads
 
 ## Логи
 
-CLI пише структуровані JSON-логи в [`logs.file`](../project/settings.md), типово `logs/zoho-studio-cli.log`.
+CLI пише структуровані JSON-логи в [`logs.file`](../project/settings.md), окремий файл на кожен день, типово `logs/zoho-studio-cli-<YYYY-MM-DD>.log`.
 `z-crm:fields:pull` фіксує початок запуску, скільки локальних модулів знайдено, підсумкові
 кількості та кожен збій зі стеком викликів. Окремі успішні модулі не потрапляють у лог — їх
 уже показує індикатор прогресу.

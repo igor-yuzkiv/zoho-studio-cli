@@ -66,5 +66,6 @@ ADR додається тільки з погодження користувач
 | [0001](0001-install-from-the-clone-with-setup.md) | CLI встановлюється з клону командою `bun run setup` | Прийнято |
 | [0002](0002-agent-docs-built-from-local-specs.md) | Довідку для агентів будує setup з локальних специфікацій Zoho; CLI її лише читає | Прийнято |
 | [0003](0003-service-named-skills-references-and-widgets.md) | Те, що належить одному сервісу Zoho, несе його назву у скілах, референсах і папці віджетів; плагін один | Прийнято; папку віджетів заміщено 0005 |
-| [0004](0004-pull-change-records-in-logs-pulls.md) | Кожен pull записує, що він змінив, у файл JSON у `logs/pulls/` | Прийнято |
+| [0004](0004-pull-change-records-in-logs-pulls.md) | Кожен pull записує, що він змінив, у файл JSON у `logs/pulls/` | Заміщено 0006 |
 | [0005](0005-src-for-development-data-for-pulls.md) | У `src/` — те, що розробляється, у `data/` — те, що викачується; віджети — у `src/zoho-crm/widgets/` | Прийнято |
+| [0006](0006-one-record-per-run-in-logs-pulls.md) | Кожен запуск має один запис у `logs/pulls/` під тим самим id, що й рядки його логу | Прийнято |

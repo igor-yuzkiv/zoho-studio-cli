@@ -1,8 +1,8 @@
 import { getProjectSettings } from '@zoho-studio/core'
-import { describeRequestError } from '../../../api'
+import { describeRequestError, pullFailureLevel } from '../../../api'
 import { openArtifactSnapshot, pullSingleArtifact, resolveArtifactFileName, sortForStableFileNames, summarizeRemovedArtifacts } from '@zoho-studio/core'
-import { createCommandLogger } from '@zoho-studio/core'
-import type { PullProgress, PullResult } from '@zoho-studio/core'
+import { createCommandLogger, pullFinishLevel } from '@zoho-studio/core'
+import type { PullFailure, PullProgress, PullResult } from '@zoho-studio/core'
 import { delay } from '@zoho-studio/core'
 import { webhooksDirName, zohoCrmDirName } from '../../../zoho-crm.config'
 
@@ -10,11 +10,6 @@ import { getWebhookRequest, getWebhooksListRequest } from '../api'
 import type { ZohoWebhook } from '../webhook.types'
 
 const delayBetweenWebhookRequestsMs = 300
-
-type FailedWebhook = {
-    name: string
-    message: string
-}
 
 export type PullWebhooksOptions = { id?: string }
 
@@ -40,7 +35,6 @@ export async function pullWebhooks(progress: PullProgress, options: PullWebhooks
     try {
         webhooks = sortForStableFileNames(await getWebhooksListRequest())
     } catch (error) {
-        logger.error({ err: error }, 'Failed to fetch the webhooks list')
         throw new Error(describeRequestError(error), { cause: error })
     }
 
@@ -49,7 +43,7 @@ export async function pullWebhooks(progress: PullProgress, options: PullWebhooks
     const snapshot = await openArtifactSnapshot(projectPath, [zohoCrmDirName, webhooksDirName])
 
     const takenFileNames = new Set<string>()
-    const failed: FailedWebhook[] = []
+    const failed: PullFailure[] = []
     let savedWebhooks = 0
 
     progress.start(webhooks.length)
@@ -76,7 +70,7 @@ export async function pullWebhooks(progress: PullProgress, options: PullWebhooks
             } catch (error) {
                 snapshot.keep([zohoCrmDirName, webhooksDirName, fileName])
                 failed.push({ name: webhook.name, message: describeRequestError(error) })
-                logger.error({ err: error, webhook: webhook.name }, 'Failed to pull a webhook')
+                logger[pullFailureLevel(error)]({ err: error, webhook: webhook.name }, 'Failed to pull a webhook')
             }
 
             progress.increment()
@@ -85,7 +79,7 @@ export async function pullWebhooks(progress: PullProgress, options: PullWebhooks
         progress.stop()
     }
 
-    logger.info({ total: webhooks.length, saved: savedWebhooks, failed: failed.length }, 'Webhooks pull finished')
+    logger[pullFinishLevel(failed)]({ total: webhooks.length, saved: savedWebhooks, failed: failed.length }, 'Webhooks pull finished')
 
     const removedPaths = await snapshot.close()
 
@@ -97,7 +91,7 @@ export async function pullWebhooks(progress: PullProgress, options: PullWebhooks
             ...failed.map((failure) => `  - ${failure.name}: ${failure.message}`),
             ...summarizeRemovedArtifacts(removedPaths),
         ],
-        failedCount: failed.length,
+        failures: failed,
         removedPaths,
     }
 }

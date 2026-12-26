@@ -1,5 +1,13 @@
 import { AuthError } from '@zoho-studio/auth'
-import { trackPullChanges, type PullProgress } from '@zoho-studio/core'
+import {
+    createCommandLogger,
+    createRunContext,
+    finishPullRun,
+    runInContext,
+    trackPullChanges,
+    type PullProgress,
+    type RunContext,
+} from '@zoho-studio/core'
 
 import type { ArtifactGroup } from './artifact-groups.service'
 import type { PullOptionName, PullRun } from './browser.types'
@@ -21,7 +29,6 @@ type RunListener = (run: PullRun) => void
 export class PullRunner {
     private readonly runs: PullRun[] = []
     private readonly listeners = new Set<RunListener>()
-    private nextRunNumber = 1
 
     constructor(private readonly projectPath: string) {}
 
@@ -39,39 +46,79 @@ export class PullRunner {
         return () => this.listeners.delete(listener)
     }
 
-    start(group: ArtifactGroup, options: Partial<Record<PullOptionName, string>>): PullRun {
+    /** The groups are pulled one after another as one run; one that fails does not stop the rest. */
+    start(groups: ArtifactGroup[], options: Partial<Record<PullOptionName, string>>): PullRun {
         const runningRun = this.currentRun
 
         if (runningRun) {
             throw new PullBusyError(runningRun)
         }
 
+        const context = createRunContext('browser', describeRun(groups, options))
         const run: PullRun = {
-            id: String(this.nextRunNumber++),
-            area: group.area,
-            group: group.id,
-            command: describeCommand(group, options),
+            id: context.id,
+            area: groups[0]!.area,
+            groups: groups.map((group) => group.id),
+            command: context.command,
             status: 'running',
+            pendingGroups: groups.map((group) => group.label),
             total: 0,
             completed: 0,
             currentItem: null,
             log: [],
-            startedAt: new Date().toISOString(),
+            startedAt: context.startedAt.toISOString(),
             finishedAt: null,
             authRequired: false,
-            changesId: null,
         }
 
         this.runs.push(run)
         this.runs.splice(0, Math.max(0, this.runs.length - keptRunsCount))
         this.publish(run)
 
-        void this.execute(run, group, options)
+        void runInContext(context, () => this.execute(run, context, groups, options))
 
         return run
     }
 
-    private async execute(run: PullRun, group: ArtifactGroup, options: Partial<Record<PullOptionName, string>>) {
+    private async execute(
+        run: PullRun,
+        context: RunContext,
+        groups: ArtifactGroup[],
+        options: Partial<Record<PullOptionName, string>>
+    ) {
+        const outcomes: PullRun['status'][] = []
+
+        for (const group of groups) {
+            run.pendingGroups.shift()
+            run.total = 0
+            run.completed = 0
+
+            if (groups.length > 1) {
+                run.log.push(describeCommand(group, options))
+            }
+
+            this.publish(run)
+            outcomes.push(await this.pullGroup(run, context, group, options))
+        }
+
+        // Saved before the page hears that the run is over, because it reads the record right then.
+        await finishPullRun(context)
+
+        run.status = outcomes.every((status) => status === 'failed')
+            ? 'failed'
+            : outcomes.every((status) => status === 'done')
+              ? 'done'
+              : 'partial'
+        run.finishedAt = new Date().toISOString()
+        this.publish(run)
+    }
+
+    private async pullGroup(
+        run: PullRun,
+        context: RunContext,
+        group: ArtifactGroup,
+        options: Partial<Record<PullOptionName, string>>
+    ): Promise<'done' | 'partial' | 'failed'> {
         const progress: PullProgress = {
             start: (total) => {
                 run.total = total
@@ -92,34 +139,22 @@ export class PullRunner {
             },
         }
 
-        try {
-            const tracked = await trackPullChanges(
-                { projectPath: this.projectPath, source: 'browser', command: run.command, groups: [group] },
-                () => group.pull(options, progress)
-            )
+        const { result, error } = await trackPullChanges({ projectPath: this.projectPath, run: context, group }, () =>
+            group.pull(options, progress)
+        )
 
-            run.changesId = tracked.record?.id ?? null
+        if (result) {
+            run.log.push(...result.summary)
 
-            if (tracked.result) {
-                run.log.push(...tracked.result.summary)
-                run.status = tracked.result.failedCount > 0 ? 'partial' : 'done'
-            } else {
-                this.fail(run, tracked.error)
-            }
-        } catch (error) {
-            this.fail(run, error)
+            return result.failures.length > 0 ? 'partial' : 'done'
         }
 
-        run.finishedAt = new Date().toISOString()
-        this.publish(run)
-    }
+        const logger = await createCommandLogger(group.command).catch(() => null)
+        logger?.error({ err: error }, 'Pull from the page failed')
+        run.log.push(error instanceof Error ? error.message : String(error))
+        run.authRequired ||= isAuthFailure(error)
 
-    private fail(run: PullRun, error: unknown) {
-        const message = error instanceof Error ? error.message : String(error)
-
-        run.log.push(message)
-        run.status = 'failed'
-        run.authRequired = isAuthFailure(error, message)
+        return 'failed'
     }
 
     private publish(run: PullRun) {
@@ -136,7 +171,25 @@ function describeCommand(group: ArtifactGroup, options: Partial<Record<PullOptio
     return [group.command, ...flags].join(' ')
 }
 
-/** A missing refresh token surfaces as a plain error that tells the user to run `zoho-studio login`. */
-function isAuthFailure(error: unknown, message: string): boolean {
-    return error instanceof AuthError || message.includes('zoho-studio login')
+/** Several groups are no single command, so the run is named after them. */
+function describeRun(groups: ArtifactGroup[], options: Partial<Record<PullOptionName, string>>): string {
+    if (groups.length === 1) {
+        return describeCommand(groups[0]!, options)
+    }
+
+    const names = groups.length <= 3 ? groups.map((group) => group.label.toLowerCase()).join(', ') : `${groups.length} groups`
+
+    return [`Pull ${names}`, ...(options.module ? [`of ${options.module}`] : [])].join(' ')
+}
+
+/**
+ * A missing refresh token surfaces as a plain error that tells the user to run `zoho-studio login`.
+ * A pull wraps what it could not fetch, so the causes are checked as well.
+ */
+function isAuthFailure(error: unknown): boolean {
+    if (!(error instanceof Error)) {
+        return false
+    }
+
+    return error instanceof AuthError || error.message.includes('zoho-studio login') || isAuthFailure(error.cause)
 }

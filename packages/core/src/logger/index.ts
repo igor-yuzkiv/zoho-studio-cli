@@ -1,1 +1,6 @@
 export { createCommandLogger, logger } from './logger'
+export { redactErrorText } from './log-error.utils'
+export { keptLogDaysCount, listDailyLogFiles, resolveDailyLogFilePath } from './log-file.utils'
+export type { DailyLogFile } from './log-file.utils'
+export { createRunContext, getCurrentRun, runInContext } from './run-context.utils'
+export type { RunContext, RunSource } from './run-context.utils'

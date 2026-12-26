@@ -80,7 +80,6 @@ Failing to fetch the webhook *list* is fatal — there is nothing to write.
 
 ## Logs
 
-The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), `logs/zoho-studio-cli.log` by
-default. `z-crm:webhooks:pull` records the start of the run, how many webhooks were found, the final
+The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), one file per day, `logs/zoho-studio-cli-<YYYY-MM-DD>.log` by default. `z-crm:webhooks:pull` records the start of the run, how many webhooks were found, the final
 counts, and every failure with its stack trace. Individual successful webhooks are not logged — the
 progress bar already shows them.

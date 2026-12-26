@@ -2,7 +2,14 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { listPullChangeRecords, silentPullProgress, trackPullChanges, writeArtifactJson } from '@zoho-studio/core'
+import {
+    createRunContext,
+    finishPullRun,
+    listPullChangeRecords,
+    silentPullProgress,
+    trackPullChanges,
+    writeArtifactJson,
+} from '@zoho-studio/core'
 import { crmArtifactGroups } from '@zoho-studio/zoho-crm'
 import { getCrmWidgetsListRequest, pullCrmWidgets } from '@zoho-studio/zoho-crm/widget'
 
@@ -67,7 +74,7 @@ describe('pullCrmWidgets', () => {
 
         const result = await pullCrmWidgets(silentPullProgress)
 
-        expect(result.failedCount).toBe(0)
+        expect(result.failures).toHaveLength(0)
         expect(await listWidgetFiles(crm.projectPath)).toEqual(['Dialer.json', 'WorkDriveRelatedList.json'])
         expect(await Bun.file(join(widgetsDir(crm.projectPath), 'WorkDriveRelatedList.json')).json()).toEqual(workDrive)
     })
@@ -85,7 +92,7 @@ describe('pullCrmWidgets', () => {
 
         const result = await pullCrmWidgets(silentPullProgress)
 
-        expect(result.failedCount).toBe(0)
+        expect(result.failures).toHaveLength(0)
         expect(await listWidgetFiles(crm.projectPath)).toEqual([])
     })
 
@@ -97,8 +104,9 @@ describe('pullCrmWidgets', () => {
         await pullCrmWidgets(silentPullProgress)
         widgets = [workDrive]
 
+        const run = createRunContext('cli', 'z-crm:widgets:pull')
         const tracked = await trackPullChanges(
-            { projectPath, source: 'cli', command: 'z-crm:widgets:pull', groups: [crmArtifactGroups.widgets] },
+            { projectPath, run, group: crmArtifactGroups.widgets },
             () => pullCrmWidgets(silentPullProgress)
         )
 
@@ -106,10 +114,12 @@ describe('pullCrmWidgets', () => {
         expect(tracked.result!.removedPaths).toHaveLength(1)
         expect(tracked.result!.removedPaths[0]).toMatch(/^\.removed\/.+\/zoho-crm\/widgets\/Dialer\.json$/)
         expect(await Bun.file(join(projectPath, 'data', tracked.result!.removedPaths[0]!)).exists()).toBe(true)
-        expect(tracked.record?.changes).toEqual([
+        expect((await finishPullRun(run))?.changes).toEqual([
             {
                 group: 'widgets',
                 label: 'Widgets',
+                status: 'done',
+                errors: [],
                 added: [],
                 changed: [],
                 removed: [{ name: 'Dialer', path: 'zoho-crm/widgets/Dialer.json' }],

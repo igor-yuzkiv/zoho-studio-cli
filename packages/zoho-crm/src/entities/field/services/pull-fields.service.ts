@@ -1,7 +1,8 @@
 import { getProjectSettings, summarizeRemovedArtifacts, writeArtifactJson } from '@zoho-studio/core'
+import { describeRequestError, pullFailureLevel } from '../../../api'
 import { fieldsDirName, modulesDirName, zohoCrmDirName } from '../../../zoho-crm.config'
-import { createCommandLogger } from '@zoho-studio/core'
-import type { PullProgress, PullResult } from '@zoho-studio/core'
+import { createCommandLogger, pullFinishLevel } from '@zoho-studio/core'
+import type { PullFailure, PullProgress, PullResult } from '@zoho-studio/core'
 import { delay } from '@zoho-studio/core'
 import { resolveLocalModuleNames } from '../../module'
 
@@ -10,11 +11,6 @@ import { resolveFieldFileName } from '../field.utils'
 import { saveModuleFields } from './save-module-fields.service'
 
 const delayBetweenModuleRequestsMs = 300
-
-type FailedModule = {
-    apiName: string
-    message: string
-}
 
 export type PullFieldsOptions = { module?: string; id?: string }
 
@@ -38,7 +34,7 @@ export async function pullFields(options: PullFieldsOptions, progress: PullProgr
     logger.info({ modules: moduleNames.length }, 'Local modules found')
 
     const removedPaths: string[] = []
-    const failed: FailedModule[] = []
+    const failed: PullFailure[] = []
     let savedFields = 0
     progress.start(moduleNames.length)
 
@@ -59,10 +55,10 @@ export async function pullFields(options: PullFieldsOptions, progress: PullProgr
                 savedFields += fields.length
             } catch (error) {
                 failed.push({
-                    apiName: moduleName,
-                    message: error instanceof Error ? error.message : String(error),
+                    name: moduleName,
+                    message: describeRequestError(error),
                 })
-                logger.error({ err: error, module: moduleName }, 'Failed to pull module fields')
+                logger[pullFailureLevel(error)]({ err: error, module: moduleName }, 'Failed to pull module fields')
             }
 
             progress.increment()
@@ -71,17 +67,17 @@ export async function pullFields(options: PullFieldsOptions, progress: PullProgr
         progress.stop()
     }
 
-    logger.info({ modules: moduleNames.length, fields: savedFields, failed: failed.length }, 'Fields pull finished')
+    logger[pullFinishLevel(failed)]({ modules: moduleNames.length, fields: savedFields, failed: failed.length }, 'Fields pull finished')
 
     return {
         summary: [
             `Modules processed: ${moduleNames.length}`,
             `Fields saved: ${savedFields}`,
             `Modules failed: ${failed.length}`,
-            ...failed.map((failure) => `  - ${failure.apiName}: ${failure.message}`),
+            ...failed.map((failure) => `  - ${failure.name}: ${failure.message}`),
             ...summarizeRemovedArtifacts(removedPaths),
         ],
-        failedCount: failed.length,
+        failures: failed,
         removedPaths,
     }
 }
@@ -93,7 +89,7 @@ async function pullSingleField(projectPath: string, moduleName: string, id: stri
     try {
         field = (await getFieldsListRequest(moduleName)).find((candidate) => candidate.id === id)
     } catch (error) {
-        throw new Error(`Could not pull the field with id "${id}": ${error instanceof Error ? error.message : String(error)}`, {
+        throw new Error(`Could not pull the field with id "${id}": ${describeRequestError(error)}`, {
             cause: error,
         })
     }
@@ -105,5 +101,5 @@ async function pullSingleField(projectPath: string, moduleName: string, id: stri
     const fileName = resolveFieldFileName(field.api_name)
     await writeArtifactJson(projectPath, [zohoCrmDirName, modulesDirName, moduleName, fieldsDirName, fileName], field)
 
-    return { summary: [`Saved the field ${moduleName}.${field.api_name}: ${fileName}`], failedCount: 0, removedPaths: [] }
+    return { summary: [`Saved the field ${moduleName}.${field.api_name}: ${fileName}`], failures: [], removedPaths: [] }
 }

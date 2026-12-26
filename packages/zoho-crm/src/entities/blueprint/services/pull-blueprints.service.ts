@@ -6,13 +6,14 @@ import {
     getProjectSettings,
     openArtifactSnapshot,
     resolveArtifactFileName,
+    pullFinishLevel,
     pullSingleArtifact,
     sortForStableFileNames,
     summarizeRemovedArtifacts,
 } from '@zoho-studio/core'
-import type { PullProgress, PullResult } from '@zoho-studio/core'
+import type { PullFailure, PullProgress, PullResult } from '@zoho-studio/core'
 
-import { describeRequestError } from '../../../api'
+import { describeRequestError, pullFailureLevel } from '../../../api'
 import { blueprintsDirName, zohoCrmDirName } from '../../../zoho-crm.config'
 import { getModulesListRequest } from '../../module'
 import { getBlueprintRequest, getBlueprintsListRequest, getBlueprintTransitionRequest, getBlueprintTransitionsRequest } from '../api'
@@ -20,11 +21,6 @@ import type { ZohoBlueprint } from '../blueprint.types'
 import { describeBlueprintPullError, sortBlueprintParts } from '../blueprint.utils'
 
 const delayBetweenBlueprintRequestsMs = 300
-
-type FailedBlueprint = {
-    name: string
-    message: string
-}
 
 export type PullBlueprintsOptions = { module?: string; id?: string }
 
@@ -55,7 +51,6 @@ export async function pullBlueprints(options: PullBlueprintsOptions, progress: P
         moduleId = module ? await resolveModuleId(module) : undefined
         blueprints = sortForStableFileNames(await getBlueprintsListRequest(module))
     } catch (error) {
-        logger.error({ err: error }, 'Failed to fetch the blueprints list')
         throw new Error(describeRequestError(error), { cause: error })
     }
 
@@ -68,7 +63,7 @@ export async function pullBlueprints(options: PullBlueprintsOptions, progress: P
     })
     const takenFileNames = new Set(snapshot.keptFileNames)
 
-    const failed: FailedBlueprint[] = []
+    const failed: PullFailure[] = []
     let savedBlueprints = 0
     progress.start(blueprints.length)
 
@@ -90,7 +85,7 @@ export async function pullBlueprints(options: PullBlueprintsOptions, progress: P
             } catch (error) {
                 snapshot.keep([zohoCrmDirName, blueprintsDirName, fileName])
                 failed.push({ name: blueprint.name, message: describeBlueprintPullError(error) })
-                logger.error({ err: error, blueprint: blueprint.name }, 'Failed to pull a blueprint')
+                logger[pullFailureLevel(error)]({ err: error, blueprint: blueprint.name }, 'Failed to pull a blueprint')
             }
 
             progress.increment()
@@ -99,7 +94,7 @@ export async function pullBlueprints(options: PullBlueprintsOptions, progress: P
         progress.stop()
     }
 
-    logger.info({ total: blueprints.length, saved: savedBlueprints, failed: failed.length }, 'Blueprints pull finished')
+    logger[pullFinishLevel(failed)]({ total: blueprints.length, saved: savedBlueprints, failed: failed.length }, 'Blueprints pull finished')
 
     const removedPaths = await snapshot.close()
 
@@ -111,7 +106,7 @@ export async function pullBlueprints(options: PullBlueprintsOptions, progress: P
             ...failed.map((failure) => `  - ${failure.name}: ${failure.message}`),
             ...summarizeRemovedArtifacts(removedPaths),
         ],
-        failedCount: failed.length,
+        failures: failed,
         removedPaths,
     }
 }

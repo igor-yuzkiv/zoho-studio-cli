@@ -81,7 +81,7 @@ in what is missing. Delete one and re-run `init` to get it back.
 
 A root `.gitignore` is created only when the project has none; an existing one is left exactly as
 it is. The two `.gitignore` files inside the folders travel with what they protect, so the settings
-file, the organization snapshot, and the logs stay out of git wherever the project sits.
+file, the organization snapshot, the logs and the records of pulls stay out of git wherever the project sits.
 
 **The project becomes a git repository** — `init` runs `git init` and makes no commit; the first commit is yours. Two cases skip it, and the last line of the output says why:
 

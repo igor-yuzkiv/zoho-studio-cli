@@ -1,6 +1,6 @@
 import cliProgress from 'cli-progress'
 
-import type { PullProgress, PullResult } from './pull.types'
+import type { PullFailure, PullProgress, PullResult } from './pull.types'
 
 export const silentPullProgress: PullProgress = {
     start: () => {},
@@ -37,7 +37,12 @@ export function reportPullResult(result: PullResult): void {
         console.log(line)
     }
 
-    if (result.failedCount > 0) {
+    if (result.failures.length > 0) {
         process.exitCode = 1
     }
+}
+
+/** The log level of the line that closes a pull: a run that lost items is worth a warning. */
+export function pullFinishLevel(failures: PullFailure[]): 'info' | 'warn' {
+    return failures.length > 0 ? 'warn' : 'info'
 }

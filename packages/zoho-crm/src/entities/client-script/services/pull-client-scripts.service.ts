@@ -1,8 +1,9 @@
 import { getProjectSettings } from '@zoho-studio/core'
 import { openArtifactSnapshot, summarizeRemovedArtifacts } from '@zoho-studio/core'
-import { createCommandLogger } from '@zoho-studio/core'
-import type { PullProgress, PullResult } from '@zoho-studio/core'
+import { createCommandLogger, pullFinishLevel } from '@zoho-studio/core'
+import type { PullFailure, PullProgress, PullResult } from '@zoho-studio/core'
 import { delay, writeArtifactJson, writeArtifactText } from '@zoho-studio/core'
+import { describeRequestError, pullFailureLevel } from '../../../api'
 import { clientScriptsDirName, zohoCrmDirName } from '../../../zoho-crm.config'
 
 import { getClientScriptPagesListRequest, getClientScriptSourceRequest, getClientScriptsListRequest } from '../api'
@@ -15,11 +16,6 @@ import {
 } from '../client-script.utils'
 
 const delayBetweenPageRequestsMs = 300
-
-type Failure = {
-    subject: string
-    message: string
-}
 
 export type PullClientScriptsOptions = { id?: string }
 
@@ -38,8 +34,7 @@ export async function pullClientScripts(progress: PullProgress, options: PullCli
     try {
         pages = await getClientScriptPagesListRequest()
     } catch (error) {
-        logger.error({ err: error }, 'Failed to fetch the client script pages list')
-        throw error
+        throw new Error(describeRequestError(error), { cause: error })
     }
 
     logger.info({ total: pages.length }, 'Client script pages found')
@@ -48,7 +43,7 @@ export async function pullClientScripts(progress: PullProgress, options: PullCli
     const snapshot = await openArtifactSnapshot(projectPath, [zohoCrmDirName, clientScriptsDirName])
 
     const pageDirSegments = resolvePageDirSegments(pages)
-    const failed: Failure[] = []
+    const failed: PullFailure[] = []
     let scriptsFound = 0
     let sourcesDownloaded = 0
 
@@ -72,8 +67,8 @@ export async function pullClientScripts(progress: PullProgress, options: PullCli
                 scripts = await getClientScriptsListRequest(page.id)
             } catch (error) {
                 snapshot.keep(dirSegments)
-                failed.push({ subject: `page ${pageLabel}`, message: toMessage(error) })
-                logger.error({ err: error, pageId: page.id }, 'Failed to fetch the client scripts of a page')
+                failed.push({ name: `page ${pageLabel}`, message: describeRequestError(error) })
+                logger[pullFailureLevel(error)]({ err: error, pageId: page.id }, 'Failed to fetch the client scripts of a page')
                 progress.increment()
                 continue
             }
@@ -96,10 +91,10 @@ export async function pullClientScripts(progress: PullProgress, options: PullCli
                 } catch (error) {
                     snapshot.keep(resolveScriptSourceSegments(dirSegments, script))
                     failed.push({
-                        subject: `${pageLabel}/${script.name} (${script.id})`,
-                        message: toMessage(error),
+                        name: `${pageLabel}/${script.name} (${script.id})`,
+                        message: describeRequestError(error),
                     })
-                    logger.error({ err: error, scriptId: script.id }, 'Failed to fetch client script source')
+                    logger[pullFailureLevel(error)]({ err: error, scriptId: script.id }, 'Failed to fetch client script source')
                 }
             }
 
@@ -109,7 +104,7 @@ export async function pullClientScripts(progress: PullProgress, options: PullCli
         progress.stop()
     }
 
-    logger.info(
+    logger[pullFinishLevel(failed)](
         { pages: pages.length, scripts: scriptsFound, downloaded: sourcesDownloaded, failed: failed.length },
         'Client scripts pull finished'
     )
@@ -122,10 +117,10 @@ export async function pullClientScripts(progress: PullProgress, options: PullCli
             `Scripts found: ${scriptsFound}`,
             `Source downloaded: ${sourcesDownloaded}`,
             `Failed: ${failed.length}`,
-            ...failed.map((failure) => `  - ${failure.subject}: ${failure.message}`),
+            ...failed.map((failure) => `  - ${failure.name}: ${failure.message}`),
             ...summarizeRemovedArtifacts(removedPaths),
         ],
-        failedCount: failed.length,
+        failures: failed,
         removedPaths,
     }
 }
@@ -162,15 +157,11 @@ async function pullSingleClientScript(projectPath: string, id: string): Promise<
             await writeArtifactJson(projectPath, resolveScriptMetadataSegments(dirSegments, script), script)
             await writeArtifactText(projectPath, resolveScriptSourceSegments(dirSegments, script), source)
 
-            return { summary: [`Saved the client script ${dirSegments.slice(2).join('/')}/${script.name}`], failedCount: 0, removedPaths: [] }
+            return { summary: [`Saved the client script ${dirSegments.slice(2).join('/')}/${script.name}`], failures: [], removedPaths: [] }
         }
     } catch (error) {
-        throw new Error(`Could not pull the client script with id "${id}": ${toMessage(error)}`, { cause: error })
+        throw new Error(`Could not pull the client script with id "${id}": ${describeRequestError(error)}`, { cause: error })
     }
 
     throw new Error(`Could not pull the client script with id "${id}": no client script page of Zoho CRM holds it.`)
-}
-
-function toMessage(error: unknown): string {
-    return error instanceof Error ? error.message : String(error)
 }

@@ -10,7 +10,7 @@ This folder is a zoho-studio project: Zoho CRM represented as local files and ch
 - `src/zoho-crm/widgets/` — widgets with their tests for the local emulator; test results go to `logs/zoho-crm/widgets/`.
 - `scripts/` — scripts on the `@zoho-studio/*` packages; they only read from Zoho until they call `allowCrmWrites()`.
 - `.zoho-studio/` — project settings; no secrets.
-- `logs/` — the CLI's log, what each pull changed, and widget test results.
+- `logs/` — the CLI's log by day, what each run pulled, and widget test results.
 - `findings/` — what the project learned that the sources do not say, about Zoho and about zoho-studio; kept with the `/zoho-studio:findings` skill of the plugin.
 
 Details of each folder: `zoho-studio instructions`. The rest of the project is the team's to organize.
