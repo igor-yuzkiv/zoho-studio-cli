@@ -42,4 +42,4 @@ A pull started from the page is refused while another one runs — wait for the 
 
 ## Still stuck
 
-The error of every command that fails inside a project is in the log: the newest `logs/zoho-studio-cli-<YYYY-MM-DD>.log`, near the end of the file. The **Logs** page of [`zoho-studio browser`](browser.md) shows the same log with a filter by level and command.
+The error of every command that fails inside a project is in the log: the newest `logs/zoho-studio-cli-<YYYY-MM-DD>.log`, near the end of the file. A mistyped command or option is reported only in the terminal. The **Logs** page of [`zoho-studio browser`](browser.md) shows the same log with a filter by level and command.

@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path'
 import pino, { type Logger } from 'pino'
 
 import { defaultProjectSettings, getProjectSettings } from '../settings'
-import { redactSecrets, serializeLogError } from './log-error.utils'
+import { redactLogLine, serializeLogError } from './log-error.utils'
 import { removeOldLogFiles, resolveDailyLogFilePath } from './log-file.utils'
 import { getCurrentRun } from './run-context.utils'
 
@@ -21,7 +21,7 @@ function appendLogLine(line: string): void {
         const filePath = resolveDailyLogFilePath(logFilePath)
 
         mkdirSync(dirname(filePath), { recursive: true })
-        appendFileSync(filePath, redactSecrets(line))
+        appendFileSync(filePath, redactLogLine(line))
 
         if (filePath !== lastWrittenFilePath) {
             lastWrittenFilePath = filePath

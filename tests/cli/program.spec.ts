@@ -113,6 +113,36 @@ describe('runProgram', () => {
         expect(await listPullChangeRecords(projectPath)).toEqual([])
     })
 
+    test('logs a malformed function argument without its value', async () => {
+        const projectPath = await startProject({}, () => Response.json({}))
+        const args = ['z-crm:functions:run', 'any', '--from', 'src', '--force', '--arg', 'client@example.com']
+
+        await expect(runProgram(args)).rejects.toThrow('--arg takes name=value')
+
+        expect(JSON.stringify(await readLog(projectPath))).not.toContain('client@example.com')
+    })
+
+    test('logs an error under the command that ran, not one named in its arguments', async () => {
+        const projectPath = await startProject({}, () => Response.json({}))
+
+        await expect(runProgram(['preset', 'login'])).rejects.toThrow()
+
+        expect(await readLog(projectPath)).toMatchObject([{ level: 50, command: 'preset' }])
+    })
+
+    test('keeps no query value of a failure in the pull record', async () => {
+        const projectPath = await startProject({}, () =>
+            Response.json({ code: 'INVALID', message: 'bad "/a.js?signature=query-value"' }, { status: 400 })
+        )
+
+        await expect(runProgram(['z-crm:webhooks:pull'])).rejects.toThrow()
+
+        const [record] = await listPullChangeRecords(projectPath)
+
+        expect(record?.changes[0]?.errors?.[0]?.message).toContain('/a.js?')
+        expect(JSON.stringify(record)).not.toContain('query-value')
+    })
+
     test('warns about what Zoho does not support and about a pull that lost items', async () => {
         const projectPath = await startProject({}, (pathname) =>
             pathname.endsWith('/settings/functions') ? answerFunctions(pathname) : refused('NOT_SUPPORTED')

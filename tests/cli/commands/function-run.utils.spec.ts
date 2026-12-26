@@ -18,7 +18,7 @@ describe('collectFunctionArgument', () => {
     })
 
     test('refuses an argument without a name', () => {
-        expect(() => collectFunctionArgument('1123', {})).toThrow('--arg takes name=value, got "1123".')
+        expect(() => collectFunctionArgument('1123', {})).toThrow('--arg takes name=value; the "=" or the name is missing.')
         expect(() => collectFunctionArgument('=1123', {})).toThrow('--arg takes name=value')
     })
 })

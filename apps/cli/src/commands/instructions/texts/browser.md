@@ -1,7 +1,7 @@
 # browser
 
 Starts a local web app (on `127.0.0.1` only) to browse the artifacts under `data/` and how they
-are linked, rerun pulls, see what each pull changed (`logs/pulls/`) and the project's git state,
+are linked, rerun pulls (the groups picked together are one run), see what each run changed (`logs/pulls/`) and the project's git state,
 read the project log, log in, open files in VS Code, and open widgets on the emulator. Runs until
 Ctrl+C.
 

@@ -2,7 +2,7 @@ import { readdir, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 
 import { resolveWorkspaceDataPath } from '../config'
-import { createRunContext, getCurrentRun, redactSecrets, runInContext, type RunContext } from '../logger'
+import { createRunContext, getCurrentRun, redactErrorText, runInContext, type RunContext } from '../logger'
 import { getProjectSettings } from '../settings'
 import { savePullChangeRecord } from './pull-changes.store'
 import type {
@@ -134,12 +134,12 @@ function describeOutcome({ result, error }: TrackedPull): GroupOutcome {
     if (!result) {
         const message = error instanceof Error ? error.message : String(error)
 
-        return { status: 'failed', errors: [{ name: null, message: redactSecrets(message) }] }
+        return { status: 'failed', errors: [{ name: null, message: redactErrorText(message) }] }
     }
 
     return {
         status: result.failures.length > 0 ? 'partial' : 'done',
-        errors: result.failures.map(({ name, message }) => ({ name, message: redactSecrets(message) })),
+        errors: result.failures.map(({ name, message }) => ({ name, message: redactErrorText(message) })),
     }
 }
 

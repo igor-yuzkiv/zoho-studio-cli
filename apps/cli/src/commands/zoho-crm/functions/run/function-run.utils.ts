@@ -7,7 +7,8 @@ export function collectFunctionArgument(value: string, previous: Record<string, 
     const separator = value.indexOf('=')
 
     if (separator <= 0) {
-        throw new Error(`--arg takes name=value, got "${value}".`)
+        // The value can be record data, and the message goes into the log.
+        throw new Error('--arg takes name=value; the "=" or the name is missing.')
     }
 
     return { ...previous, [value.slice(0, separator)]: value.slice(separator + 1) }

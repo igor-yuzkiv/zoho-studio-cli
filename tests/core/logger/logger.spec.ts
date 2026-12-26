@@ -230,6 +230,41 @@ describe('an HTTP error in the log', () => {
         for (const secret of secrets) expect(contents).not.toContain(secret)
     })
 
+    test('keeps no query value of an address that is not a valid URL', async () => {
+        const path = await startProject()
+        const commandLogger = await createCommandLogger('static-resources:pull')
+        const messages = [
+            '"/relative/a.js?signature=query-value&name=two query-value" cannot be parsed as a URL.',
+            'Invalid URL: relative/a.js?signature=query-value',
+        ]
+        for (const message of messages) commandLogger.error({ err: new TypeError(message) }, 'failed')
+
+        const contents = await Bun.file(resolveDailyLogFilePath(join(path, 'logs', 'zoho-studio-cli.log'))).text()
+
+        expect(contents).toContain('relative/a.js?')
+        expect(contents).not.toContain('query-value')
+    })
+
+    test('masks secret fields whatever their value is, and the line stays valid JSON', async () => {
+        const path = await startProject()
+        const commandLogger = await createCommandLogger('functions:pull')
+        const headers = { 'set-cookie': ['a=secret-1; Path=/', 'b=secret-2'], cookie: 'a=secret-3; b=secret-4' }
+
+        commandLogger.info({ headers, password: null, client_secret: 987654 }, 'fields')
+        commandLogger.info(`cookie: a=secret-5; b=secret-6`)
+        commandLogger.info(JSON.stringify(headers))
+
+        const contents = await Bun.file(resolveDailyLogFilePath(join(path, 'logs', 'zoho-studio-cli.log'))).text()
+        const [fields] = contents.trim().split('\n').map((line) => JSON.parse(line))
+
+        expect(fields).toMatchObject({
+            headers: { 'set-cookie': '[redacted]', cookie: '[redacted]' },
+            client_secret: '[redacted]',
+            msg: 'fields',
+        })
+        expect(contents).not.toMatch(/secret-\d|987654/)
+    })
+
     test('masks a token written into a message', async () => {
         const path = await startProject()
         const commandLogger = await createCommandLogger('functions:pull')

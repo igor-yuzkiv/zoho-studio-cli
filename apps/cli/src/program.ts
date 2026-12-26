@@ -94,7 +94,7 @@ export async function runProgram(args: string[] = process.argv.slice(2)): Promis
 
 /** Only the command's name is logged: its arguments can be record data, as those of `z-crm:functions:run`. */
 async function logCommandError(program: Command, args: string[], error: unknown): Promise<void> {
-    const command = program.commands.find((candidate) => args.includes(candidate.name()))?.name() ?? program.name()
+    const command = program.commands.find((candidate) => candidate.name() === args[0])?.name() ?? program.name()
     // Outside a project there is no log to write to.
     const logger = await createCommandLogger(command).catch(() => null)
 
