@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import axios from 'axios'
 
-import { createCommandLogger, logger } from '@zoho-studio/core'
+import { createCommandLogger, listDailyLogFiles, logger, resolveDailyLogFilePath } from '@zoho-studio/core'
 
 import { buildSettings, createTempProject, removeTempProject } from '../../support/temp-project'
 
@@ -37,9 +37,9 @@ async function readEntryWithMessage(logFilePath: string, message: string): Promi
 }
 
 describe('shared logger', () => {
-    test('writes structured JSON to logs/zoho-studio-cli.log by default', async () => {
+    test('writes structured JSON to logs/zoho-studio-cli-<day>.log by default', async () => {
         const path = await startProject()
-        const logFilePath = join(path, 'logs', 'zoho-studio-cli.log')
+        const logFilePath = resolveDailyLogFilePath(join(path, 'logs', 'zoho-studio-cli.log'))
 
         const commandLogger = await createCommandLogger('functions:pull')
         commandLogger.info('structured entry')
@@ -50,7 +50,7 @@ describe('shared logger', () => {
 
     test('follows the configured log file and creates its folder', async () => {
         const path = await startProject('var/log/zoho.log')
-        const logFilePath = join(path, 'var', 'log', 'zoho.log')
+        const logFilePath = resolveDailyLogFilePath(join(path, 'var', 'log', 'zoho.log'))
 
         const commandLogger = await createCommandLogger('functions:pull')
         commandLogger.info('configured entry')
@@ -60,7 +60,7 @@ describe('shared logger', () => {
 
     test('supports the standard levels', async () => {
         const path = await startProject()
-        const logFilePath = join(path, 'logs', 'zoho-studio-cli.log')
+        const logFilePath = resolveDailyLogFilePath(join(path, 'logs', 'zoho-studio-cli.log'))
 
         const commandLogger = await createCommandLogger('functions:pull')
         commandLogger.debug('debug entry')
@@ -74,7 +74,7 @@ describe('shared logger', () => {
 
     test('tags every entry with the command name', async () => {
         const path = await startProject()
-        const logFilePath = join(path, 'logs', 'zoho-studio-cli.log')
+        const logFilePath = resolveDailyLogFilePath(join(path, 'logs', 'zoho-studio-cli.log'))
 
         const commandLogger = await createCommandLogger('functions:pull')
         commandLogger.info('command entry')
@@ -86,7 +86,7 @@ describe('shared logger', () => {
 
     test('serializes an error logged as { err } with its stack', async () => {
         const path = await startProject()
-        const logFilePath = join(path, 'logs', 'zoho-studio-cli.log')
+        const logFilePath = resolveDailyLogFilePath(join(path, 'logs', 'zoho-studio-cli.log'))
 
         const commandLogger = await createCommandLogger('functions:pull')
         commandLogger.error({ err: new Error('request failed') }, 'error with cause')
@@ -114,6 +114,38 @@ describe('shared logger', () => {
     })
 })
 
+describe('daily log files', () => {
+    const daysAgo = (count: number) => {
+        const date = new Date()
+
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate() - count)
+    }
+
+    test('put the local day before the extension', () => {
+        expect(resolveDailyLogFilePath('/p/logs/cli.log', new Date(2026, 0, 5, 23, 59))).toBe('/p/logs/cli-2026-01-05.log')
+        expect(resolveDailyLogFilePath('/p/logs/cli', new Date(2026, 11, 26))).toBe('/p/logs/cli-2026-12-26')
+    })
+
+    test('older than 14 days are deleted, everything else in the folder stays', async () => {
+        const path = await startProject()
+        const logFilePath = join(path, 'logs', 'zoho-studio-cli.log')
+        const others = [logFilePath, join(path, 'logs', 'zoho-studio-cli-notes.log'), join(path, 'logs', 'other-2020-01-01.log')]
+        const kept = resolveDailyLogFilePath(logFilePath, daysAgo(14))
+        const old = resolveDailyLogFilePath(logFilePath, daysAgo(15))
+        for (const filePath of [...others, kept, old]) await Bun.write(filePath, '')
+
+        const commandLogger = await createCommandLogger('functions:pull')
+        commandLogger.info('first line of the day')
+
+        expect(await Bun.file(old).exists()).toBe(false)
+        for (const filePath of [...others, kept]) expect(await Bun.file(filePath).exists()).toBe(true)
+        expect(listDailyLogFiles(logFilePath).map((file) => file.path)).toEqual([
+            resolveDailyLogFilePath(logFilePath),
+            kept,
+        ])
+    })
+})
+
 describe('an HTTP error in the log', () => {
     const token = '1000.0123456789abcdef0123456789abcdef.fedcba9876543210fedcba9876543210'
     const secrets = [token, 'session-cookie', 'body-value', 'query-value', 'inline-value', 'answer-value']
@@ -135,7 +167,7 @@ describe('an HTTP error in the log', () => {
         commandLogger.error({ [key]: error }, 'request failed')
         commandLogger.error({ [key]: new Error('Wrapped', { cause: error }) }, 'wrapped failure')
 
-        return Bun.file(join(path, 'logs', 'zoho-studio-cli.log')).text()
+        return Bun.file(resolveDailyLogFilePath(join(path, 'logs', 'zoho-studio-cli.log'))).text()
     }
 
     function startRefusingServer() {
@@ -203,7 +235,7 @@ describe('an HTTP error in the log', () => {
         const commandLogger = await createCommandLogger('functions:pull')
         commandLogger.info({ answer: JSON.stringify({ access_token: 'plain-secret' }) }, `sent Zoho-oauthtoken ${token}`)
 
-        const contents = await Bun.file(join(path, 'logs', 'zoho-studio-cli.log')).text()
+        const contents = await Bun.file(resolveDailyLogFilePath(join(path, 'logs', 'zoho-studio-cli.log'))).text()
 
         expect(contents).not.toContain(token)
         expect(contents).not.toContain('plain-secret')

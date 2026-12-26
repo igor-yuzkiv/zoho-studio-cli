@@ -10,6 +10,7 @@ import type {
     GitCommit,
     GitState,
     JsonBundle,
+    LogLevel,
     LogPage,
     LoginRequest,
     LoginState,
@@ -81,10 +82,11 @@ export const api = {
         request<GitCommit[]>(`api/git/log?${new URLSearchParams({ skip: String(skip), limit: String(limit) })}`),
     getPulls: () => request<PullRun[]>('api/pulls'),
     getPullChangeRecords: () => request<PullChangeRecord[]>('api/pulls/changes'),
-    getLogs: (before: number | null, limit = 100) =>
-        request<LogPage>(
-            `api/logs?${new URLSearchParams({ limit: String(limit), ...(before === null ? {} : { before: String(before) }) })}`
-        ),
+    getLogs: (before: string | null, filters: LogFilters = {}, limit = 100) => {
+        const given = Object.entries({ before, ...filters }).filter((entry): entry is [string, string] => !!entry[1])
+
+        return request<LogPage>(`api/logs?${new URLSearchParams([['limit', String(limit)], ...given])}`)
+    },
     getLogin: () => request<LoginState>('api/login'),
     startLogin: (loginRequest: LoginRequest) =>
         request<LoginState>('api/login', { method: 'POST', headers: jsonHeaders, body: JSON.stringify(loginRequest) }),
@@ -125,6 +127,14 @@ export const api = {
     },
     startPull: (pullRequest: PullRequest) =>
         request<PullRun>('api/pulls', { method: 'POST', headers: jsonHeaders, body: JSON.stringify(pullRequest) }),
+}
+
+export type LogFilters = {
+    /** Entries of this level and the more severe ones. */
+    level?: LogLevel | null
+    command?: string | null
+    /** The id of a pull record. */
+    run?: string | null
 }
 
 export function subscribeToServerEvents(listener: (event: ServerEvent) => void): () => void {

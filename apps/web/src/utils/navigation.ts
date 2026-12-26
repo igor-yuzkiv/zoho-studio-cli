@@ -1,5 +1,5 @@
 import type { AreaId } from '@cli/commands/browser/browser.types'
-import { AppWindow, BookOpen, History, House } from '@lucide/vue'
+import { AppWindow, BookOpen, History, House, ScrollText } from '@lucide/vue'
 import type { Component } from 'vue'
 import type { RouteLocationNormalizedLoaded, RouteLocationRaw } from 'vue-router'
 
@@ -67,6 +67,7 @@ export const studioScreens = {
     'widgets-lab': { label: 'Widgets Lab', icon: AppWindow },
     docs: { label: 'API docs', icon: BookOpen },
     pulls: { label: 'Pull history', icon: History },
+    logs: { label: 'Logs', icon: ScrollText },
 } as const
 
 export const homeIcon = House
@@ -152,7 +153,7 @@ export function describeScreen(
         return { area: 'studio', crumbs, groupId: null }
     }
 
-    if (route.name === 'widgets-lab' || route.name === 'pulls') {
+    if (route.name === 'widgets-lab' || route.name === 'pulls' || route.name === 'logs') {
         return {
             area: 'studio',
             crumbs: [{ label: areaCrumbs.studio }, { label: studioScreens[route.name].label }],

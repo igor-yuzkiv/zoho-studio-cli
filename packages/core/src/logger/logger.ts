@@ -5,17 +5,27 @@ import pino, { type Logger } from 'pino'
 
 import { defaultProjectSettings, getProjectSettings } from '../settings'
 import { redactSecrets, serializeLogError } from './log-error.utils'
+import { removeOldLogFiles, resolveDailyLogFilePath } from './log-file.utils'
 
 // Until a command resolves its project, the default location relative to the current folder is the
 // best guess available.
 let logFilePath = join(process.cwd(), defaultProjectSettings.logs.file)
+let lastWrittenFilePath: string | null = null
 
 // The file is opened per line rather than at import: the CLI is short-lived, so buffered writes
 // can be lost at exit, and a command that never logs must not leave an empty folder behind.
 function appendLogLine(line: string): void {
     try {
-        mkdirSync(dirname(logFilePath), { recursive: true })
-        appendFileSync(logFilePath, redactSecrets(line))
+        // Resolved per line: `browser` runs for days, so the day can change between two lines.
+        const filePath = resolveDailyLogFilePath(logFilePath)
+
+        mkdirSync(dirname(filePath), { recursive: true })
+        appendFileSync(filePath, redactSecrets(line))
+
+        if (filePath !== lastWrittenFilePath) {
+            lastWrittenFilePath = filePath
+            removeOldLogFiles(logFilePath)
+        }
     } catch {
         // A full disk or a read-only folder must not fail the command, nor hide the error being logged.
     }

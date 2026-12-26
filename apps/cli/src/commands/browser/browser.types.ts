@@ -163,22 +163,27 @@ export type ServerEvent = { type: 'pull'; run: PullRun } | { type: 'login'; stat
 export type LogLevel = 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal'
 
 export type LogEntry = {
-    /** Line number in the log file, from 0; unique, so the page can key entries by it. */
-    line: number
+    /** The day of the log file and the line in it, `2026-12-26:14`; unique across the files. */
+    id: string
     time: string | null
     level: LogLevel
     command: string | null
+    /** The run that wrote the line, the id of its pull record; null for a line written outside a run. */
+    runId: string | null
     message: string
     /** Every other field of the pino line. */
     details: Record<string, unknown>
 }
 
 export type LogPage = {
+    /** The newest daily file. */
     filePath: string
     /** Newest first. */
     entries: LogEntry[]
-    /** Pass as `before` to read the next, older page; null when the file has nothing older. */
-    nextCursor: number | null
+    /** Pass as `before` to read the next, older page; null when nothing older matches. */
+    nextCursor: string | null
+    /** Every command the log mentions, on the first page only; null on the later ones. */
+    commands: string[] | null
 }
 
 export type ApiError = { error: string }

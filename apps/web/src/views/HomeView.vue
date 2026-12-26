@@ -144,11 +144,6 @@ const issues = computed<Issue[]>(() => {
     return list
 })
 
-/** CLI runs keep no log of their own; their output is in the project log. */
-function logTabOf(recordId: string) {
-    return projectStore.runs.some((run) => run.changesId === recordId) ? 'log' : 'project-log'
-}
-
 const git = computed(() => (projectStore.git.available ? projectStore.git : null))
 const gitSections = computed(() => projectStore.gitSections)
 const gitPreviewLimit = 3
@@ -307,7 +302,7 @@ const builtServices = computed(() => projectStore.docsServices.filter((service) 
                                     v-if="issue.recordId"
                                     :to="{
                                         name: 'pulls',
-                                        query: { path: issue.recordId, tab: logTabOf(issue.recordId) },
+                                        query: { path: issue.recordId, tab: 'log' },
                                     }"
                                     class="text-accent hover:underline"
                                 >

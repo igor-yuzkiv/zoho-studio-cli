@@ -8,7 +8,6 @@ import DetailHeader from '@web/components/DetailHeader.vue'
 import EmptyState from '@web/components/EmptyState.vue'
 import ExplorerItem from '@web/components/ExplorerItem.vue'
 import ListDetailLayout from '@web/components/ListDetailLayout.vue'
-import LogList from '@web/components/LogList.vue'
 import { useListSelection } from '@web/composables/useListSelection'
 import { useOpenArtifactName } from '@web/composables/useOpenArtifactName'
 import { useProjectStore } from '@web/stores/project.store'
@@ -27,7 +26,7 @@ type HistoryEntry = {
     log: string[] | null
 }
 
-type HistoryTab = 'changes' | 'log' | 'project-log'
+type HistoryTab = 'changes' | 'log'
 
 const projectStore = useProjectStore()
 const filter = ref('')
@@ -71,7 +70,6 @@ const { selected, selectedKey, select, tab, tabs } = useListSelection<HistoryEnt
     (entry) => [
         { id: 'changes', label: 'Changes', count: entry ? changeCount(entry) : 0 },
         ...(entry?.log ? [{ id: 'log' as const, label: 'Log', count: entry.log.length }] : []),
-        { id: 'project-log', label: 'Project log' },
     ]
 )
 
@@ -135,10 +133,9 @@ const changeKinds = [
                         </section>
                     </template>
                     <pre
-                        v-else-if="tab === 'log'"
+                        v-else
                         class="home-card px-4 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap"
                         >{{ selected.log?.join('\n') }}</pre>
-                    <LogList v-else />
                 </div>
             </template>
             <EmptyState v-else title="No pull selected" />

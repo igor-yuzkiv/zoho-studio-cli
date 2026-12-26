@@ -1,4 +1,4 @@
-import { basename } from 'node:path'
+import { basename, resolve } from 'node:path'
 
 import { resolveWorkspaceOrganizationPath, resolveWorkspaceDataPath } from '@zoho-studio/core'
 import { addProfile, listProfiles, readConnection } from '@zoho-studio/core'
@@ -40,7 +40,7 @@ import type {
     WidgetSummary,
 } from './browser.types'
 import { readGitLog, readGitState, systemGitRunner, type GitRunner } from './git-status.service'
-import { readLogPage } from './log-reader.service'
+import { isLogLevel, readLogPage } from './log-reader.service'
 import { LoginBusyError, LoginSession } from './login-session.service'
 import {
     openInProgram,
@@ -161,13 +161,18 @@ export function startBrowserServer({
                 Response.json((await listPullChangeRecords(projectPath))[0] ?? null),
 
             '/api/logs': async (request) => {
-                const url = new URL(request.url)
-                const before = url.searchParams.get('before')
-                const limit = Math.min(Number(url.searchParams.get('limit') ?? 100), maxLogPageSize)
+                const { searchParams } = new URL(request.url)
+                const level = searchParams.get('level')
                 const { settings } = await getProjectSettings(projectPath)
 
                 return Response.json(
-                    await readLogPage(projectPath, settings.logs.file, before === null ? null : Number(before), limit)
+                    await readLogPage(resolve(projectPath, settings.logs.file), {
+                        before: searchParams.get('before'),
+                        limit: Math.min(Math.max(1, Number(searchParams.get('limit')) || 100), maxLogPageSize),
+                        minLevel: isLogLevel(level) ? level : null,
+                        command: searchParams.get('command'),
+                        runId: searchParams.get('run'),
+                    })
                 )
             },
 
