@@ -52,7 +52,36 @@ test.describe('pull history', () => {
         await list.getByRole('button', { name: /functions:pull/ }).click()
         await expect(page.getByRole('tab', { name: /Changes/ })).toContainText('7')
         await expect(page.getByText('old_helper', { exact: true })).toBeVisible()
-        await page.getByRole('tab', { name: /Project log/ }).click()
-        await expect(page).toHaveURL(/tab=project-log/)
+        await expect(page.getByRole('tab', { name: /Project log/ })).toHaveCount(0)
+    })
+
+    test('shows the status and errors of a group and leads to the log of the run', async ({ page }) => {
+        await openScreen(page, '/pulls')
+        await page.getByTestId('list-pane').getByRole('button', { name: /static-resources:pull/ }).click()
+        const group = page.getByTestId('pulled-group')
+        await expect(group).toContainText('partial')
+        await expect(group).toContainText('Invalid URL')
+
+        await page.getByRole('link', { name: 'Show in Logs' }).click()
+        await expect(page.getByTestId('log-entries').getByRole('button')).toHaveCount(2)
+        await page.getByRole('button', { name: 'Show every run' }).click()
+        await expect(page.getByTestId('log-entries').getByRole('button')).toHaveCount(3)
+    })
+})
+
+test.describe('logs', () => {
+    test('filter by level and by command', async ({ page }) => {
+        await openScreen(page, '/logs')
+        const entries = page.getByTestId('log-entries').getByRole('button')
+        await expect(entries).toHaveCount(3)
+
+        await page.getByLabel('Level').selectOption('warn')
+        await expect(entries).toHaveCount(2)
+        await page.getByLabel('Command', { exact: true }).selectOption('z-crm:functions:deploy')
+        await expect(entries).toHaveCount(1)
+        await expect(page).toHaveURL(/level=warn/)
+
+        await entries.first().click()
+        await expect(page.getByTestId('logs')).toContainText('compile error')
     })
 })

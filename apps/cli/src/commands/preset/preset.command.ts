@@ -58,14 +58,14 @@ export const presetCommand = new Command('preset')
             try {
                 await program.parseAsync(args, { from: 'user' })
             } catch (error) {
-                logger.error({ err: error, preset: name, step: args.join(' ') }, 'Preset step failed')
                 throw new Error(
-                    `Preset "${name}" stopped at step ${index + 1} (${args.join(' ')}): ${error instanceof Error ? error.message : String(error)}`,
+                    `Preset "${name}" stopped at step ${index + 1} (${args[0]}): ${error instanceof Error ? error.message : String(error)}`,
                     { cause: error }
                 )
             }
         }
 
-        logger.info({ preset: name }, 'Preset finished')
+        // A pull that lost items sets the exit code and lets the preset go on.
+        logger[process.exitCode ? 'warn' : 'info']({ preset: name }, 'Preset finished')
         console.log(`\nPreset "${name}" finished: ${commandLines.length} steps`)
     })

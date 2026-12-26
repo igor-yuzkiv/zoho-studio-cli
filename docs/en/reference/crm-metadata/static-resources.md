@@ -62,7 +62,5 @@ list itself is fatal, since there would be nothing to write.
 
 ## Logs
 
-The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), `logs/zoho-studio-cli.log` by
-default. `z-crm:static-resources:pull` records the start of the run, how many resources were found,
-the final counts, and every failure with its stack trace. Tokens and authorization headers are
-never logged.
+The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), one file per day, `logs/zoho-studio-cli-<YYYY-MM-DD>.log` by default. `z-crm:static-resources:pull` records the start of the run, how many resources were found,
+the final counts, and every failure with its stack trace. Tokens, cookies and request bodies are never logged.

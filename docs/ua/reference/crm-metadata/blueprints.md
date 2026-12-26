@@ -74,4 +74,4 @@ Blueprints failed: 1
 
 ## Логи
 
-CLI пише структуровані JSON-логи в [`logs.file`](../project/settings.md), за замовчуванням `logs/zoho-studio-cli.log`. `z-crm:blueprints:pull` записує початок запуску, кількість знайдених блупрінтів, підсумкові лічильники й кожен збій зі стеком.
+CLI пише структуровані JSON-логи в [`logs.file`](../project/settings.md), окремий файл на кожен день, типово `logs/zoho-studio-cli-<YYYY-MM-DD>.log`. `z-crm:blueprints:pull` записує початок запуску, кількість знайдених блупрінтів, підсумкові лічильники й кожен збій зі стеком.

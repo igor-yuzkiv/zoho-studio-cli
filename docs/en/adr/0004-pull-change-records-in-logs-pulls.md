@@ -1,6 +1,6 @@
 # 0004. Every pull records what it changed as a JSON file in `logs/pulls/`
 
-- **Status:** Accepted
+- **Status:** Superseded by [0006](0006-one-record-per-run-in-logs-pulls.md)
 - **Date:** 2026-12-10
 
 ## Decision

@@ -1,8 +1,9 @@
 import { getProjectSettings } from '@zoho-studio/core'
 import { openArtifactSnapshot, summarizeRemovedArtifacts } from '@zoho-studio/core'
-import { createCommandLogger } from '@zoho-studio/core'
-import type { PullProgress, PullResult } from '@zoho-studio/core'
+import { createCommandLogger, pullFinishLevel } from '@zoho-studio/core'
+import type { PullFailure, PullProgress, PullResult } from '@zoho-studio/core'
 import { delay, writeArtifactJson, writeArtifactText } from '@zoho-studio/core'
+import { describeRequestError, pullFailureLevel } from '../../../api'
 import { functionsDirName, zohoCrmDirName } from '../../../zoho-crm.config'
 
 import { getFunctionCodeRequest, getFunctionsListRequest } from '../api'
@@ -10,12 +11,6 @@ import type { ZohoFunction } from '../function.types'
 import { functionCodeFilePath, functionMetadataFilePath } from '../function.utils'
 
 const delayBetweenCodeRequestsMs = 300
-
-type FailedFunction = {
-    name: string
-    apiName: string
-    message: string
-}
 
 export type PullFunctionsOptions = { id?: string }
 
@@ -34,8 +29,7 @@ export async function pullFunctions(progress: PullProgress, options: PullFunctio
     try {
         functions = await getFunctionsListRequest()
     } catch (error) {
-        logger.error({ err: error }, 'Failed to fetch the functions list')
-        throw error
+        throw new Error(describeRequestError(error), { cause: error })
     }
 
     logger.info({ total: functions.length }, 'Functions found')
@@ -47,7 +41,7 @@ export async function pullFunctions(progress: PullProgress, options: PullFunctio
         await snapshot.writeJson(functionMetadataFilePath(zohoFunction), zohoFunction)
     }
 
-    const failed: FailedFunction[] = []
+    const failed: PullFailure[] = []
 
     progress.start(functions.length)
 
@@ -65,11 +59,10 @@ export async function pullFunctions(progress: PullProgress, options: PullFunctio
             } catch (error) {
                 snapshot.keep(functionCodeFilePath(zohoFunction))
                 failed.push({
-                    name: zohoFunction.name,
-                    apiName: zohoFunction.api_name,
-                    message: error instanceof Error ? error.message : String(error),
+                    name: `${zohoFunction.name} (${zohoFunction.api_name})`,
+                    message: describeRequestError(error),
                 })
-                logger.error(
+                logger[pullFailureLevel(error)](
                     { err: error, functionId: zohoFunction.id, apiName: zohoFunction.api_name },
                     'Failed to fetch function code'
                 )
@@ -82,7 +75,7 @@ export async function pullFunctions(progress: PullProgress, options: PullFunctio
     }
 
     const downloaded = functions.length - failed.length
-    logger.info({ total: functions.length, downloaded, failed: failed.length }, 'Functions pull finished')
+    logger[pullFinishLevel(failed)]({ total: functions.length, downloaded, failed: failed.length }, 'Functions pull finished')
 
     const removedPaths = await snapshot.close()
 
@@ -92,10 +85,10 @@ export async function pullFunctions(progress: PullProgress, options: PullFunctio
             `Metadata saved: ${functions.length}`,
             `Code downloaded: ${downloaded}`,
             `Code failed: ${failed.length}`,
-            ...failed.map((failure) => `  - ${failure.name} (${failure.apiName}): ${failure.message}`),
+            ...failed.map((failure) => `  - ${failure.name}: ${failure.message}`),
             ...summarizeRemovedArtifacts(removedPaths),
         ],
-        failedCount: failed.length,
+        failures: failed,
         removedPaths,
     }
 }
@@ -118,7 +111,7 @@ async function pullSingleFunction(projectPath: string, id: string): Promise<Pull
 
         code = await getFunctionCodeRequest(zohoFunction.id)
     } catch (error) {
-        throw new Error(`Could not pull the function with id "${id}": ${error instanceof Error ? error.message : String(error)}`, {
+        throw new Error(`Could not pull the function with id "${id}": ${describeRequestError(error)}`, {
             cause: error,
         })
     }
@@ -128,7 +121,7 @@ async function pullSingleFunction(projectPath: string, id: string): Promise<Pull
 
     return {
         summary: [`Saved the function ${zohoFunction.name}: ${functionMetadataFilePath(zohoFunction).slice(2).join('/')}`],
-        failedCount: 0,
+        failures: [],
         removedPaths: [],
     }
 }

@@ -44,7 +44,6 @@ export async function pullProfiles(progress: PullProgress, options: PullProfiles
             (left, right) => left.api_name.localeCompare(right.api_name) || left.id.localeCompare(right.id)
         )
     } catch (error) {
-        logger.error({ err: error }, 'Failed to fetch the profiles list')
         throw new Error(describeRequestError(error), { cause: error })
     }
 
@@ -78,7 +77,7 @@ export async function pullProfiles(progress: PullProgress, options: PullProfiles
 
     return {
         summary: [`Profiles saved: ${profiles.length}`, ...summarizeRemovedArtifacts(removedPaths)],
-        failedCount: 0,
+        failures: [],
         removedPaths,
     }
 }

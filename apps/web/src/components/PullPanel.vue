@@ -92,8 +92,8 @@ watch(
                         Log in
                     </button>
                 </div>
-                <div v-if="projectStore.pendingPulls.length" class="mt-1 text-faint">
-                    Queued: {{ projectStore.pendingPulls.map(({ group }) => group.label).join(', ') }}
+                <div v-if="run.pendingGroups.length" class="mt-1 text-faint">
+                    Queued: {{ run.pendingGroups.join(', ') }}
                 </div>
             </div>
         </template>

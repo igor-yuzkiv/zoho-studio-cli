@@ -80,7 +80,7 @@ Webhooks failed: 1
 
 ## Логи
 
-CLI пише структуровані JSON-логи в [`logs.file`](../project/settings.md), типово `logs/zoho-studio-cli.log`.
+CLI пише структуровані JSON-логи в [`logs.file`](../project/settings.md), окремий файл на кожен день, типово `logs/zoho-studio-cli-<YYYY-MM-DD>.log`.
 `z-crm:webhooks:pull` фіксує початок запуску, скільки вебхуків знайдено, підсумкові
 кількості та кожен збій зі стеком викликів. Окремі успішні вебхуки не потрапляють у лог — їх уже показує
 індикатор прогресу.

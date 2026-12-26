@@ -62,7 +62,7 @@ data/zoho-crm/static-resources/
 
 ## Логи
 
-CLI пише структуровані логи JSON у [`logs.file`](../project/settings.md), за замовчуванням `logs/zoho-studio-cli.log`.
+CLI пише структуровані логи JSON у [`logs.file`](../project/settings.md), окремий файл на кожен день, типово `logs/zoho-studio-cli-<YYYY-MM-DD>.log`.
 `z-crm:static-resources:pull` записує початок запуску, кількість знайдених ресурсів,
 підсумкові лічильники та кожен збій зі стеком викликів. Токени й заголовки авторизації ніколи
 не потрапляють у лог.

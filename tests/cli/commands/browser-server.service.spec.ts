@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import type {
     ArtifactGroupSummary,
     FileEntry,
+    LogPage,
     ProjectInfo,
     PullChangeRecord,
     PullRun,
@@ -195,7 +196,7 @@ describe('browser server', () => {
         const response = await fetch(`${origin}/api/pulls`, {
             method: 'POST',
             headers: jsonHeaders,
-            body: JSON.stringify({ area: 'crm', group: 'functions', options: {} }),
+            body: JSON.stringify({ area: 'crm', groups: ['functions'], options: {} }),
         })
         const run = await waitForRun(origin, ((await response.json()) as PullRun).id)
 
@@ -220,18 +221,20 @@ describe('browser server', () => {
         const response = await fetch(`${origin}/api/pulls`, {
             method: 'POST',
             headers: jsonHeaders,
-            body: JSON.stringify({ area: 'crm', group: 'functions', options: {} }),
+            body: JSON.stringify({ area: 'crm', groups: ['functions'], options: {} }),
         })
         const run = await waitForRun(origin, ((await response.json()) as PullRun).id)
         const record = (await (
-            await fetch(`${origin}/api/pulls/changes?run=${run.changesId}`)
+            await fetch(`${origin}/api/pulls/changes?run=${run.id}`)
         ).json()) as PullChangeRecord
 
-        expect(record).toMatchObject({ id: run.changesId, source: 'browser', command: 'z-crm:functions:pull' })
+        expect(record).toMatchObject({ id: run.id, source: 'browser', command: 'z-crm:functions:pull' })
         expect(record.changes).toEqual([
             {
                 group: 'functions',
                 label: 'Functions',
+                status: 'done',
+                errors: [],
                 added: [
                     { name: 'first', path: 'zoho-crm/functions/first/first.metadata.json' },
                     { name: 'second', path: 'zoho-crm/functions/second/second.metadata.json' },
@@ -245,6 +248,49 @@ describe('browser server', () => {
         expect((await fetch(`${origin}/api/pulls/changes?run=missing`)).status).toBe(404)
     })
 
+    test('pulls several groups as one run with one record and one log id', async () => {
+        const { origin } = await startProject((request) => {
+            const { pathname } = new URL(request.url)
+
+            if (pathname.endsWith('/settings/functions')) {
+                return Response.json({ functions: twoFunctions, info: { more_records: false } })
+            }
+
+            return pathname.includes('/settings/functions/')
+                ? Response.json({ functions: [{ script: '' }] })
+                : Response.json({ code: 'NO_PERMISSION', message: 'permission denied' }, { status: 403 })
+        })
+
+        const response = await fetch(`${origin}/api/pulls`, {
+            method: 'POST',
+            headers: jsonHeaders,
+            body: JSON.stringify({ area: 'crm', groups: ['webhooks', 'functions'], options: {} }),
+        })
+        const run = await waitForRun(origin, ((await response.json()) as PullRun).id)
+        const records = (await (await fetch(`${origin}/api/pulls/changes`)).json()) as PullChangeRecord[]
+        const log = (await (await fetch(`${origin}/api/logs?run=${run.id}`)).json()) as LogPage
+
+        expect(run).toMatchObject({ status: 'partial', command: 'Pull webhooks, functions', pendingGroups: [] })
+        expect(records).toHaveLength(1)
+        expect(records[0]).toMatchObject({
+            id: run.id,
+            status: 'partial',
+            groups: ['webhooks', 'functions'],
+            changes: [
+                {
+                    group: 'webhooks',
+                    status: 'failed',
+                    errors: [{ name: null, message: 'permission denied (NO_PERMISSION)' }],
+                },
+                { group: 'functions', status: 'done', errors: [] },
+            ],
+        })
+        expect(new Set(log.entries.map(({ command }) => command))).toEqual(
+            new Set(['z-crm:webhooks:pull', 'z-crm:functions:pull'])
+        )
+        expect(log.entries.filter(({ level }) => level === 'error')).toHaveLength(1)
+    })
+
     test('refuses a second pull while one is running', async () => {
         const { origin } = await startProject((request) =>
             new URL(request.url).pathname.endsWith('/settings/functions')
@@ -255,7 +301,7 @@ describe('browser server', () => {
             fetch(`${origin}/api/pulls`, {
                 method: 'POST',
                 headers: jsonHeaders,
-                body: JSON.stringify({ area: 'crm', group: 'functions', options: {} }),
+                body: JSON.stringify({ area: 'crm', groups: ['functions'], options: {} }),
             })
 
         const first = await pull()
@@ -271,7 +317,7 @@ describe('browser server', () => {
         const response = await fetch(`${origin}/api/pulls`, {
             method: 'POST',
             headers: jsonHeaders,
-            body: JSON.stringify({ area: 'crm', group: 'functions', options: {} }),
+            body: JSON.stringify({ area: 'crm', groups: ['functions'], options: {} }),
         })
         const run = await waitForRun(origin, ((await response.json()) as PullRun).id)
 
@@ -289,7 +335,7 @@ describe('browser server', () => {
         const response = await fetch(`${origin}/api/pulls`, {
             method: 'POST',
             headers: jsonHeaders,
-            body: JSON.stringify({ area: 'crm', group: 'functions', options: {} }),
+            body: JSON.stringify({ area: 'crm', groups: ['functions'], options: {} }),
         })
         const run = await waitForRun(origin, ((await response.json()) as PullRun).id)
 
@@ -302,7 +348,7 @@ describe('browser server', () => {
         const response = await fetch(`${origin}/api/pulls`, {
             method: 'POST',
             headers: jsonHeaders,
-            body: JSON.stringify({ area: 'crm', group: 'fields', options: { module: '../Leads' } }),
+            body: JSON.stringify({ area: 'crm', groups: ['fields'], options: { module: '../Leads' } }),
         })
         const run = await waitForRun(origin, ((await response.json()) as PullRun).id)
 
@@ -320,7 +366,7 @@ describe('browser server', () => {
         const response = await fetch(`${origin}/api/pulls`, {
             method: 'POST',
             headers: jsonHeaders,
-            body: JSON.stringify({ area: 'crm', group: 'functions', options: { id: twoFunctions[1]!.id } }),
+            body: JSON.stringify({ area: 'crm', groups: ['functions'], options: { id: twoFunctions[1]!.id } }),
         })
         const run = await waitForRun(origin, ((await response.json()) as PullRun).id)
 
@@ -334,7 +380,7 @@ describe('browser server', () => {
         const response = await fetch(`${origin}/api/pulls`, {
             method: 'POST',
             headers: jsonHeaders,
-            body: JSON.stringify({ area: 'crm', group: 'nothing', options: {} }),
+            body: JSON.stringify({ area: 'crm', groups: ['nothing'], options: {} }),
         })
 
         expect(response.status).toBe(404)
@@ -356,7 +402,7 @@ describe('browser server', () => {
         const response = await fetch(`${origin}/api/pulls`, {
             method: 'POST',
             headers: { ...jsonHeaders, Origin: 'https://evil.example' },
-            body: JSON.stringify({ area: 'crm', group: 'functions', options: {} }),
+            body: JSON.stringify({ area: 'crm', groups: ['functions'], options: {} }),
         })
 
         expect(response.status).toBe(403)
@@ -376,7 +422,7 @@ describe('browser server', () => {
         const response = await fetch(`${origin}/api/pulls`, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify({ area: 'crm', group: 'functions', options: {} }),
+            body: JSON.stringify({ area: 'crm', groups: ['functions'], options: {} }),
         })
 
         expect(response.status).toBe(415)

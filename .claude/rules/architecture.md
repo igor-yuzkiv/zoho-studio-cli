@@ -16,7 +16,7 @@ packages/
       config.ts     # names and path resolvers shared by every area: .zoho-studio/, src/, logs/
       settings/     # project settings: types, defaults, loading, and storage
       credentials/  # profiles and tokens kept in ~/.zoho-studio
-      logger/       # pino logger, createCommandLogger per command
+      logger/       # pino logger into daily files, what it keeps of an error, the run its lines belong to
       utils/        # standalone helpers, exposed through index.ts
       artifacts/    # reading and writing pulled artifacts under src/
       pull/         # shared pull progress and result types

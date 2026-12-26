@@ -66,10 +66,17 @@ Every value in the file is **yours**: you fill it in, the CLI only reads it.
 in another region needs both changed to its domain — for Europe, `https://accounts.zoho.eu` and
 `https://www.zohoapis.eu`; likewise `.in`, `.com.au`, `.jp`, `.ca`, `.com.cn`.
 
-`logs.file` is where every command writes its log, relative to the project root, and its folder is
-created on the first line written. The default is `logs/zoho-studio-cli.log`, and the `logs/`
-folder `init` creates carries a `.gitignore` that keeps `*.log` out of git. Point this somewhere
-else and that no longer applies — add the new path to your `.gitignore` yourself.
+`logs.file` names the log, relative to the project root. The CLI writes one file per day and puts the local date before the extension: with the default `logs/zoho-studio-cli.log`, the lines of December 26, 2026 go to `logs/zoho-studio-cli-2026-12-26.log`. The folder is created on the first line written. With the first line a command writes, files older than 14 days are deleted; the number is fixed.
+
+The log holds the progress of every pull and preset, and the error of any command that fails inside a project. Each line is a JSON object with these levels:
+
+- `error` — a command or one of its items failed;
+- `warn` — Zoho refused something it does not support (`NOT_SUPPORTED`), or a pull finished without some of its items;
+- `info` — a start, a count, a finish.
+
+`runId` is the same on every line of one run — one command, one preset with all its steps, or one pull from the browser page — and is also the name of the run's record in `logs/pulls/`. Of a failed request the log keeps the method, the address without query values, the status, and Zoho's code and message. Tokens, cookies, request bodies and the arguments of a function you run are never logged.
+
+The `logs/` folder `init` creates carries a `.gitignore` that keeps `*.log` out of git. Point `logs.file` somewhere else and that no longer applies — add the new path to your `.gitignore` yourself.
 
 `auth.scopes` is the permission list [`zoho-studio login`](login.md) asks Zoho for, and
 the same list appears on the consent screen. Trim it to what you actually use — a scope the CLI

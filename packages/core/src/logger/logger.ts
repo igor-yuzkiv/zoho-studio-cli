@@ -6,6 +6,7 @@ import pino, { type Logger } from 'pino'
 import { defaultProjectSettings, getProjectSettings } from '../settings'
 import { redactSecrets, serializeLogError } from './log-error.utils'
 import { removeOldLogFiles, resolveDailyLogFilePath } from './log-file.utils'
+import { getCurrentRun } from './run-context.utils'
 
 // Until a command resolves its project, the default location relative to the current folder is the
 // best guess available.
@@ -34,6 +35,11 @@ function appendLogLine(line: string): void {
 export const logger = pino(
     {
         level: 'debug',
+        mixin: () => {
+            const run = getCurrentRun()
+
+            return run ? { runId: run.id } : {}
+        },
         serializers: { err: serializeLogError },
         formatters: { log: serializeErrorFields },
     },

@@ -121,18 +121,23 @@ export type JsonBundle = Record<string, unknown>
 
 export type PullRequest = {
     area: AreaId
-    group: string
+    /** Pulled one after another, as one run. */
+    groups: string[]
     options: Partial<Record<PullOptionName, string>>
 }
 
 export type PullRunStatus = 'running' | 'done' | 'partial' | 'failed'
 
 export type PullRun = {
+    /** Also the id of the change record the run saves and the `run` filter of `GET /api/logs`. */
     id: string
     area: AreaId
-    group: string
+    groups: string[]
     command: string
     status: PullRunStatus
+    /** Labels of the groups still to come. */
+    pendingGroups: string[]
+    /** Items of the group being pulled, like `completed`. */
     total: number
     completed: number
     currentItem: string | null
@@ -141,8 +146,6 @@ export type PullRun = {
     finishedAt: string | null
     /** The pull failed because the project has no usable tokens; logging in again should fix it. */
     authRequired: boolean
-    /** Id of the change record the run saved, for `GET /api/pulls/changes?run=<id>`; null until the run finishes. */
-    changesId: string | null
 }
 
 export type LoginState =
@@ -224,7 +227,8 @@ export type { ApiDocsServiceSummary, ApiOperationCard, ApiOperationEntry, ApiOpe
 export type {
     PullChangeItem,
     PullChangeRecord,
-    PullChangeSource,
     PullChangeStatus,
     PullGroupChanges,
+    PullGroupError,
+    PullGroupStatus,
 } from '@zoho-studio/core'

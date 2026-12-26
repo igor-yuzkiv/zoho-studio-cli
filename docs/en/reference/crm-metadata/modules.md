@@ -56,6 +56,5 @@ arrives.
 
 ## Logs
 
-The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), `logs/zoho-studio-cli.log` by
-default, created on the first line written. `z-crm:modules:pull` records the start of the run, how many
-modules were found, and the final count. Tokens and authorization headers are never logged.
+The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), one file per day, `logs/zoho-studio-cli-<YYYY-MM-DD>.log` by default, created on the first line written. `z-crm:modules:pull` records the start of the run, how many
+modules were found, and the final count. Tokens, cookies and request bodies are never logged.

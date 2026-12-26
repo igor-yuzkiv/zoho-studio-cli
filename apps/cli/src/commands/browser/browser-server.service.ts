@@ -2,7 +2,7 @@ import { basename, resolve } from 'node:path'
 
 import { resolveWorkspaceOrganizationPath, resolveWorkspaceDataPath } from '@zoho-studio/core'
 import { addProfile, listProfiles, readConnection } from '@zoho-studio/core'
-import { getProjectSettings, listPullChangeRecords, readPullChangeRecord } from '@zoho-studio/core'
+import { createCommandLogger, getProjectSettings, listPullChangeRecords, readPullChangeRecord } from '@zoho-studio/core'
 import {
     apiDocsServices,
     findApiOperations,
@@ -127,14 +127,19 @@ export function startBrowserServer({
                 GET: () => Response.json(pullRunner.recentRuns),
                 POST: async (request) => {
                     const pullRequest = (await request.json()) as PullRequest
-                    const group = findArtifactGroup(pullRequest.area, pullRequest.group)
+                    const groups = pullRequest.groups.map((id) => findArtifactGroup(pullRequest.area, id))
+                    const unknownIndex = groups.findIndex((group) => !group)
 
-                    if (!group) {
-                        return apiError(`Unknown group ${pullRequest.area}/${pullRequest.group}`, 404)
+                    if (groups.length === 0) {
+                        return apiError('A pull needs at least one group.', 400)
+                    }
+
+                    if (unknownIndex !== -1) {
+                        return apiError(`Unknown group ${pullRequest.area}/${pullRequest.groups[unknownIndex]}`, 404)
                     }
 
                     try {
-                        return Response.json(pullRunner.start(group, pullRequest.options ?? {}), { status: 202 })
+                        return Response.json(pullRunner.start(groups.filter((group) => group !== undefined), pullRequest.options ?? {}), { status: 202 })
                     } catch (error) {
                         if (error instanceof PullBusyError) {
                             return apiError(error.message, 409)
@@ -327,7 +332,12 @@ export function startBrowserServer({
             return asset ? new Response(asset) : new Response('Not found', { status: 404 })
         },
 
-        error: (error) => apiError(error.message, 400),
+        error: async (error) => {
+            const logger = await createCommandLogger('browser').catch(() => null)
+            logger?.error({ err: error }, 'A request of the page failed')
+
+            return apiError(error.message, 400)
+        },
     })
 
     // Widgets started with their `run` command outlive this process unless stopped on the way out.

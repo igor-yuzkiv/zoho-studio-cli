@@ -15,7 +15,7 @@ Pulling layouts |████████████████████| 4
 Modules processed: 42
 Layouts saved: 47
 Modules failed: 1
-  - Ghost_Module: Request failed with status code 400
+  - Ghost_Module: The value provided to the param is Invalid (INVALID_MODULE)
 ```
 
 **Run [`zoho-studio z-crm:modules:pull`](modules.md) first.** The list of modules to walk comes from the local modules folder, so a module new in Zoho gets its layouts only after `z-crm:modules:pull` has saved it.

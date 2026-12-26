@@ -74,4 +74,4 @@ The blueprint state of a single record, the process a record is in right now, is
 
 ## Logs
 
-The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), `logs/zoho-studio-cli.log` by default. `z-crm:blueprints:pull` records the start of the run, how many blueprints were found, the final counts, and every failure with its stack trace.
+The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), one file per day, `logs/zoho-studio-cli-<YYYY-MM-DD>.log` by default. `z-crm:blueprints:pull` records the start of the run, how many blueprints were found, the final counts, and every failure with its stack trace.

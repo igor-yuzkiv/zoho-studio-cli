@@ -1,7 +1,7 @@
 import { mkdir, utimes, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
-import { defaultProjectSettings } from '@zoho-studio/core'
+import { defaultProjectSettings, resolveDailyLogFilePath } from '@zoho-studio/core'
 
 /**
  * A project with fictional data in the shapes pulls write: every CRM group except profiles, which
@@ -43,8 +43,28 @@ const pullRecords = [
         status: 'partial',
         startedAt: '2026-12-02T10:00:00.000Z',
         finishedAt: '2026-12-02T10:00:09.000Z',
-        changes: [{ group: 'static-resources', label: 'Static resources', added: [], changed: [], removed: [] }],
+        changes: [
+            {
+                group: 'static-resources',
+                label: 'Static resources',
+                status: 'partial',
+                errors: [{ name: 'helpers (Upload)', message: 'Invalid URL' }],
+                added: [],
+                changed: [],
+                removed: [],
+            },
+        ],
     },
+]
+
+const logLine = (level: number, command: string, msg: string, fields: Record<string, unknown> = {}) =>
+    JSON.stringify({ level, time: Date.now(), pid: 1, hostname: 'fixture', command, msg, ...fields })
+
+/** Two runs: the recorded static resources pull, and a deploy that failed. */
+const logLines = [
+    logLine(30, 'z-crm:static-resources:pull', 'Starting static resources pull', { runId: pullRecords[1]!.id }),
+    logLine(40, 'z-crm:static-resources:pull', 'Static resources pull finished', { runId: pullRecords[1]!.id }),
+    logLine(50, 'z-crm:functions:deploy', 'Command failed', { runId: 'deploy', err: { message: 'compile error' } }),
 ]
 
 const module = (apiName: string, id: string) => ({ api_name: apiName, id })
@@ -300,6 +320,10 @@ export async function writeFixtureProject(projectPath: string): Promise<void> {
     await utimes(join(projectPath, stalePulledFile), monthAgo, monthAgo)
 
     await mkdir(join(projectPath, 'logs/pulls'), { recursive: true })
+    await writeFile(
+        resolveDailyLogFilePath(join(projectPath, defaultProjectSettings.logs.file)),
+        `${logLines.join('\n')}\n`
+    )
     for (const record of pullRecords) {
         await writeFile(join(projectPath, 'logs/pulls', `${record.id}.json`), JSON.stringify(record, null, 4))
     }

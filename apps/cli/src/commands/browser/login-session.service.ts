@@ -1,4 +1,5 @@
 import { login } from '@zoho-studio/auth'
+import { createCommandLogger } from '@zoho-studio/core'
 import { pullOrganization } from '@zoho-studio/zoho-crm/organization'
 
 import type { LoginRequest, LoginState } from './browser.types'
@@ -59,6 +60,7 @@ export class LoginSession {
 
             this.publish({ status: 'done', profile: result.profile, warning, organizationError })
         } catch (error) {
+            await logLoginError(error, 'Login from the page failed')
             this.publish({ status: 'failed', message: error instanceof Error ? error.message : String(error) })
         }
     }
@@ -79,6 +81,14 @@ async function refreshOrganization(): Promise<string | null> {
 
         return null
     } catch (error) {
+        await logLoginError(error, 'Failed to read the organization after the login')
+
         return error instanceof Error ? error.message : String(error)
     }
+}
+
+async function logLoginError(error: unknown, message: string): Promise<void> {
+    const logger = await createCommandLogger('browser').catch(() => null)
+
+    logger?.error({ err: error }, message)
 }

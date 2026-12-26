@@ -13,8 +13,8 @@ my-crm/
   src/zoho-crm/functions/  functions you develop locally
   src/zoho-crm/widgets/    widgets you develop and test locally
   migrations/zoho-crm/     migration files you write
-  logs/                    the log of every command
-    pulls/                 what each pull added, changed and removed
+  logs/                    the log of the CLI, one file per day
+    pulls/                 what each run pulled: added, changed, removed, failed
     zoho-crm/widgets/      widget test results and their HTML report
   scripts/                 scripts you write, including the migrate script
   .claude/skills/          a Claude Code skill for testing widgets
@@ -40,7 +40,7 @@ The full description is in the [settings reference](../reference/project/setting
 
 `init` makes the project a git repository, without a first commit, and prepares what goes into it:
 
-- **kept out:** `settings.json`, `org.json`, `migrations.json`, the logs, `node_modules`, widget test results, `data/.removed/`;
+- **kept out:** `settings.json`, `org.json`, `migrations.json`, the logs and the records of pulls, `node_modules`, widget test results, `data/.removed/`;
 - **meant to be committed:** `data/`, `src/`, `migrations/`, `scripts/`, `widgets/`, `.claude/`, `package.json`, `tsconfig.json`.
 
 Credentials are not in the project at all — they are in `~/.zoho-studio`.
