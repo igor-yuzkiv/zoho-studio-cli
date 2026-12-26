@@ -13,8 +13,8 @@ my-crm/
   src/zoho-crm/functions/  functions you develop locally
   src/zoho-crm/widgets/    widgets you develop and test locally
   migrations/zoho-crm/     migration files you write
-  logs/                    the log of every command
-    pulls/                 що кожен pull додав, змінив і видалив
+  logs/                    лог CLI, окремий файл на кожен день
+    pulls/                 що завантажив кожен запуск: додане, змінене, видалене, помилки
     zoho-crm/widgets/      результати тестів віджетів і їхній HTML-звіт
   scripts/                 scripts you write, including the migrate script
   .claude/skills/          a Claude Code skill for testing widgets
@@ -40,7 +40,7 @@ my-crm/
 
 `init` робить проєкт git-репозиторієм, без першого коміту, і готує те, що в нього потрапляє:
 
-- **не потрапляють:** `settings.json`, `org.json`, `migrations.json`, логи, `node_modules`, результати тестів віджетів, `data/.removed/`;
+- **не потрапляють:** `settings.json`, `org.json`, `migrations.json`, логи й записи pull, `node_modules`, результати тестів віджетів, `data/.removed/`;
 - **призначені для коміту:** `data/`, `src/`, `migrations/`, `scripts/`, `widgets/`, `.claude/`, `package.json`, `tsconfig.json`.
 
 Облікових даних у проєкті немає взагалі — вони в `~/.zoho-studio`.

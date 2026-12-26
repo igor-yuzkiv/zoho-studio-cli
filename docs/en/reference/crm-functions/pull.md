@@ -58,10 +58,9 @@ API limits, so a large project takes a while.
 
 ## Logs
 
-The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), `logs/zoho-studio-cli.log` by
-default, created on the first line written — a command that logs nothing leaves no file behind. `z-crm:functions:pull` records the start of the run, how many functions were found,
+The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), one file per day, `logs/zoho-studio-cli-<YYYY-MM-DD>.log` by default, created on the first line written — a command that logs nothing leaves no file behind. `z-crm:functions:pull` records the start of the run, how many functions were found,
 the final counts, and every failure with its stack trace. Individual successful functions are not
 logged — the progress bar already shows them.
 
 The terminal keeps the progress bar, the summary, and short error messages; the detail stays in the
-log file. Tokens and authorization headers are never logged.
+log file. Tokens, cookies and request bodies are never logged.

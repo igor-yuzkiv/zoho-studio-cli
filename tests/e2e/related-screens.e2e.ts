@@ -133,9 +133,10 @@ test.describe('module pull tab', () => {
                 json: {
                     id: 'run-1',
                     area: 'crm',
-                    group: 'fields',
+                    groups: ['fields'],
                     command: 'z-crm:fields:pull --module=Leads',
                     status: 'running',
+                    pendingGroups: [],
                     total: 0,
                     completed: 0,
                     currentItem: null,
@@ -143,7 +144,6 @@ test.describe('module pull tab', () => {
                     startedAt: new Date().toISOString(),
                     finishedAt: null,
                     authRequired: false,
-                    changesId: null,
                 },
             })
         })
@@ -160,6 +160,10 @@ test.describe('module pull tab', () => {
         await expect(page.getByTestId('module-pull-commands')).toContainText('z-crm:blueprints:pull --module=Leads')
 
         await tab.getByRole('button', { name: 'Pull selected for Leads' }).click()
-        await expect.poll(() => requested[0]).toEqual({ area: 'crm', group: 'fields', options: { module: 'Leads' } })
+        await expect.poll(() => requested[0]).toEqual({
+            area: 'crm',
+            groups: ['fields', 'layouts', 'blueprints'],
+            options: { module: 'Leads' },
+        })
     })
 })

@@ -81,7 +81,7 @@ Workflow rules failed: 1
 
 ## Логи
 
-CLI пише структуровані JSON-логи в [`logs.file`](../project/settings.md), типово `logs/zoho-studio-cli.log`.
+CLI пише структуровані JSON-логи в [`logs.file`](../project/settings.md), окремий файл на кожен день, типово `logs/zoho-studio-cli-<YYYY-MM-DD>.log`.
 `z-crm:workflows:pull` фіксує початок запуску, скільки правил знайдено, підсумкові кількості
 та кожен збій зі стеком викликів. Окремі успішні правила не потрапляють у лог — їх уже показує
 індикатор прогресу.

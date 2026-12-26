@@ -5,6 +5,7 @@ import { neverPulledGroup } from './support/fixture-project'
 const screens: { route: string; name: string; shows: string }[] = [
     { route: '/', name: 'home', shows: 'Acme Corp' },
     { route: '/pulls', name: 'pull-history', shows: 'z-crm:static-resources:pull' },
+    { route: '/logs', name: 'logs', shows: 'Command failed' },
     { route: '/crm/functions', name: 'functions', shows: 'send_welcome' },
     { route: '/crm/modules', name: 'modules', shows: 'Lead Status' },
     { route: '/crm/workflows', name: 'workflows', shows: 'New lead welcome' },

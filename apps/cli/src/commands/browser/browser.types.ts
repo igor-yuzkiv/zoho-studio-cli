@@ -121,18 +121,23 @@ export type JsonBundle = Record<string, unknown>
 
 export type PullRequest = {
     area: AreaId
-    group: string
+    /** Pulled one after another, as one run. */
+    groups: string[]
     options: Partial<Record<PullOptionName, string>>
 }
 
 export type PullRunStatus = 'running' | 'done' | 'partial' | 'failed'
 
 export type PullRun = {
+    /** Also the id of the change record the run saves and the `run` filter of `GET /api/logs`. */
     id: string
     area: AreaId
-    group: string
+    groups: string[]
     command: string
     status: PullRunStatus
+    /** Labels of the groups still to come. */
+    pendingGroups: string[]
+    /** Items of the group being pulled, like `completed`. */
     total: number
     completed: number
     currentItem: string | null
@@ -141,8 +146,6 @@ export type PullRun = {
     finishedAt: string | null
     /** The pull failed because the project has no usable tokens; logging in again should fix it. */
     authRequired: boolean
-    /** Id of the change record the run saved, for `GET /api/pulls/changes?run=<id>`; null until the run finishes. */
-    changesId: string | null
 }
 
 export type LoginState =
@@ -163,22 +166,27 @@ export type ServerEvent = { type: 'pull'; run: PullRun } | { type: 'login'; stat
 export type LogLevel = 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal'
 
 export type LogEntry = {
-    /** Line number in the log file, from 0; unique, so the page can key entries by it. */
-    line: number
+    /** The day of the log file and the line in it, `2026-12-26:14`; unique across the files. */
+    id: string
     time: string | null
     level: LogLevel
     command: string | null
+    /** The run that wrote the line, the id of its pull record; null for a line written outside a run. */
+    runId: string | null
     message: string
     /** Every other field of the pino line. */
     details: Record<string, unknown>
 }
 
 export type LogPage = {
+    /** The newest daily file. */
     filePath: string
     /** Newest first. */
     entries: LogEntry[]
-    /** Pass as `before` to read the next, older page; null when the file has nothing older. */
-    nextCursor: number | null
+    /** Pass as `before` to read the next, older page; null when nothing older matches. */
+    nextCursor: string | null
+    /** Every command the log mentions, on the first page only; null on the later ones. */
+    commands: string[] | null
 }
 
 export type ApiError = { error: string }
@@ -219,7 +227,8 @@ export type { ApiDocsServiceSummary, ApiOperationCard, ApiOperationEntry, ApiOpe
 export type {
     PullChangeItem,
     PullChangeRecord,
-    PullChangeSource,
     PullChangeStatus,
     PullGroupChanges,
+    PullGroupError,
+    PullGroupStatus,
 } from '@zoho-studio/core'

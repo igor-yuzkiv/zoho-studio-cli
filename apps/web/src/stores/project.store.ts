@@ -14,14 +14,13 @@ import type {
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import { api, ApiRequestError, subscribeToServerEvents } from '@web/api/api.client'
+import { api, subscribeToServerEvents } from '@web/api/api.client'
 import { createArtifactLookup, gitStatusByArtifact, groupGitChanges } from '@web/utils/git-changes'
 
 export const areaLabels: Record<AreaId, string> = {
     crm: 'Zoho CRM',
 }
 
-type QueuedPull = { group: ArtifactGroupSummary; options: Partial<Record<PullOptionName, string>> }
 
 export const useProjectStore = defineStore('project', () => {
     const project = ref<ProjectInfo | null>(null)
@@ -30,7 +29,6 @@ export const useProjectStore = defineStore('project', () => {
     const loadError = ref<string | null>(null)
     /** Bumped after every finished pull, so open views know to reload their files. */
     const dataVersion = ref(0)
-    const pendingPulls = ref<QueuedPull[]>([])
     const loginState = ref<LoginState>({ status: 'idle' })
 
     const docsServices = ref<ApiDocsServiceSummary[]>([])
@@ -110,42 +108,22 @@ export const useProjectStore = defineStore('project', () => {
     }
 
     async function startPull(group: ArtifactGroupSummary, options: Partial<Record<PullOptionName, string>> = {}) {
-        const run = await api.startPull({ area: group.area, group: group.id, options })
-        upsertRun(run)
-
-        return run
+        return startPullSequence([group], options)
     }
 
-    async function startPullAll(area: AreaId) {
-        await startPullSequence(groups.value.filter((group) => group.area === area))
-    }
-
-    /** The server runs one pull at a time, so the groups are queued here and started run by run. */
+    /** The server pulls the groups one after another as one run, with one record in Pull history. */
     async function startPullSequence(
         sequence: ArtifactGroupSummary[],
         options: Partial<Record<PullOptionName, string>> = {}
     ) {
-        pendingPulls.value = sequence.map((group) => ({ group, options }))
-        await startNextQueuedPull()
-    }
+        const run = await api.startPull({
+            area: sequence[0]!.area,
+            groups: sequence.map((group) => group.id),
+            options,
+        })
+        upsertRun(run)
 
-    /** Started from a finished run; a group the server refused stays first in the queue for the next one. */
-    async function startNextQueuedPull() {
-        const next = pendingPulls.value[0]
-
-        if (!next || currentRun.value) {
-            return
-        }
-
-        try {
-            await startPull(next.group, next.options)
-            pendingPulls.value.shift()
-        } catch (error) {
-            if (!(error instanceof ApiRequestError && error.status === 409)) {
-                pendingPulls.value = []
-                throw error
-            }
-        }
+        return run
     }
 
     function upsertRun(run: PullRun) {
@@ -190,9 +168,6 @@ export const useProjectStore = defineStore('project', () => {
                 if (artifactIndex.value) await loadArtifactIndex()
                 await loadPullRecords()
                 await loadGit()
-                await startNextQueuedPull().catch((error) => {
-                    loadError.value = error instanceof Error ? error.message : String(error)
-                })
             }
         })
     }
@@ -203,7 +178,6 @@ export const useProjectStore = defineStore('project', () => {
         runs,
         loadError,
         dataVersion,
-        pendingPulls,
         loginState,
         docsServices,
         widgetCount,
@@ -222,7 +196,6 @@ export const useProjectStore = defineStore('project', () => {
         listen,
         findGroup,
         startPull,
-        startPullAll,
         startPullSequence,
         startLogin,
     }

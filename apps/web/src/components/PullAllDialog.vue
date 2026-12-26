@@ -90,7 +90,7 @@ async function start() {
                 <header class="px-5 pt-[18px] pb-2">
                     <h2 id="pull-all-title" class="text-[17px] font-semibold">Pull all CRM</h2>
                     <p class="text-[13px] text-muted">
-                        Each checked group runs its pull in turn; every run is recorded in Pull history.
+                        The checked groups are pulled one after another and recorded in Pull history as one run.
                     </p>
                 </header>
 

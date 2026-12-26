@@ -84,9 +84,10 @@ test.describe('quick actions', () => {
                 json: {
                     id: 'run-1',
                     area: 'crm',
-                    group: 'functions',
+                    groups: ['functions'],
                     command: 'z-crm:functions:pull --id=1000000000000001001',
                     status: 'running',
+                    pendingGroups: [],
                     total: 0,
                     completed: 0,
                     currentItem: null,
@@ -94,7 +95,6 @@ test.describe('quick actions', () => {
                     startedAt: new Date().toISOString(),
                     finishedAt: null,
                     authRequired: false,
-                    changesId: null,
                 },
             })
         })
@@ -104,7 +104,7 @@ test.describe('quick actions', () => {
         await page.getByRole('menuitem', { name: 'Pull this artifact' }).click()
 
         await expect(page.getByRole('status')).toContainText('--id=1000000000000001001')
-        expect(requested).toEqual({ area: 'crm', group: 'functions', options: { id: '1000000000000001001' } })
+        expect(requested).toEqual({ area: 'crm', groups: ['functions'], options: { id: '1000000000000001001' } })
     })
 
     test('no action appears twice on a screen', async ({ page }) => {

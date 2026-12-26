@@ -1,7 +1,7 @@
 import { confirm, input, search, select } from '@inquirer/prompts'
 import { Command, Option } from 'commander'
 
-import { getProjectSettings } from '@zoho-studio/core'
+import { createCommandLogger, getProjectSettings } from '@zoho-studio/core'
 import {
     functionRunOrigins,
     listRunnableFunctions,
@@ -61,7 +61,12 @@ export const runFunctionCommand = new Command('z-crm:functions:run')
 
         console.log(JSON.stringify(result, null, 4))
 
-        if (result.functions?.[0]?.status !== 'success') {
+        const status = result.functions?.[0]?.status
+
+        if (status !== 'success') {
+            // Zoho's answer can hold record data, so the terminal shows it and the log does not.
+            const logger = await createCommandLogger('z-crm:functions:run')
+            logger.error({ function: apiName, from: origin, status: status ?? null }, 'The function did not succeed')
             process.exitCode = 1
         }
     })

@@ -74,5 +74,5 @@ export async function pullSingleArtifact<T extends PulledRecord>(pull: SingleArt
     const fileName = await resolveSingleArtifactFileName(pull.projectPath, pull.segments, { name, id: record.id })
     await writeArtifactJson(pull.projectPath, [...pull.segments, fileName], record)
 
-    return { summary: [`Saved the ${pull.label} ${name}: ${fileName}`], failedCount: 0, removedPaths: [] }
+    return { summary: [`Saved the ${pull.label} ${name}: ${fileName}`], failures: [], removedPaths: [] }
 }

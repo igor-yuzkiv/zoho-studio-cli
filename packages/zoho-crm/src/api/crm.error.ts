@@ -19,3 +19,13 @@ export function describeRequestError(error: unknown): string {
 
     return error instanceof Error ? error.message : String(error)
 }
+
+/** A module without layouts or fields in the API answers this on every pull; nothing is broken. */
+const expectedRefusalCodes = ['NOT_SUPPORTED']
+
+/** The log level for an item a pull could not get. */
+export function pullFailureLevel(error: unknown): 'error' | 'warn' {
+    const code = (error as { response?: { data?: { code?: unknown } } } | null)?.response?.data?.code
+
+    return typeof code === 'string' && expectedRefusalCodes.includes(code) ? 'warn' : 'error'
+}

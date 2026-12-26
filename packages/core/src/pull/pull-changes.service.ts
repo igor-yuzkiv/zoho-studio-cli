@@ -2,13 +2,16 @@ import { readdir, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 
 import { resolveWorkspaceDataPath } from '../config'
+import { createRunContext, getCurrentRun, redactErrorText, runInContext, type RunContext } from '../logger'
 import { getProjectSettings } from '../settings'
-import { createPullChangeRecordId, savePullChangeRecord } from './pull-changes.store'
+import { savePullChangeRecord } from './pull-changes.store'
 import type {
     PullChangeItem,
     PullChangeRecord,
-    PullChangeSource,
+    PullChangeStatus,
     PullGroupChanges,
+    PullGroupError,
+    PullGroupStatus,
     TrackedArtifactGroup,
 } from './pull-changes.types'
 import type { PullResult } from './pull.types'
@@ -16,86 +19,85 @@ import type { PullResult } from './pull.types'
 /** Artifact path relative to `data/` → a fingerprint of its content. */
 type GroupSnapshot = Map<string, string>
 
+type GroupOutcome = { status: PullGroupStatus; errors: PullGroupError[] }
+
 export type TrackPullChangesOptions = {
     projectPath: string
-    source: PullChangeSource
-    command: string
-    groups: TrackedArtifactGroup[]
+    /** The pull is added to this run's record; `finishPullRun` closes the record. */
+    run: RunContext
+    group: TrackedArtifactGroup
 }
 
-export type TrackedPull =
-    | { record: PullChangeRecord | null; result: PullResult; error?: undefined }
-    | { record: PullChangeRecord | null; result?: undefined; error: unknown }
+export type TrackedPull = { result: PullResult; error?: undefined } | { result?: undefined; error: unknown }
+
+/** Kept beside the run rather than in it: most runs pull nothing and never have a record. */
+const openRecords = new WeakMap<RunContext, { projectPath: string; record: PullChangeRecord }>()
 
 /**
- * Runs a pull between two snapshots of its groups and saves what changed. A failed pull is
- * recorded too — it may have written part of its files — and its error is handed back, not thrown.
- * The record is a by-product: when a snapshot or the save fails, the pull still runs and its own
- * result or error comes back, with no record.
+ * Runs a pull between two snapshots of its group and adds what changed to the record of the run,
+ * which is saved after every pull: an interrupted preset keeps the groups it got through. A failed
+ * pull is recorded too — it may have written part of its files — and its error is handed back, not
+ * thrown. The record is a by-product: when a snapshot or the save fails, the pull still runs and its
+ * own result or error comes back.
  */
 export async function trackPullChanges(
-    { projectPath, source, command, groups }: TrackPullChangesOptions,
+    { projectPath, run, group }: TrackPullChangesOptions,
     pull: () => Promise<PullResult>
 ): Promise<TrackedPull> {
-    const startedAt = new Date()
-    const before = await snapshotArtifactGroups(projectPath, groups).catch(() => null)
+    const before = await snapshotArtifactGroup(projectPath, group).catch(() => null)
 
-    let result: PullResult | undefined
-    let error: unknown
+    let tracked: TrackedPull
 
     try {
-        result = await pull()
-    } catch (pullError) {
-        error = pullError
+        tracked = { result: await pull() }
+    } catch (error) {
+        tracked = { error }
     }
 
-    const record = before
-        ? await recordPullChanges(projectPath, groups, before, startedAt, source, command, result)
-        : null
+    if (before) {
+        await recordPull(projectPath, run, group, before, describeOutcome(tracked)).catch(() => {})
+    }
 
-    return result ? { record, result } : { record, error }
+    return tracked
 }
 
-async function recordPullChanges(
-    projectPath: string,
-    groups: TrackedArtifactGroup[],
-    before: GroupSnapshot[],
-    startedAt: Date,
-    source: PullChangeSource,
-    command: string,
-    result: PullResult | undefined
-): Promise<PullChangeRecord | null> {
-    try {
-        const after = await snapshotArtifactGroups(projectPath, groups)
-        const record: PullChangeRecord = {
-            id: createPullChangeRecordId(startedAt),
-            source,
-            command,
-            groups: groups.map((group) => group.id),
-            status: !result ? 'failed' : result.failedCount > 0 ? 'partial' : 'done',
-            startedAt: startedAt.toISOString(),
-            finishedAt: new Date().toISOString(),
-            changes: groups.map((group, index) => diffGroupSnapshots(group, before[index]!, after[index]!)),
-        }
+/**
+ * Gives the record its final status and returns it; null for a run that recorded no pull. An `error`
+ * means the run stopped before its end, even when every pull until then went well.
+ */
+export async function finishPullRun(run: RunContext, error?: unknown): Promise<PullChangeRecord | null> {
+    const open = openRecords.get(run)
 
-        await savePullChangeRecord(projectPath, record)
-
-        return record
-    } catch {
+    if (!open) {
         return null
     }
+
+    openRecords.delete(run)
+
+    const record = { ...open.record, status: resolveRunStatus(open.record, error) }
+
+    return savePullChangeRecord(open.projectPath, record).then(
+        () => record,
+        () => null
+    )
 }
 
-/** The CLI side of `trackPullChanges`: the project is the current one and the command is what was typed. */
+/**
+ * The CLI side of `trackPullChanges`: the project is the current one, and the run is the one the
+ * command belongs to. Called outside a run, as from a project script, the pull is a run of its own.
+ */
 export async function trackCliPullChanges(
     group: TrackedArtifactGroup,
     pull: () => Promise<PullResult>
 ): Promise<PullResult> {
     const { projectPath } = await getProjectSettings()
-    const tracked = await trackPullChanges(
-        { projectPath, source: 'cli', command: process.argv.slice(2).join(' '), groups: [group] },
-        pull
-    )
+    const currentRun = getCurrentRun()
+    const run = currentRun ?? createRunContext('cli', process.argv.slice(2).join(' '))
+    const tracked = await runInContext(run, () => trackPullChanges({ projectPath, run, group }, pull))
+
+    if (!currentRun) {
+        await finishPullRun(run)
+    }
 
     if (!tracked.result) {
         throw tracked.error
@@ -104,8 +106,49 @@ export async function trackCliPullChanges(
     return tracked.result
 }
 
-export function snapshotArtifactGroups(projectPath: string, groups: TrackedArtifactGroup[]): Promise<GroupSnapshot[]> {
-    return Promise.all(groups.map((group) => snapshotArtifactGroup(projectPath, group)))
+async function recordPull(
+    projectPath: string,
+    run: RunContext,
+    group: TrackedArtifactGroup,
+    before: GroupSnapshot,
+    outcome: GroupOutcome
+): Promise<void> {
+    const changes = diffGroupSnapshots(group, before, await snapshotArtifactGroup(projectPath, group))
+    const previous = openRecords.get(run)?.record
+    const record: PullChangeRecord = {
+        id: run.id,
+        source: run.source,
+        command: run.command,
+        groups: [...new Set([...(previous?.groups ?? []), group.id])],
+        status: 'unfinished',
+        startedAt: run.startedAt.toISOString(),
+        finishedAt: new Date().toISOString(),
+        changes: [...(previous?.changes ?? []), { ...changes, ...outcome }],
+    }
+
+    openRecords.set(run, { projectPath, record })
+    await savePullChangeRecord(projectPath, record)
+}
+
+function describeOutcome({ result, error }: TrackedPull): GroupOutcome {
+    if (!result) {
+        const message = error instanceof Error ? error.message : String(error)
+
+        return { status: 'failed', errors: [{ name: null, message: redactErrorText(message) }] }
+    }
+
+    return {
+        status: result.failures.length > 0 ? 'partial' : 'done',
+        errors: result.failures.map(({ name, message }) => ({ name, message: redactErrorText(message) })),
+    }
+}
+
+function resolveRunStatus({ changes }: PullChangeRecord, error: unknown): PullChangeStatus {
+    if (error !== undefined || changes.every(({ status }) => status === 'failed')) {
+        return 'failed'
+    }
+
+    return changes.every(({ status }) => status === 'done') ? 'done' : 'partial'
 }
 
 async function snapshotArtifactGroup(projectPath: string, group: TrackedArtifactGroup): Promise<GroupSnapshot> {

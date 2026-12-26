@@ -1,5 +1,7 @@
 import { Command } from 'commander'
 
+import { createCommandLogger } from '@zoho-studio/core'
+
 import { printOrganization, pullOrganization } from '@zoho-studio/zoho-crm/organization'
 
 import { login } from '@zoho-studio/auth'
@@ -49,6 +51,8 @@ async function reportOrganization(): Promise<void> {
     try {
         printOrganization(await pullOrganization())
     } catch (error) {
+        const logger = await createCommandLogger('login')
+        logger.error({ err: error }, 'Failed to read the organization after the login')
         console.log(
             `Could not read the organization: ${error instanceof Error ? error.message : String(error)}. ` +
                 'Run "zoho-studio z-crm:org:info" once the cause is fixed.'

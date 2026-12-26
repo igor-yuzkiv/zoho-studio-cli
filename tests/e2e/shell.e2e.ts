@@ -62,6 +62,7 @@ test.describe('breadcrumbs', () => {
         { route: '/widgets-lab', trail: ['Studio', 'Widgets Lab'] },
         { route: '/docs', trail: ['Studio', 'API docs', 'CRM'] },
         { route: '/pulls', trail: ['Studio', 'Pull history'] },
+        { route: '/logs', trail: ['Studio', 'Logs'] },
     ]
 
     for (const { route, trail } of cases) {
@@ -103,9 +104,10 @@ test.describe('header', () => {
                 json: {
                     id: 'run-1',
                     area: 'crm',
-                    group: 'webhooks',
+                    groups: ['webhooks'],
                     command: 'z-crm:webhooks:pull',
                     status: 'running',
+                    pendingGroups: [],
                     total: 0,
                     completed: 0,
                     currentItem: null,
@@ -113,7 +115,6 @@ test.describe('header', () => {
                     startedAt: new Date().toISOString(),
                     finishedAt: null,
                     authRequired: false,
-                    changesId: null,
                 },
             })
         })
@@ -132,7 +133,7 @@ test.describe('header', () => {
         await dialog.getByRole('checkbox', { name: /All groups/ }).uncheck()
         await dialog.getByRole('checkbox', { name: /Webhooks/ }).check()
         await dialog.getByRole('button', { name: /Pull 1 group$/ }).click()
-        expect(requested).toEqual({ area: 'crm', group: 'webhooks', options: {} })
+        expect(requested).toEqual({ area: 'crm', groups: ['webhooks'], options: {} })
     })
 
     test('has no status bar', async ({ page }) => {

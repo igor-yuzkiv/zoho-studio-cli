@@ -132,7 +132,6 @@ Failures: 1
 
 ## Logs
 
-The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), `logs/zoho-studio-cli.log` by
-default. `z-crm:workflow-actions:pull` records the start of the run, how many actions were found across
+The CLI writes structured JSON logs to [`logs.file`](../project/settings.md), one file per day, `logs/zoho-studio-cli-<YYYY-MM-DD>.log` by default. `z-crm:workflow-actions:pull` records the start of the run, how many actions were found across
 how many types, the final counts, and every failure with its stack trace. Individual successful
 actions are not logged — the progress bar already shows them.

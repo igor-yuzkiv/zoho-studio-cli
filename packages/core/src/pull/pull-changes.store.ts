@@ -9,10 +9,6 @@ export const keptPullChangeRecordsCount = 50
 
 const recordExtension = '.json'
 
-export function createPullChangeRecordId(startedAt: Date): string {
-    return `${startedAt.toISOString().replace(/[:.]/g, '-')}-${crypto.randomUUID().slice(0, 8)}`
-}
-
 export async function savePullChangeRecord(projectPath: string, record: PullChangeRecord): Promise<void> {
     const directoryPath = resolvePullChangesPath(projectPath)
 

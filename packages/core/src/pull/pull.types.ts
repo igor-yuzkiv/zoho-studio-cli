@@ -9,11 +9,17 @@ export type PullProgress = {
     stop(): void
 }
 
+/** An item a pull could not get, and why. */
+export type PullFailure = {
+    name: string
+    message: string
+}
+
 export type PullResult = {
     /** The closing report, line by line, exactly as the CLI prints it. */
     summary: string[]
     /** Items that could not be pulled; the rest of the run still completed. */
-    failedCount: number
+    failures: PullFailure[]
     /** Files Zoho no longer has, moved into `data/.removed/`; paths relative to `data/`. */
     removedPaths: string[]
 }

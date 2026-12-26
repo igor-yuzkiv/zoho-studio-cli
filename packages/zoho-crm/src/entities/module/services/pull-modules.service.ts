@@ -13,6 +13,7 @@ import {
 } from '@zoho-studio/core'
 import { createCommandLogger } from '@zoho-studio/core'
 import type { PullProgress, PullResult } from '@zoho-studio/core'
+import { describeRequestError } from '../../../api'
 import { modulesDirName, zohoCrmDirName } from '../../../zoho-crm.config'
 
 import { getModulesListRequest } from '../api'
@@ -38,8 +39,7 @@ export async function pullModules(progress: PullProgress, options: PullModulesOp
     try {
         modules = await getModulesListRequest()
     } catch (error) {
-        logger.error({ err: error }, 'Failed to fetch the modules list')
-        throw error
+        throw new Error(describeRequestError(error), { cause: error })
     }
 
     logger.info({ total: modules.length }, 'Modules found')
@@ -75,7 +75,7 @@ export async function pullModules(progress: PullProgress, options: PullModulesOp
             `Metadata saved: ${modules.length}`,
             ...summarizeRemovedArtifacts(removedPaths),
         ],
-        failedCount: 0,
+        failures: [],
         removedPaths,
     }
 }
@@ -90,7 +90,7 @@ async function pullSingleModule(projectPath: string, id: string): Promise<PullRe
     try {
         module = (await getModulesListRequest()).find((candidate) => candidate.id === id)
     } catch (error) {
-        throw new Error(`Could not pull the module with id "${id}": ${error instanceof Error ? error.message : String(error)}`, {
+        throw new Error(`Could not pull the module with id "${id}": ${describeRequestError(error)}`, {
             cause: error,
         })
     }
@@ -101,7 +101,7 @@ async function pullSingleModule(projectPath: string, id: string): Promise<PullRe
 
     await writeArtifactJson(projectPath, moduleMetadataFilePath(module.api_name), module)
 
-    return { summary: [`Saved the metadata of the module ${module.api_name}`], failedCount: 0, removedPaths: [] }
+    return { summary: [`Saved the metadata of the module ${module.api_name}`], failures: [], removedPaths: [] }
 }
 
 /** A module Zoho no longer has takes its whole folder along — fields and layouts included. */

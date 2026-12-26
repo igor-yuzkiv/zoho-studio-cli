@@ -13,6 +13,7 @@ of calling the pulls one by one.
 
 ## Side effects
 
+- The pulls of a preset share one record in `logs/pulls/`, and its log lines one `runId`.
 - A step that fails stops the preset. A step with partial failures does not stop it, but the run
   exits non-zero.
 - Steps are checked before anything runs: a line that names no command, or calls `preset`, stops

@@ -18,7 +18,7 @@ status bar.
 - Top: the project card — organization name, project folder, data centre.
 - `Home`.
 - One section per area, with a coloured dot and an uppercase title. `Zoho CRM` comes first,
-  `Studio` (features of the tool itself: Widgets Lab, API docs, Pull history) after it. CRM artifacts
+  `Studio` (features of the tool itself: Widgets Lab, API docs, Pull history, Logs) after it. CRM artifacts
   and Studio features are never mixed in one section.
 - Inside `Zoho CRM`, items are grouped under small subgroup titles:
   - Data model — Modules (fields and layouts live inside a module), Global picklists
@@ -116,7 +116,7 @@ An error never looks like an empty list. An empty state says what to do next.
 
 ## Decisions
 
-- What the last pull changed comes from the server's own records of each pull (`logs/pulls/`), not
+- What the last pull changed comes from the server's own records of each run (`logs/pulls/`), not
   from the change reports in `changes/`.
 - The project card does not switch projects: one server serves one project.
 - With the sidebar collapsed, sub-items are reached from the menu that opens on hover.

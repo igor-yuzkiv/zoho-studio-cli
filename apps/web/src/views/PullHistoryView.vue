@@ -2,13 +2,13 @@
 import type { PullChangeRecord, PullGroupChanges } from '@cli/commands/browser/browser.types'
 import { History } from '@lucide/vue'
 import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import AppBadge from '@web/components/AppBadge.vue'
 import DetailHeader from '@web/components/DetailHeader.vue'
 import EmptyState from '@web/components/EmptyState.vue'
 import ExplorerItem from '@web/components/ExplorerItem.vue'
 import ListDetailLayout from '@web/components/ListDetailLayout.vue'
-import LogList from '@web/components/LogList.vue'
 import { useListSelection } from '@web/composables/useListSelection'
 import { useOpenArtifactName } from '@web/composables/useOpenArtifactName'
 import { useProjectStore } from '@web/stores/project.store'
@@ -27,7 +27,7 @@ type HistoryEntry = {
     log: string[] | null
 }
 
-type HistoryTab = 'changes' | 'log' | 'project-log'
+type HistoryTab = 'changes' | 'log'
 
 const projectStore = useProjectStore()
 const filter = ref('')
@@ -45,10 +45,13 @@ const entries = computed<HistoryEntry[]>(() => {
             changes: [],
             log: run.log,
         }))
-    const recorded = projectStore.pullRecords.map<HistoryEntry>((record) => ({
-        ...record,
-        log: projectStore.runs.find((run) => run.changesId === record.id)?.log ?? null,
-    }))
+    // A run saves its record after every group, so one still running already has a record.
+    const recorded = projectStore.pullRecords
+        .filter((record) => !running.some(({ id }) => id === record.id))
+        .map<HistoryEntry>((record) => ({
+            ...record,
+            log: projectStore.runs.find((run) => run.id === record.id)?.log ?? null,
+        }))
 
     return [...running, ...recorded]
 })
@@ -56,6 +59,11 @@ const visible = computed(() => entries.value.filter((entry) => matchesFilter(fil
 
 function hasChanges(group: PullGroupChanges) {
     return group.added.length + group.changed.length + group.removed.length > 0
+}
+
+/** A record of an earlier version has no status per group, so there an unchanged group says nothing. */
+function isWorthShowing(group: PullGroupChanges) {
+    return group.status !== undefined || hasChanges(group)
 }
 
 function changeCount(entry: HistoryEntry) {
@@ -71,13 +79,12 @@ const { selected, selectedKey, select, tab, tabs } = useListSelection<HistoryEnt
     (entry) => [
         { id: 'changes', label: 'Changes', count: entry ? changeCount(entry) : 0 },
         ...(entry?.log ? [{ id: 'log' as const, label: 'Log', count: entry.log.length }] : []),
-        { id: 'project-log', label: 'Project log' },
     ]
 )
 
 useOpenArtifactName(() => selected.value?.command ?? null)
 
-const statusTone = { running: 'accent', done: 'ok', partial: 'warn', failed: 'err' } as const
+const statusTone = { running: 'accent', done: 'ok', partial: 'warn', failed: 'err', unfinished: 'warn' } as const
 const changeKinds = [
     { key: 'added', label: 'Added', tone: 'text-ok' },
     { key: 'changed', label: 'Changed', tone: 'text-warn' },
@@ -113,15 +120,39 @@ const changeKinds = [
                         <AppBadge :tone="statusTone[selected.status]">{{ selected.status }}</AppBadge>
                         <AppBadge>{{ selected.source === 'cli' ? 'CLI' : 'page' }}</AppBadge>
                         <AppBadge>{{ new Date(selected.startedAt).toLocaleString('en') }}</AppBadge>
+                        <RouterLink
+                            :to="{ name: 'logs', query: { run: selected.id } }"
+                            class="text-xs text-accent hover:underline"
+                        >
+                            Show in Logs
+                        </RouterLink>
                     </template>
                 </DetailHeader>
                 <div class="px-5 py-4">
                     <template v-if="tab === 'changes'">
                         <p v-if="selected.status === 'running'" class="text-muted">The pull is still running.</p>
-                        <p v-else-if="!changeCount(selected)" class="text-muted">This pull changed nothing.</p>
-                        <section v-for="group in selected.changes.filter(hasChanges)" :key="group.group" class="mb-4">
-                            <h3 class="mb-1.5 font-semibold">{{ group.label }}</h3>
-                            <div class="home-card">
+                        <p v-else-if="!changeCount(selected)" class="mb-4 text-muted">This pull changed nothing.</p>
+                        <section
+                            v-for="(group, index) in selected.changes.filter(isWorthShowing)"
+                            :key="index"
+                            class="mb-4"
+                            data-testid="pulled-group"
+                        >
+                            <h3 class="mb-1.5 flex items-center gap-2 font-semibold">
+                                {{ group.label }}
+                                <AppBadge v-if="group.status" :tone="statusTone[group.status]">{{
+                                    group.status
+                                }}</AppBadge>
+                                <span v-if="!hasChanges(group)" class="text-xs font-normal text-faint">no changes</span>
+                            </h3>
+                            <div v-if="group.errors?.length" class="home-card mb-2">
+                                <div v-for="(error, errorIndex) in group.errors" :key="errorIndex" class="home-row">
+                                    <span class="w-16 shrink-0 text-xs text-err">Error</span>
+                                    <span v-if="error.name" class="shrink-0 font-medium">{{ error.name }}</span>
+                                    <span class="min-w-0 break-words text-muted">{{ error.message }}</span>
+                                </div>
+                            </div>
+                            <div v-if="hasChanges(group)" class="home-card">
                                 <template v-for="kind in changeKinds" :key="kind.key">
                                     <div v-for="item in group[kind.key]" :key="item.path" class="home-row">
                                         <span class="w-16 shrink-0 text-xs" :class="kind.tone">{{ kind.label }}</span>
@@ -135,10 +166,9 @@ const changeKinds = [
                         </section>
                     </template>
                     <pre
-                        v-else-if="tab === 'log'"
+                        v-else
                         class="home-card px-4 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap"
                         >{{ selected.log?.join('\n') }}</pre>
-                    <LogList v-else />
                 </div>
             </template>
             <EmptyState v-else title="No pull selected" />

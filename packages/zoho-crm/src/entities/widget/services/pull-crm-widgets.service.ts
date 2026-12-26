@@ -37,7 +37,6 @@ export async function pullCrmWidgets(progress: PullProgress, options: PullCrmWid
     try {
         fetchedWidgets = await getCrmWidgetsListRequest()
     } catch (error) {
-        logger.error({ err: error }, 'Failed to fetch the widgets list')
         throw new Error(describeRequestError(error), { cause: error })
     }
 
@@ -72,7 +71,7 @@ export async function pullCrmWidgets(progress: PullProgress, options: PullCrmWid
 
     return {
         summary: [`Widgets saved: ${widgets.length}`, ...summarizeRemovedArtifacts(removedPaths)],
-        failedCount: 0,
+        failures: [],
         removedPaths,
     }
 }
@@ -100,5 +99,5 @@ async function pullSingleCrmWidget(projectPath: string, id: string): Promise<Pul
     )
     await writeArtifactJson(projectPath, [...segments, fileName], widget)
 
-    return { summary: [`Saved the widget ${widget.name}: ${fileName}`], failedCount: 0, removedPaths: [] }
+    return { summary: [`Saved the widget ${widget.name}: ${fileName}`], failures: [], removedPaths: [] }
 }

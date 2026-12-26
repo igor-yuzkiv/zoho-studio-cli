@@ -20,7 +20,7 @@ site open in the same browser, or one addressed to another host name, is refused
 
 ## The window
 
-The sidebar on the left lists the project's groups under **Zoho CRM**, sorted into Data model, Automation, UI and Access, and the tool's own screens under **Studio**: Widgets Lab, API docs and Pull history. Groups that only make sense together are one item with sub-items: **Workflows** holds Rules and Actions, **Client scripts** holds Scripts and Static resources, and **API docs** holds one sub-item per service. Each item shows how many artifacts its group holds, or `not pulled` for a group that was never pulled. **Collapse** at the bottom leaves only the icons; hovering an icon shows its name and its sub-items. The page remembers a collapsed menu.
+The sidebar on the left lists the project's groups under **Zoho CRM**, sorted into Data model, Automation, UI and Access, and the tool's own screens under **Studio**: Widgets Lab, API docs, Pull history and Logs. Groups that only make sense together are one item with sub-items: **Workflows** holds Rules and Actions, **Client scripts** holds Scripts and Static resources, and **API docs** holds one sub-item per service. Each item shows how many artifacts its group holds, or `not pulled` for a group that was never pulled. **Collapse** at the bottom leaves only the icons; hovering an icon shows its name and its sub-items. The page remembers a collapsed menu.
 
 The header shows the organization type (`sandbox` or `production`), where you are, the search, and on the right: when the open group was pulled, the **Pull** menu (on every screen: first **Pull all CRM…**, then the groups of the open screen with their freshness), the last pull's state, the login state, and the theme switch. `Ctrl+K` (`⌘K` on macOS) or a click on the search opens a palette that finds artifacts by name in every group, API operations, and commands.
 
@@ -42,9 +42,9 @@ at a time: the pulls share the project folders and the token store, so a second 
 until the first finishes. The page shows the progress and, at the end, the same summary the
 command prints.
 
-Pulling by module lives on the **Pull** tab of a module: a checklist of the groups whose pull takes `--module` — fields, layouts, workflow rules, workflow actions and blueprints — with fields and layouts checked by default, the commands that will run, and **Pull selected for <module>**, which pulls the checked groups in turn.
+Pulling by module lives on the **Pull** tab of a module: a checklist of the groups whose pull takes `--module` — fields, layouts, workflow rules, workflow actions and blueprints — with fields and layouts checked by default, the commands that will run, and **Pull selected for <module>**, which pulls the checked groups in turn as one run.
 
-**Pull all CRM…** in the header's Pull menu opens a checklist of every CRM group, grouped like the sidebar, with its count, freshness and a checkbox; all are checked. A note next to Modules says that its pull replaces fields and layouts. The button names how many groups are checked, and the checked groups are pulled one after another.
+**Pull all CRM…** in the header's Pull menu opens a checklist of every CRM group, grouped like the sidebar, with its count, freshness and a checkbox; all are checked. A note next to Modules says that its pull replaces fields and layouts. The button names how many groups are checked, and the checked groups are pulled one after another as one run; a group that fails does not stop the rest.
 
 ## What a pull changed
 
@@ -55,7 +55,9 @@ Every pull — started from the page or run as a `z-crm:*:pull` command — reco
 - **Changed means different content.** The CLI hashes each file, so a file rewritten with the same content is not a change.
 - **The whole group is compared,** also when `--module` or `--type` narrows the pull.
 
-The records are JSON files in `logs/pulls/`, one per run, and the CLI keeps the newest 50. A pull that changed nothing still gets a record, with empty lists; a failed pull gets one with `status: "failed"`, because it may have written part of its files. If the record cannot be written, the pull still finishes with its own result, without a record. The format is described in [ADR 0004](../../adr/0004-pull-change-records-in-logs-pulls.md).
+The records are JSON files in `logs/pulls/`, one per run, and the CLI keeps the newest 50. A run is one thing you started: a single pull, a preset with all its steps, or all the groups checked on the page. Its record lists every group it pulled with the group's changes, its status — `done`, `partial` or `failed` — and the errors of what could not be pulled. A group that changed nothing is listed with empty changes.
+
+The record is saved after every group with `status: "unfinished"` and gets its final status when the run ends, so an interrupted preset keeps the groups it got through and stays `unfinished`. A run is `failed` when an error stopped it or every group failed, and `partial` when it went to the end without some items or groups. If the record cannot be written, the pull still finishes with its own result, without a record. The format is described in [ADR 0006](../../adr/0006-one-record-per-run-in-logs-pulls.md).
 
 ## Home
 
@@ -69,13 +71,11 @@ The right column holds **Needs attention** — a group whose newest pull failed 
 
 ## Pull history
 
-**Pull history** lists the recorded pulls, newest first, from the page and from the CLI alike, with a pull still running on top. A pull shows what it added, changed and removed per group. A pull started from the page also has its **Log** tab with the lines the run printed; a CLI pull keeps no log of its own, its output is in the project log. **Project log** shows that log on every pull.
+**Pull history** lists the recorded runs, newest first, from the page and from the CLI alike, with a pull still running on top. A run shows each group it pulled: its status, its errors, and what it added, changed and removed. A run started from the page also has a **Log** tab with the lines it printed, until the server stops. **Show in Logs** opens the log on this run. A record made before runs were recorded as one shows its changes only.
 
-## The log
+## Logs
 
-The **Project log** tab of Pull history shows the project log — the file every command writes to, `logs.file` in the
-[settings](settings.md) — newest entry first. Older entries load as you scroll, and an entry
-opens to show the rest of its fields.
+**Logs** shows the project log — the daily files of `logs.file` in the [settings](settings.md) — newest entry first, across the days. Older entries load as you scroll, and an entry opens to show the rest of its fields. Two lists narrow it: the level (**Errors only**, **Warnings and errors**, **Info and above**) and the command. The filters are in the address, so a link keeps them.
 
 ## Logging in from the page
 
@@ -158,11 +158,11 @@ would leave `data/` is refused.
 | `GET /api/file?path=` | one file as it is on disk, always as plain text |
 | `GET /api/json?path=` | every JSON file below a path, parsed, keyed by its path |
 | `GET /api/pulls` | the recent pulls, newest first |
-| `POST /api/pulls` | starts a pull: `{ "area": "crm", "group": "fields", "options": { "module": "Leads" } }`; `409` while another one runs |
+| `POST /api/pulls` | starts a run that pulls the groups one after another: `{ "area": "crm", "groups": ["fields", "layouts"], "options": { "module": "Leads" } }`; `409` while another one runs |
 | `GET /api/pulls/changes` | the recorded pull changes, newest first, up to 50 |
-| `GET /api/pulls/changes?run=<id>` | one change record by its id — `changesId` of a pull run; `404` when there is none |
+| `GET /api/pulls/changes?run=<id>` | one change record by the id of its run; `404` when there is none |
 | `GET /api/pulls/changes/latest` | the newest change record, or `null` before the first pull |
-| `GET /api/logs?before=&limit=` | the project log, newest first, a page at a time; `nextCursor` reads the older page |
+| `GET /api/logs?before=&limit=&level=&command=&run=` | the project log, newest first, a page at a time; `nextCursor` reads the older page, `level` is the lowest level to show, `run` the id of a run |
 | `GET /api/login` | the state of the login started from the page |
 | `GET /api/profiles` | the stored credential profiles, name and client id only |
 | `POST /api/profiles` | creates a profile: `{ "name": "acme", "clientId": "…", "clientSecret": "…" }`; `409` when the name is taken |

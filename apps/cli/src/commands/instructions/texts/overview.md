@@ -25,10 +25,14 @@ current folder, so they work from any subfolder; outside a project they stop and
   script calls `allowCrmWrites()`.
 - `.zoho-studio/settings.json` — data center, scopes, presets, naming. No secrets: tokens and client
   secrets live in `~/.zoho-studio`, outside the project.
-- `logs/zoho-studio-cli.log` — structured JSON log of every command; details of a failure are there.
-- `logs/pulls/<id>.json` — one record per pull (CLI or browser): which artifacts of the pulled
-  group were added, changed and removed, by content; the newest 50 are kept. Read the newest file
-  to answer "what did the last pull change".
+- `logs/zoho-studio-cli-<YYYY-MM-DD>.log` — structured JSON log, one file per day, kept for 14 days:
+  the progress of pulls and presets, and the error of any command that failed. `level` 50 is an
+  error, 40 a warning; `runId` is the same on every line of one run. Read the newest file from the
+  end: `err` (and its `cause`) has the status and Zoho's `code` and `message`.
+- `logs/pulls/<runId>.json` — one record per run (a pull, a whole preset, or a pull from the
+  browser): for each pulled group its status, its errors, and which artifacts were added, changed
+  and removed, by content; the newest 50 are kept. Read the newest file to answer "what did the
+  last pull change". `status: "unfinished"` is a run still going or interrupted. Out of git.
 - `findings/` — the project's findings: how Zoho really behaves where it differs from the docs
   (`findings/zoho/<service>/`), and where zoho-studio works unlike what is described
   (`findings/zoho-studio/`). No command reads or writes it; the `/zoho-studio:findings` skill of the plugin keeps it.
