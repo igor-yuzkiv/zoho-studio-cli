@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test'
+import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
+
+import axios from 'axios'
 
 import { createCommandLogger, logger } from '@zoho-studio/core'
 
@@ -94,10 +97,116 @@ describe('shared logger', () => {
         expect((err as { stack: string }).stack).toContain('request failed')
     })
 
+    test('does not fail the command when the log cannot be written', async () => {
+        const path = await startProject()
+        const commandLogger = await createCommandLogger('functions:pull')
+        await rm(join(path, 'logs'), { recursive: true, force: true })
+        await Bun.write(join(path, 'logs'), 'a file where the folder should be')
+
+        expect(() => commandLogger.info('lost entry')).not.toThrow()
+    })
+
     test('shares one instance between the command loggers', async () => {
         await startProject()
 
         expect((await createCommandLogger('a')).level).toBe(logger.level)
         expect(logger.level).toBe('debug')
+    })
+})
+
+describe('an HTTP error in the log', () => {
+    const token = '1000.0123456789abcdef0123456789abcdef.fedcba9876543210fedcba9876543210'
+    const secrets = [token, 'session-cookie', 'body-value', 'query-value', 'inline-value', 'answer-value']
+
+    async function logFailedRequest(key: string, baseUrl: string): Promise<string> {
+        const path = await startProject()
+        const commandLogger = await createCommandLogger('functions:pull')
+        const error = await axios
+            .post(
+                `${baseUrl}/crm/v8/settings/functions?inline=inline-value`,
+                { name: 'body-value' },
+                {
+                    params: { search: 'query-value' },
+                    headers: { Authorization: `Zoho-oauthtoken ${token}`, Cookie: 'sid=session-cookie' },
+                }
+            )
+            .catch((failure: unknown) => failure)
+
+        commandLogger.error({ [key]: error }, 'request failed')
+        commandLogger.error({ [key]: new Error('Wrapped', { cause: error }) }, 'wrapped failure')
+
+        return Bun.file(join(path, 'logs', 'zoho-studio-cli.log')).text()
+    }
+
+    function startRefusingServer() {
+        return Bun.serve({
+            port: 0,
+            fetch: () =>
+                Response.json(
+                    { code: 'NOT_SUPPORTED', message: 'module is not supported', details: { value: 'answer-value' } },
+                    { status: 400, headers: { 'Set-Cookie': 'sid=session-cookie' } }
+                ),
+        })
+    }
+
+    for (const key of ['err', 'error']) {
+        test(`keeps no token, cookie, body or query value under \`${key}\``, async () => {
+            const server = startRefusingServer()
+
+            try {
+                const contents = await logFailedRequest(key, server.url.origin)
+
+                expect(contents).toContain('request failed')
+                for (const secret of secrets) expect(contents).not.toContain(secret)
+            } finally {
+                await server.stop(true)
+            }
+        })
+    }
+
+    test('keeps what explains the failure', async () => {
+        const server = startRefusingServer()
+
+        try {
+            const contents = await logFailedRequest('err', server.url.origin)
+            const [plain, wrapped] = contents
+                .trim()
+                .split('\n')
+                .map((line) => JSON.parse(line).err)
+            const facts = {
+                request: { method: 'POST', url: `${server.url.origin}/crm/v8/settings/functions?inline=…&search=…` },
+                status: 400,
+                zoho: { code: 'NOT_SUPPORTED', message: 'module is not supported' },
+            }
+
+            expect(plain).toMatchObject(facts)
+            expect(plain.stack).toContain('AxiosError')
+            expect(wrapped).toMatchObject({ message: 'Wrapped', cause: facts })
+        } finally {
+            await server.stop(true)
+        }
+    })
+
+    test('keeps no secret when the server is unreachable', async () => {
+        const server = startRefusingServer()
+        const { origin } = server.url
+        await server.stop(true)
+
+        const contents = await logFailedRequest('err', origin)
+
+        expect(contents).toContain('/crm/v8/settings/functions')
+        for (const secret of secrets) expect(contents).not.toContain(secret)
+    })
+
+    test('masks a token written into a message', async () => {
+        const path = await startProject()
+        const commandLogger = await createCommandLogger('functions:pull')
+        commandLogger.info({ answer: JSON.stringify({ access_token: 'plain-secret' }) }, `sent Zoho-oauthtoken ${token}`)
+
+        const contents = await Bun.file(join(path, 'logs', 'zoho-studio-cli.log')).text()
+
+        expect(contents).not.toContain(token)
+        expect(contents).not.toContain('plain-secret')
+        expect(() => JSON.parse(contents)).not.toThrow()
     })
 })
